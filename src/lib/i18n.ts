@@ -30,6 +30,10 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Datos guardados borrados': 'Saved data deleted',
 
   Configuracion: 'Settings',
+  Texto: 'Text',
+  Bloque: 'Block',
+  Títulos: 'Titles',
+  'Selección y degradado': 'Selection and gradient',
   'Temas:': 'Themes:',
   'Aplicar tema {nombre}': 'Apply {nombre} theme',
   'Restablecer estilos': 'Reset styles',

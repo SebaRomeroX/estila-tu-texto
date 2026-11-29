@@ -17,7 +17,7 @@ export const SelectorFuente = () => {
 
   return (
     <label className='selector-fuente'>
-      <span className='selector-fuente-label'>{t('Fuente')}</span>
+      <span>{t('Fuente')}</span>
       <select
         value={estilos.family}
         onChange={(e) => actualizarEstilos('family', e.target.value)}

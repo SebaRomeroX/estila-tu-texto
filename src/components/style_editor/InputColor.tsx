@@ -9,21 +9,23 @@ export const InputColor = ({ elemento }: ParametrosInput) => {
   const { t } = useContext(IdiomaContext)
 
   const valorObtenido = estilos[campo]
+  const id = `color-${campo}`
 
   return (
     <div className='campo-color'>
-      <label>
-        <span>{t(label)}</span>
-        <input
-          type='color'
-          onChange={(e) => actualizarEstilos(campo, e.target.value)}
-          value={valorObtenido}
-        />
-      </label>
-      {/* valor visible: el estado no depende solo del color (WCAG 1.4.1) */}
-      <span className='valor-color' aria-hidden='true'>
-        {valorObtenido}
-      </span>
+      <div className='campo-color-fila'>
+        <label htmlFor={id}>{t(label)}</label>
+        {/* valor visible: el estado no depende solo del color (WCAG 1.4.1) */}
+        <span className='valor-color' aria-hidden='true'>
+          {valorObtenido}
+        </span>
+      </div>
+      <input
+        id={id}
+        type='color'
+        onChange={(e) => actualizarEstilos(campo, e.target.value)}
+        value={valorObtenido}
+      />
     </div>
   )
 }

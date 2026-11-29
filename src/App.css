@@ -240,29 +240,37 @@ body {
 .selector-fuente {
   display: flex;
   flex-direction: column;
-  gap: 0.45em;
-  padding: 0 2em 1.2em;
-}
-
-.selector-fuente-label {
-  font-size: 1.1em;
-  font-weight: 600;
+  grid-column: span 2;
+  gap: 0.4em;
+  min-width: 0;
 }
 
 .selector-fuente select {
-  max-width: 24em;
+  max-width: 100%;
 }
 
 /* ------------------------- INPUTS ------------------------- */
 
 .inputs-configuracion {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 1em 2em;
-  gap: 2em;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
+  align-items: start;
+  gap: 0.7em 1em;
+  padding: 0.4em 2em 0.8em;
 
-  font-size: 1.1em;
+  font-size: 1em;
   opacity: 0.9;
+}
+
+/* título de cada bloque de controles, ocupa la fila completa */
+.grupo-inputs {
+  grid-column: 1 / -1;
+  margin-top: 0.2em;
+  font-size: 0.9em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0.65;
+  text-transform: uppercase;
 }
 
 .inputs-configuracion label,
@@ -272,17 +280,52 @@ body {
   gap: 0.4em;
 }
 
+.campo-color-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4em;
+}
+
 .valor-color {
   font-size: 0.8em;
   opacity: 0.7;
   font-family: monospace;
+  white-space: nowrap;
+}
+
+/* el color con casilla necesita más ancho para no bajar la casilla a otra fila */
+.campo-color-con-propio {
+  grid-column: span 2;
+}
+
+/* en una celda doble el valor no debe quedar flotando en el extremo */
+.campo-color-con-propio .campo-color-fila {
+  justify-content: flex-start;
+}
+
+/* con dos columnas el span obliga a filas extra: vuelve a una sola celda */
+@media (max-width: 29em) {
+  .campo-color-con-propio {
+    grid-column: auto;
+  }
+}
+
+/* swatch y casilla "Color propio" comparten fila para no sumar altura */
+.campo-color-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
 }
 
 /* casilla "Color propio": fila, no columna como el resto de los labels */
 .campo-color label.campo-color-heredar {
+  flex: 1 1 auto;
   flex-direction: row;
   align-items: center;
   gap: 0.4em;
+  min-width: 0;
 }
 
 .campo-color-heredar input {
@@ -342,6 +385,23 @@ body {
 
   border: 1px solid var(--color-borde);
   border-radius: 0.3em;
+}
+
+/* los controles llenan su celda; el color conserva su tamaño cuadrado */
+.inputs-configuracion input[type='number'],
+.inputs-configuracion select {
+  width: 100%;
+}
+
+/* el indicador de contraste y el aviso comparten la grilla compacta */
+.inputs-configuracion .contraste {
+  align-self: center;
+  margin: 0;
+}
+
+.inputs-configuracion .aviso-fondo {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 /* ------------------------- VISUALIZAR ------------------------- */
@@ -829,13 +889,14 @@ body {
     padding: 0 0 1em;
   }
 
-  .selector-fuente {
-    padding: 0 0 1em;
+  .inputs-configuracion {
+    grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
+    gap: 0.6em 0.8em;
+    padding: 0.4em 0 0.8em;
   }
 
-  .inputs-configuracion {
-    padding: 1em 0;
-    gap: 1em;
+  .selector-fuente {
+    grid-column: 1 / -1;
   }
 
   .contraste {

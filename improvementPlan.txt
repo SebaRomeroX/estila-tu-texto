@@ -948,6 +948,11 @@ Meta: 8/10 tras ejecutar P0 + P1. 9/10 si se completa P2.
     - Los temas propios se administran en un diálogo "Mis temas" con
       contador, cierre por Escape o click fuera y foco devuelto al botón.
       Así la lista no alarga el editor cuando hay muchos temas.
+    - Los controles se agrupan en cuatro bloques (Texto, Bloque, Títulos,
+      Selección y degradado) dentro de una grilla compacta que aprovecha el
+      ancho: la sección de configuración baja de 1774 px a 1034 px en
+      escritorio y queda en 1524 px a 700 px de ancho. El valor de cada color
+      va en la línea del rótulo y "Color propio" comparte fila con su casilla.
     - Tests nuevos para el nombre sugerido, el nombre propio, la numeración,
       la selección completa al click, la frontera de guardado y el diálogo.
     - Verificación: format OK · typecheck 0 · lint 0/0 · 262 unitarios ·

@@ -219,36 +219,45 @@ export const StyleEditor = () => {
         </form>
       </div>
 
-      <SelectorFuente />
-      <AvisoFuente />
       <div className='inputs-configuracion'>
-        <InputNumber elemento={InputsNumberParams.gap} />
-        <InputSelect elemento={InputsSelectsParams.align} />
-        <InputColor elemento={InputsColorParams.color} />
-        <InputSelect elemento={InputsSelectsParams.fondoTransparente} />
-        <InputColor elemento={InputsColorParams.fondo} />
-      </div>
-      {estilos.fondoTransparente === 'si' && (
-        <p className='aviso-fondo'>
-          {t(
-            'Con fondo transparente, «Color fondo» solo se usa como referencia de contraste: el bloque y la imagen se exportan sin fondo.',
-          )}
-        </p>
-      )}
-      <IndicadorContraste />
-      <div className='inputs-configuracion'>
+        <h3 className='grupo-inputs'>{t('Texto')}</h3>
+        <SelectorFuente />
         <InputSelect elemento={InputsSelectsParams.peso} />
         <InputNumber elemento={InputsNumberParams.tamaño} />
         <InputNumber elemento={InputsNumberParams.altura} />
         <InputNumber elemento={InputsNumberParams.espacio} />
+        <InputNumber elemento={InputsNumberParams.espacioPalabras} />
+        <InputNumber elemento={InputsNumberParams.sangria} />
         <InputNumber elemento={InputsNumberParams.ancho} />
-        <InputNumber elemento={InputsNumberParams.escalaTitulo} />
-        <InputNumber elemento={InputsNumberParams.escalaSubtitulo} />
+        <InputSelect elemento={InputsSelectsParams.align} />
+        <InputSelect elemento={InputsSelectsParams.transform} />
+        <InputSelect elemento={InputsSelectsParams.decoracion} />
+        <InputSelect elemento={InputsSelectsParams.estiloLetra} />
+        <InputSelect elemento={InputsSelectsParams.versalitas} />
+        <InputSelect elemento={InputsSelectsParams.corteLinea} />
+        <InputSelect elemento={InputsSelectsParams.letraCapitular} />
+        <InputSelect elemento={InputsSelectsParams.sombra} />
+        {estilos.sombra === 'personalizada' && (
+          <>
+            <InputNumber elemento={InputsNumberParams.sombraX} />
+            <InputNumber elemento={InputsNumberParams.sombraY} />
+            <InputNumber elemento={InputsNumberParams.sombraDifuminado} />
+            <InputColor elemento={InputsColorParams.sombraColor} />
+          </>
+        )}
+      </div>
+      <AvisoFuente />
+
+      <div className='inputs-configuracion'>
+        <h3 className='grupo-inputs'>{t('Bloque')}</h3>
+        <InputColor elemento={InputsColorParams.color} />
+        <InputColor elemento={InputsColorParams.fondo} />
+        <InputSelect elemento={InputsSelectsParams.fondoTransparente} />
+        <IndicadorContraste />
+        <InputNumber elemento={InputsNumberParams.gap} />
         <InputNumber elemento={InputsNumberParams.paddingVertical} />
         <InputNumber elemento={InputsNumberParams.paddingHorizontal} />
         <InputNumber elemento={InputsNumberParams.opacidad} />
-      </div>
-      <div className='inputs-configuracion'>
         <InputSelect elemento={InputsSelectsParams.borde} />
         {estilos.borde === 'si' && (
           <>
@@ -257,8 +266,6 @@ export const StyleEditor = () => {
             <InputNumber elemento={InputsNumberParams.bordeRadio} />
           </>
         )}
-      </div>
-      <div className='inputs-configuracion'>
         <InputSelect elemento={InputsSelectsParams.contorno} />
         {estilos.contorno === 'si' && (
           <>
@@ -266,12 +273,21 @@ export const StyleEditor = () => {
             <InputColor elemento={InputsColorParams.contornoColor} />
           </>
         )}
-      </div>
-      <div className='inputs-configuracion'>
         <InputSelect elemento={InputsSelectsParams.animacion} />
         <InputSelect elemento={InputsSelectsParams.glass} />
+        <InputSelect elemento={InputsSelectsParams.columnas} />
+        {estilos.fondoTransparente === 'si' && (
+          <p className='aviso-fondo'>
+            {t(
+              'Con fondo transparente, «Color fondo» solo se usa como referencia de contraste: el bloque y la imagen se exportan sin fondo.',
+            )}
+          </p>
+        )}
       </div>
+
       <div className='inputs-configuracion'>
+        <h3 className='grupo-inputs'>{t('Títulos')}</h3>
+        <InputNumber elemento={InputsNumberParams.escalaTitulo} />
         <InputSelect elemento={InputsSelectsParams.tituloFamilia} />
         <InputSelect elemento={InputsSelectsParams.tituloPeso} />
         <InputColorPropio
@@ -279,9 +295,8 @@ export const StyleEditor = () => {
           campo='tituloColor'
           etiquetaPropio='Color propio título'
         />
-      </div>
-      <IndicadorContrasteTitulo />
-      <div className='inputs-configuracion'>
+        <IndicadorContrasteTitulo />
+        <InputNumber elemento={InputsNumberParams.escalaSubtitulo} />
         <InputSelect elemento={InputsSelectsParams.subtituloFamilia} />
         <InputSelect elemento={InputsSelectsParams.subtituloPeso} />
         <InputColorPropio
@@ -289,30 +304,11 @@ export const StyleEditor = () => {
           campo='subtituloColor'
           etiquetaPropio='Color propio subtítulo'
         />
+        <IndicadorContrasteSubtitulo />
       </div>
-      <IndicadorContrasteSubtitulo />
+
       <div className='inputs-configuracion'>
-        <InputSelect elemento={InputsSelectsParams.transform} />
-        <InputSelect elemento={InputsSelectsParams.decoracion} />
-        <InputSelect elemento={InputsSelectsParams.estiloLetra} />
-      </div>
-      <div className='inputs-configuracion'>
-        <InputNumber elemento={InputsNumberParams.sangria} />
-        <InputNumber elemento={InputsNumberParams.espacioPalabras} />
-        <InputSelect elemento={InputsSelectsParams.versalitas} />
-        <InputSelect elemento={InputsSelectsParams.corteLinea} />
-        <InputSelect elemento={InputsSelectsParams.letraCapitular} />
-        <InputSelect elemento={InputsSelectsParams.sombra} />
-      </div>
-      {estilos.sombra === 'personalizada' && (
-        <div className='inputs-configuracion'>
-          <InputNumber elemento={InputsNumberParams.sombraX} />
-          <InputNumber elemento={InputsNumberParams.sombraY} />
-          <InputNumber elemento={InputsNumberParams.sombraDifuminado} />
-          <InputColor elemento={InputsColorParams.sombraColor} />
-        </div>
-      )}
-      <div className='inputs-configuracion'>
+        <h3 className='grupo-inputs'>{t('Selección y degradado')}</h3>
         <InputSelect elemento={InputsSelectsParams.seleccion} />
         {estilos.seleccion === 'personalizada' && (
           <>
@@ -320,9 +316,7 @@ export const StyleEditor = () => {
             <InputColor elemento={InputsColorParams.seleccionTexto} />
           </>
         )}
-      </div>
-      <IndicadorContrasteSeleccion />
-      <div className='inputs-configuracion'>
+        <IndicadorContrasteSeleccion />
         <InputSelect elemento={InputsSelectsParams.degradado} />
         {estilos.degradado === 'degradado' && (
           <>
@@ -330,7 +324,6 @@ export const StyleEditor = () => {
             <InputColor elemento={InputsColorParams.degradadoFin} />
           </>
         )}
-        <InputSelect elemento={InputsSelectsParams.columnas} />
       </div>
 
       {temasAbiertos && presetsPropios.length > 0 && (

@@ -66,6 +66,7 @@ _Tema Editorial con degradado de texto, tal como se ve en el editor._
 
 - **Texto editable:** usa el default, escribe algo nuevo o pega otro texto
 - **Contraste verificado:** indicador WCAG en vivo (AAA / AA / insuficiente) del par texto/fondo
+- **Controles agrupados:** texto, bloque, títulos y selección/degradado en bloques compactos que aprovechan el ancho de la pantalla
 - **Lectura cómoda:** tamaño en `rem`, ancho de línea en `ch` y `line-height` sin unidad
 - **Padding ajustable:** margen interno del bloque en píxeles, igual en preview, snippet e imagen
 - **Fondo transparente:** bloque sin fondo para incrustarlo en cualquier superficie; el preview usa un tablero de referencia y el PNG se exporta transparente

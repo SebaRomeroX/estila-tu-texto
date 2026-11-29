@@ -23,30 +23,35 @@ export const InputColorPropio = ({
   const { t } = useContext(IdiomaContext)
   const valor = estilos[campo]
   const propio = valor !== ''
+  const id = `color-${campo}`
 
   return (
-    <div className='campo-color'>
-      <label>
-        <span>{t(etiqueta)}</span>
+    <div className='campo-color campo-color-con-propio'>
+      <div className='campo-color-fila'>
+        <label htmlFor={id}>{t(etiqueta)}</label>
+        {/* valor visible: el estado no depende solo del color (WCAG 1.4.1) */}
+        <span className='valor-color' aria-hidden='true'>
+          {propio ? valor : t('heredado')}
+        </span>
+      </div>
+      <div className='campo-color-controles'>
         <input
+          id={id}
           type='color'
           value={propio ? valor : estilos.color}
           onChange={(e) => actualizarEstilos(campo, e.target.value)}
         />
-      </label>
-      <label className='campo-color-heredar'>
-        <input
-          type='checkbox'
-          checked={propio}
-          onChange={(e) =>
-            actualizarEstilos(campo, e.target.checked ? estilos.color : '')
-          }
-        />
-        <span>{t(etiquetaPropio)}</span>
-      </label>
-      <span className='valor-color' aria-hidden='true'>
-        {propio ? valor : t('heredado')}
-      </span>
+        <label className='campo-color-heredar'>
+          <input
+            type='checkbox'
+            checked={propio}
+            onChange={(e) =>
+              actualizarEstilos(campo, e.target.checked ? estilos.color : '')
+            }
+          />
+          <span>{t(etiquetaPropio)}</span>
+        </label>
+      </div>
     </div>
   )
 }
