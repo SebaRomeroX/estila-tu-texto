@@ -16,9 +16,10 @@ export const SelectorFuente = () => {
   const { t } = useContext(IdiomaContext)
 
   return (
-    <label className='selector-fuente'>
-      <span>{t('Fuente')}</span>
+    <div className='selector-fuente'>
+      <label htmlFor='selector-fuente'>{t('Fuente')}</label>
       <select
+        id='selector-fuente'
         value={estilos.family}
         onChange={(e) => actualizarEstilos('family', e.target.value)}
       >
@@ -50,6 +51,6 @@ export const SelectorFuente = () => {
           </optgroup>
         ))}
       </select>
-    </label>
+    </div>
   )
 }

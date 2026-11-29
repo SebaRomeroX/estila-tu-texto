@@ -14,6 +14,19 @@ async function abrirApp(page) {
 }
 
 /**
+ * Abre una sección plegable del editor solo si todavía está cerrada.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} nombre
+ */
+async function abrirSeccion(page, nombre) {
+  const boton = page.getByRole('button', { name: nombre, exact: true })
+  if ((await boton.getAttribute('aria-expanded')) === 'false') {
+    await boton.click()
+  }
+}
+
+/**
  * Cambia un input de color con los eventos nativos que React escucha. El
  * setter del prototipo evita que el value tracker de React descarte el cambio.
  *
@@ -80,9 +93,28 @@ test('capturas de regresión visual del preview', async ({ page }) => {
 
   // tema claro + degradado: cubre variables, fondo y relleno del texto
   await page.getByLabel('Temas:').selectOption('editorial')
+  await abrirSeccion(page, 'Selección y degradado')
   await page.getByLabel('Degradado de texto').selectOption('degradado')
   await alinearPreview()
   await expect(preview).toHaveScreenshot('preview-editorial-degradado.png')
+})
+
+test('las secciones de configuración se abren y cierran al hacer click', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  const texto = page.getByRole('button', { name: 'Texto', exact: true })
+
+  await expect(texto).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByLabel('Fuente', { exact: true })).toBeHidden()
+
+  await texto.click()
+  await expect(texto).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByLabel('Fuente', { exact: true })).toBeVisible()
+
+  await texto.click()
+  await expect(texto).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByLabel('Fuente', { exact: true })).toBeHidden()
 })
 
 test('el preview y el snippet comparten variables y estado', async ({
@@ -91,6 +123,7 @@ test('el preview y el snippet comparten variables y estado', async ({
   await abrirApp(page)
   const preview = page.locator('article.visualizador').first()
 
+  await abrirSeccion(page, 'Bloque')
   await cambiarColor(page, 'Color letra', '#123456')
   await cambiarColor(page, 'Color fondo', '#ffffff')
 
@@ -98,6 +131,7 @@ test('el preview y el snippet comparten variables y estado', async ({
   await expect(preview).toHaveCSS('color', 'rgb(18, 52, 86)')
   await expect(preview).toHaveCSS('background-color', 'rgb(255, 255, 255)')
 
+  await abrirSeccion(page, 'Selección y degradado')
   await page.getByLabel('Degradado de texto').selectOption('degradado')
   await expect(preview).toHaveClass(/visualizador-degradado/)
   expect(
@@ -120,7 +154,9 @@ test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {
   await abrirApp(page)
 
   // con una medida angosta el texto se reparte sí o sí en dos columnas
+  await abrirSeccion(page, 'Texto')
   await page.getByLabel('Ancho linea (ch)').fill('30')
+  await abrirSeccion(page, 'Bloque')
   await page.getByLabel('Columnas').selectOption('dos')
 
   const preview = page.locator('article.visualizador').first()
@@ -158,6 +194,7 @@ test('el idioma cambia la interfaz y se recuerda al recargar', async ({
   await page.locator('article.visualizador').first().waitFor()
 
   await expect(page.getByRole('heading', { name: 'Preview' })).toBeVisible()
+  await abrirSeccion(page, 'Block')
   await expect(page.getByLabel('Block opacity')).toBeVisible()
 })
 
@@ -165,6 +202,7 @@ test('la tarjeta glass aplica desenfoque y fondo translúcido', async ({
   page,
 }) => {
   await abrirApp(page)
+  await abrirSeccion(page, 'Bloque')
   await page.getByLabel('Tarjeta glass').selectOption('si')
 
   const preview = page.locator('article.visualizador').first()
@@ -178,6 +216,7 @@ test('la animación de entrada respeta prefers-reduced-motion', async ({
   page,
 }) => {
   await abrirApp(page)
+  await abrirSeccion(page, 'Bloque')
   await page.getByLabel('Animación de entrada').selectOption('entrada')
 
   const preview = page.locator('article.visualizador').first()

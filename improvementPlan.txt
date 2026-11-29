@@ -930,6 +930,25 @@ Meta: 8/10 tras ejecutar P0 + P1. 9/10 si se completa P2.
       (312/312 sentencias, 201/201 ramas, 78/78 funciones) · build OK ·
       test:e2e 9/9 · axe 0.
 
+[x] P2-62 Secciones de configuración plegables  ✔ 2026-11-29
+  Verificado (2026-11-29):
+    - Texto, Bloque, Títulos y Selección y degradado arrancan cerrados y se
+      abren o cierran al hacer click en su título. Se pueden abrir varias a
+      la vez.
+    - El título es un botón real dentro de un h3, con aria-expanded y
+      aria-controls; el contenido se oculta con hidden, así que deja de ser
+      enfocable y no ocupa alto.
+    - El contenido se mantiene montado: al reabrir no se pierde el foco ni el
+      estado de los controles.
+    - La sección de configuración pasa de 964 px con todos los controles
+      visibles a 355 px con todo plegado en escritorio; abierta mide 969 px.
+    - Se corrige la asociación del selector de fuente con su etiqueta
+      (htmlFor/id) para que su nombre accesible sea "Fuente" y no incluya las
+      opciones.
+    - Tests: 2 unitarios y 1 e2e nuevos → 256/256 unitarios y 9/9 e2e.
+    - Verificación: format OK · typecheck 0 · lint 0/0 · coverage 100% ·
+      build OK · test:e2e 9/9 · axe 0.
+
 [x] P2-61 Quitar la opción de fondo transparente  ✔ 2026-11-29
   Verificado (2026-11-29):
     - Se elimina el select "Fondo del bloque" (color sólido / transparente):

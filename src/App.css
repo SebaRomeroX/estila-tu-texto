@@ -245,6 +245,10 @@ body {
   min-width: 0;
 }
 
+.selector-fuente > label {
+  display: block;
+}
+
 .selector-fuente select {
   max-width: 100%;
 }
@@ -262,15 +266,58 @@ body {
   opacity: 0.9;
 }
 
-/* título de cada bloque de controles, ocupa la fila completa */
+/* cada bloque se pliega desde su título para no ocupar alto de más */
+.grupo-configuracion {
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+.grupo-configuracion:first-of-type {
+  border-top: 0;
+}
+
 .grupo-inputs {
-  grid-column: 1 / -1;
-  margin-top: 0.2em;
+  margin: 0;
+  padding: 0 2em;
   font-size: 0.9em;
   font-weight: 600;
   letter-spacing: 0.05em;
-  opacity: 0.65;
   text-transform: uppercase;
+}
+
+.grupo-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  width: 100%;
+  padding: 0.65em 0 0.35em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+.grupo-toggle:hover {
+  opacity: 1;
+}
+
+.grupo-toggle:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.grupo-flecha {
+  transition: transform 0.15s ease;
+}
+
+.grupo-toggle[aria-expanded='true'] .grupo-flecha {
+  transform: rotate(180deg);
 }
 
 .inputs-configuracion label,
@@ -854,6 +901,14 @@ body {
 
   .deshacer-rehacer {
     padding: 0 0 1em;
+  }
+
+  .grupo-inputs {
+    padding: 0;
+  }
+
+  .grupo-toggle {
+    padding: 0.55em 0 0.3em;
   }
 
   .inputs-configuracion {

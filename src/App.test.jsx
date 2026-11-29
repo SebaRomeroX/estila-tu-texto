@@ -65,6 +65,10 @@ function elegirTema(valor) {
   })
 }
 
+function abrirSeccion(nombre) {
+  fireEvent.click(screen.getByRole('button', { name: nombre }))
+}
+
 beforeEach(async () => {
   vi.clearAllMocks()
   // idioma y datos guardados de un test no deben filtrarse al siguiente
@@ -88,6 +92,44 @@ afterEach(() => {
   vi.restoreAllMocks()
   Reflect.deleteProperty(URL, 'createObjectURL')
   Reflect.deleteProperty(URL, 'revokeObjectURL')
+})
+
+describe('secciones de configuración', () => {
+  const secciones = ['Texto', 'Bloque', 'Títulos', 'Selección y degradado']
+
+  it('arrancan cerradas y se abren al hacer click', () => {
+    for (const nombre of secciones) {
+      expect(screen.getByRole('button', { name: nombre })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      )
+    }
+
+    const texto = screen.getByRole('button', { name: 'Texto' })
+    expect(texto).toHaveAttribute('aria-controls', 'grupo-texto')
+
+    fireEvent.click(texto)
+
+    expect(texto).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById('grupo-texto')).not.toHaveAttribute('hidden')
+  })
+
+  it('permite abrir varias secciones y cerrarlas de nuevo', () => {
+    const texto = screen.getByRole('button', { name: 'Texto' })
+    const bloque = screen.getByRole('button', { name: 'Bloque' })
+
+    fireEvent.click(texto)
+    fireEvent.click(bloque)
+
+    expect(texto).toHaveAttribute('aria-expanded', 'true')
+    expect(bloque).toHaveAttribute('aria-expanded', 'true')
+
+    fireEvent.click(texto)
+
+    expect(texto).toHaveAttribute('aria-expanded', 'false')
+    expect(bloque).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById('grupo-texto')).toHaveAttribute('hidden')
+  })
 })
 
 describe('preview y snippet compartidos', () => {
@@ -117,6 +159,7 @@ describe('preview y snippet compartidos', () => {
   })
 
   it('muestra las fuentes agrupadas y cada una con su tipografía', () => {
+    abrirSeccion('Texto')
     const selector = screen.getByLabelText('Fuente')
     const grupos = Array.from(selector.querySelectorAll('optgroup')).map(
       (grupo) => grupo.label,
@@ -1558,6 +1601,8 @@ describe('idioma de la interfaz', () => {
     expect(screen.getByLabelText('Text color')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
 
+    abrirSeccion('Text')
+    abrirSeccion('Titles')
     const fuentes = screen.getByLabelText('Font')
     const grupos = Array.from(fuentes.querySelectorAll('optgroup')).map(
       (grupo) => grupo.label,

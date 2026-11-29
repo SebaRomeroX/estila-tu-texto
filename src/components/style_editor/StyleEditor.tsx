@@ -28,7 +28,7 @@ import {
 import { AvisoFuente } from './AvisoFuente'
 import { SelectorFuente } from './SelectorFuente'
 import type { Estilos } from '../../types'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 
 /**
  * Resumen corto de un estado, usado como nombre sugerido al guardar un tema.
@@ -45,6 +45,49 @@ function resumenEstilos(estilos: Estilos): string {
 function nombreSugerido(estilos: Estilos, numero: number): string {
   return `${numero}. ${resumenEstilos(estilos)}`
 }
+
+type GrupoId = 'texto' | 'bloque' | 'titulos' | 'seleccion'
+
+interface ParametrosGrupo {
+  id: string
+  titulo: string
+  abierto: boolean
+  alAlternar: () => void
+  children: ReactNode
+}
+
+/**
+ * Sección plegable del editor: el título queda siempre visible y el contenido
+ * se monta una sola vez, oculto con `hidden`, para no perder el foco ni el
+ * estado de los controles al cerrar y volver a abrir.
+ */
+const GrupoConfiguracion = ({
+  id,
+  titulo,
+  abierto,
+  alAlternar,
+  children,
+}: ParametrosGrupo) => (
+  <section className='grupo-configuracion'>
+    <h3 className='grupo-inputs'>
+      <button
+        type='button'
+        className='grupo-toggle'
+        aria-expanded={abierto}
+        aria-controls={id}
+        onClick={alAlternar}
+      >
+        <span>{titulo}</span>
+        <span className='grupo-flecha' aria-hidden='true'>
+          ▾
+        </span>
+      </button>
+    </h3>
+    <div id={id} className='grupo-contenido' hidden={!abierto}>
+      {children}
+    </div>
+  </section>
+)
 
 export const StyleEditor = () => {
   const {
@@ -66,6 +109,14 @@ export const StyleEditor = () => {
   const [nombreNuevo, setNombreNuevo] = useState<string | null>(null)
   const [mensaje, setMensaje] = useState('')
   const [temasAbiertos, setTemasAbiertos] = useState(false)
+  const [gruposAbiertos, setGruposAbiertos] = useState<
+    Record<GrupoId, boolean>
+  >({
+    texto: false,
+    bloque: false,
+    titulos: false,
+    seleccion: false,
+  })
   const botonMisTemas = useRef<HTMLButtonElement>(null)
   const numeroTema = presetsPropios.length + 1
   const valorNombre = nombreNuevo ?? nombreSugerido(estilos, numeroTema)
@@ -105,6 +156,10 @@ export const StyleEditor = () => {
   function cerrarTemas() {
     setTemasAbiertos(false)
     botonMisTemas.current?.focus()
+  }
+
+  function alternarGrupo(grupo: GrupoId) {
+    setGruposAbiertos((prev) => ({ ...prev, [grupo]: !prev[grupo] }))
   }
 
   function guardarTema(e: FormEvent<HTMLFormElement>) {
@@ -219,104 +274,128 @@ export const StyleEditor = () => {
         </form>
       </div>
 
-      <div className='inputs-configuracion'>
-        <h3 className='grupo-inputs'>{t('Texto')}</h3>
-        <SelectorFuente />
-        <InputSelect elemento={InputsSelectsParams.peso} />
-        <InputNumber elemento={InputsNumberParams.tamaño} />
-        <InputNumber elemento={InputsNumberParams.altura} />
-        <InputNumber elemento={InputsNumberParams.espacio} />
-        <InputNumber elemento={InputsNumberParams.espacioPalabras} />
-        <InputNumber elemento={InputsNumberParams.sangria} />
-        <InputNumber elemento={InputsNumberParams.ancho} />
-        <InputSelect elemento={InputsSelectsParams.align} />
-        <InputSelect elemento={InputsSelectsParams.transform} />
-        <InputSelect elemento={InputsSelectsParams.decoracion} />
-        <InputSelect elemento={InputsSelectsParams.estiloLetra} />
-        <InputSelect elemento={InputsSelectsParams.versalitas} />
-        <InputSelect elemento={InputsSelectsParams.corteLinea} />
-        <InputSelect elemento={InputsSelectsParams.letraCapitular} />
-        <InputSelect elemento={InputsSelectsParams.sombra} />
-        {estilos.sombra === 'personalizada' && (
-          <>
-            <InputNumber elemento={InputsNumberParams.sombraX} />
-            <InputNumber elemento={InputsNumberParams.sombraY} />
-            <InputNumber elemento={InputsNumberParams.sombraDifuminado} />
-            <InputColor elemento={InputsColorParams.sombraColor} />
-          </>
-        )}
-      </div>
-      <AvisoFuente />
+      <GrupoConfiguracion
+        id='grupo-texto'
+        titulo={t('Texto')}
+        abierto={gruposAbiertos.texto}
+        alAlternar={() => alternarGrupo('texto')}
+      >
+        <div className='inputs-configuracion'>
+          <SelectorFuente />
+          <InputSelect elemento={InputsSelectsParams.peso} />
+          <InputNumber elemento={InputsNumberParams.tamaño} />
+          <InputNumber elemento={InputsNumberParams.altura} />
+          <InputNumber elemento={InputsNumberParams.espacio} />
+          <InputNumber elemento={InputsNumberParams.espacioPalabras} />
+          <InputNumber elemento={InputsNumberParams.sangria} />
+          <InputNumber elemento={InputsNumberParams.ancho} />
+          <InputSelect elemento={InputsSelectsParams.align} />
+          <InputSelect elemento={InputsSelectsParams.transform} />
+          <InputSelect elemento={InputsSelectsParams.decoracion} />
+          <InputSelect elemento={InputsSelectsParams.estiloLetra} />
+          <InputSelect elemento={InputsSelectsParams.versalitas} />
+          <InputSelect elemento={InputsSelectsParams.corteLinea} />
+          <InputSelect elemento={InputsSelectsParams.letraCapitular} />
+          <InputSelect elemento={InputsSelectsParams.sombra} />
+          {estilos.sombra === 'personalizada' && (
+            <>
+              <InputNumber elemento={InputsNumberParams.sombraX} />
+              <InputNumber elemento={InputsNumberParams.sombraY} />
+              <InputNumber elemento={InputsNumberParams.sombraDifuminado} />
+              <InputColor elemento={InputsColorParams.sombraColor} />
+            </>
+          )}
+        </div>
+        <AvisoFuente />
+      </GrupoConfiguracion>
 
-      <div className='inputs-configuracion'>
-        <h3 className='grupo-inputs'>{t('Bloque')}</h3>
-        <InputColor elemento={InputsColorParams.color} />
-        <InputColor elemento={InputsColorParams.fondo} />
-        <IndicadorContraste />
-        <InputNumber elemento={InputsNumberParams.gap} />
-        <InputNumber elemento={InputsNumberParams.paddingVertical} />
-        <InputNumber elemento={InputsNumberParams.paddingHorizontal} />
-        <InputNumber elemento={InputsNumberParams.opacidad} />
-        <InputSelect elemento={InputsSelectsParams.borde} />
-        {estilos.borde === 'si' && (
-          <>
-            <InputNumber elemento={InputsNumberParams.bordeAncho} />
-            <InputColor elemento={InputsColorParams.bordeColor} />
-            <InputNumber elemento={InputsNumberParams.bordeRadio} />
-          </>
-        )}
-        <InputSelect elemento={InputsSelectsParams.contorno} />
-        {estilos.contorno === 'si' && (
-          <>
-            <InputNumber elemento={InputsNumberParams.contornoAncho} />
-            <InputColor elemento={InputsColorParams.contornoColor} />
-          </>
-        )}
-        <InputSelect elemento={InputsSelectsParams.animacion} />
-        <InputSelect elemento={InputsSelectsParams.glass} />
-        <InputSelect elemento={InputsSelectsParams.columnas} />
-      </div>
+      <GrupoConfiguracion
+        id='grupo-bloque'
+        titulo={t('Bloque')}
+        abierto={gruposAbiertos.bloque}
+        alAlternar={() => alternarGrupo('bloque')}
+      >
+        <div className='inputs-configuracion'>
+          <InputColor elemento={InputsColorParams.color} />
+          <InputColor elemento={InputsColorParams.fondo} />
+          <IndicadorContraste />
+          <InputNumber elemento={InputsNumberParams.gap} />
+          <InputNumber elemento={InputsNumberParams.paddingVertical} />
+          <InputNumber elemento={InputsNumberParams.paddingHorizontal} />
+          <InputNumber elemento={InputsNumberParams.opacidad} />
+          <InputSelect elemento={InputsSelectsParams.borde} />
+          {estilos.borde === 'si' && (
+            <>
+              <InputNumber elemento={InputsNumberParams.bordeAncho} />
+              <InputColor elemento={InputsColorParams.bordeColor} />
+              <InputNumber elemento={InputsNumberParams.bordeRadio} />
+            </>
+          )}
+          <InputSelect elemento={InputsSelectsParams.contorno} />
+          {estilos.contorno === 'si' && (
+            <>
+              <InputNumber elemento={InputsNumberParams.contornoAncho} />
+              <InputColor elemento={InputsColorParams.contornoColor} />
+            </>
+          )}
+          <InputSelect elemento={InputsSelectsParams.animacion} />
+          <InputSelect elemento={InputsSelectsParams.glass} />
+          <InputSelect elemento={InputsSelectsParams.columnas} />
+        </div>
+      </GrupoConfiguracion>
 
-      <div className='inputs-configuracion'>
-        <h3 className='grupo-inputs'>{t('Títulos')}</h3>
-        <InputNumber elemento={InputsNumberParams.escalaTitulo} />
-        <InputSelect elemento={InputsSelectsParams.tituloFamilia} />
-        <InputSelect elemento={InputsSelectsParams.tituloPeso} />
-        <InputColorPropio
-          etiqueta='Color título'
-          campo='tituloColor'
-          etiquetaPropio='Color propio título'
-        />
-        <IndicadorContrasteTitulo />
-        <InputNumber elemento={InputsNumberParams.escalaSubtitulo} />
-        <InputSelect elemento={InputsSelectsParams.subtituloFamilia} />
-        <InputSelect elemento={InputsSelectsParams.subtituloPeso} />
-        <InputColorPropio
-          etiqueta='Color subtítulo'
-          campo='subtituloColor'
-          etiquetaPropio='Color propio subtítulo'
-        />
-        <IndicadorContrasteSubtitulo />
-      </div>
+      <GrupoConfiguracion
+        id='grupo-titulos'
+        titulo={t('Títulos')}
+        abierto={gruposAbiertos.titulos}
+        alAlternar={() => alternarGrupo('titulos')}
+      >
+        <div className='inputs-configuracion'>
+          <InputNumber elemento={InputsNumberParams.escalaTitulo} />
+          <InputSelect elemento={InputsSelectsParams.tituloFamilia} />
+          <InputSelect elemento={InputsSelectsParams.tituloPeso} />
+          <InputColorPropio
+            etiqueta='Color título'
+            campo='tituloColor'
+            etiquetaPropio='Color propio título'
+          />
+          <IndicadorContrasteTitulo />
+          <InputNumber elemento={InputsNumberParams.escalaSubtitulo} />
+          <InputSelect elemento={InputsSelectsParams.subtituloFamilia} />
+          <InputSelect elemento={InputsSelectsParams.subtituloPeso} />
+          <InputColorPropio
+            etiqueta='Color subtítulo'
+            campo='subtituloColor'
+            etiquetaPropio='Color propio subtítulo'
+          />
+          <IndicadorContrasteSubtitulo />
+        </div>
+      </GrupoConfiguracion>
 
-      <div className='inputs-configuracion'>
-        <h3 className='grupo-inputs'>{t('Selección y degradado')}</h3>
-        <InputSelect elemento={InputsSelectsParams.seleccion} />
-        {estilos.seleccion === 'personalizada' && (
-          <>
-            <InputColor elemento={InputsColorParams.seleccionFondo} />
-            <InputColor elemento={InputsColorParams.seleccionTexto} />
-          </>
-        )}
-        <IndicadorContrasteSeleccion />
-        <InputSelect elemento={InputsSelectsParams.degradado} />
-        {estilos.degradado === 'degradado' && (
-          <>
-            <InputColor elemento={InputsColorParams.degradadoInicio} />
-            <InputColor elemento={InputsColorParams.degradadoFin} />
-          </>
-        )}
-      </div>
+      <GrupoConfiguracion
+        id='grupo-seleccion'
+        titulo={t('Selección y degradado')}
+        abierto={gruposAbiertos.seleccion}
+        alAlternar={() => alternarGrupo('seleccion')}
+      >
+        <div className='inputs-configuracion'>
+          <InputSelect elemento={InputsSelectsParams.seleccion} />
+          {estilos.seleccion === 'personalizada' && (
+            <>
+              <InputColor elemento={InputsColorParams.seleccionFondo} />
+              <InputColor elemento={InputsColorParams.seleccionTexto} />
+            </>
+          )}
+          <IndicadorContrasteSeleccion />
+          <InputSelect elemento={InputsSelectsParams.degradado} />
+          {estilos.degradado === 'degradado' && (
+            <>
+              <InputColor elemento={InputsColorParams.degradadoInicio} />
+              <InputColor elemento={InputsColorParams.degradadoFin} />
+            </>
+          )}
+        </div>
+      </GrupoConfiguracion>
 
       {temasAbiertos && presetsPropios.length > 0 && (
         <div
