@@ -1,8 +1,7 @@
 /**
  * Descarga un nodo del preview como imagen PNG, sin backend. El fondo se
  * recibe aparte porque html-to-image no hereda el background del contenedor
- * en el lienzo: sin él, un tema oscuro saldría transparente. Si llega vacío,
- * el PNG se genera con transparencia real (sin backgroundColor).
+ * en el lienzo: sin él, un tema oscuro saldría transparente.
  *
  * La librería se importa en el momento: solo se necesita al exportar y así no
  * pesa en la carga inicial de la app.
@@ -16,7 +15,7 @@ export async function descargarImagen(
   const dataUrl = await toPng(nodo, {
     cacheBust: true,
     pixelRatio: 2,
-    ...(fondo ? { backgroundColor: fondo } : {}),
+    backgroundColor: fondo,
   })
 
   const enlace = document.createElement('a')

@@ -252,7 +252,6 @@ export const StyleEditor = () => {
         <h3 className='grupo-inputs'>{t('Bloque')}</h3>
         <InputColor elemento={InputsColorParams.color} />
         <InputColor elemento={InputsColorParams.fondo} />
-        <InputSelect elemento={InputsSelectsParams.fondoTransparente} />
         <IndicadorContraste />
         <InputNumber elemento={InputsNumberParams.gap} />
         <InputNumber elemento={InputsNumberParams.paddingVertical} />
@@ -276,13 +275,6 @@ export const StyleEditor = () => {
         <InputSelect elemento={InputsSelectsParams.animacion} />
         <InputSelect elemento={InputsSelectsParams.glass} />
         <InputSelect elemento={InputsSelectsParams.columnas} />
-        {estilos.fondoTransparente === 'si' && (
-          <p className='aviso-fondo'>
-            {t(
-              'Con fondo transparente, «Color fondo» solo se usa como referencia de contraste: el bloque y la imagen se exportan sin fondo.',
-            )}
-          </p>
-        )}
       </div>
 
       <div className='inputs-configuracion'>

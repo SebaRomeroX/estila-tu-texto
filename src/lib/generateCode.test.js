@@ -66,7 +66,6 @@ const ESTILOS = {
   glass: 'none',
   paddingVertical: '30',
   paddingHorizontal: '60',
-  fondoTransparente: 'no',
 }
 
 const TEXTO = {
@@ -204,16 +203,6 @@ describe('estilosToStyleObject', () => {
     expect(glass.backdropFilter).toBe('blur(14px) saturate(140%)')
     expect(glass.WebkitBackdropFilter).toBe('blur(14px) saturate(140%)')
     expect(glass.boxShadow).toContain('rgba(0, 0, 0, 0.35)')
-  })
-
-  it('glass respeta el fondo transparente', () => {
-    const glass = estilosToStyleObject({
-      ...ESTILOS,
-      glass: 'si',
-      fondoTransparente: 'si',
-    })
-    expect(glass).not.toHaveProperty('background')
-    expect(glass.backdropFilter).toBe('blur(14px) saturate(140%)')
   })
 
   it('solo agrega text-shadow cuando la sombra está activa', () => {
@@ -386,20 +375,6 @@ describe('estilosToPreviewStyle', () => {
     expect(propio.padding).toBe('50px 80px')
   })
 
-  it('omite el fondo del preview cuando es transparente', () => {
-    const porDefecto = /** @type {Record<string, unknown>} */ (
-      estilosToPreviewStyle(ESTILOS)
-    )
-    expect(porDefecto.background).toBe('#020202')
-
-    const transparente = /** @type {Record<string, unknown>} */ (
-      estilosToPreviewStyle({ ...ESTILOS, fondoTransparente: 'si' })
-    )
-    expect(transparente).not.toHaveProperty('background')
-    // el color de letra no se toca: sigue siendo el del usuario
-    expect(transparente.color).toBe('#F0F8FF')
-  })
-
   it('solo agrega la variable del degradado cuando está activo', () => {
     const porDefecto = /** @type {Record<string, unknown>} */ (
       estilosToPreviewStyle(ESTILOS)
@@ -462,20 +437,6 @@ describe('generateCode', () => {
 
     expect(codigo).toContain('padding: 50px 80px;')
     expect(codigo).not.toContain('padding: 30px 60px;')
-  })
-
-  it('omite el fondo del snippet cuando es transparente', () => {
-    expect(generateCode(TEXTO, ESTILOS)).toContain('background: #020202;')
-
-    const transparente = generateCode(TEXTO, {
-      ...ESTILOS,
-      fondoTransparente: 'si',
-    })
-
-    expect(transparente).not.toContain('background: #020202;')
-    expect(transparente).not.toContain('background:')
-    // el resto del bloque sigue intacto
-    expect(transparente).toContain('color: #F0F8FF;')
   })
 
   it('emite el ancho de línea y el line-height sin unidad', () => {

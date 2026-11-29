@@ -39,14 +39,9 @@ export const IndicadorContraste = () => {
   const { estilos } = useContext(EstilosContext)
   const { t } = useContext(IdiomaContext)
 
-  // con fondo transparente el color guardado no pinta el bloque: el ratio es
-  // una referencia para el fondo donde se vaya a incrustar
-  const referencia =
-    estilos.fondoTransparente === 'si' ? t(' (referencia)') : ''
-
   return (
     <IndicadorContrastePar
-      etiqueta={`${t('Contraste texto/fondo')}${referencia}`}
+      etiqueta={t('Contraste texto/fondo')}
       color={estilos.color}
       fondo={estilos.background}
     />
@@ -80,12 +75,9 @@ export const IndicadorContrasteTitulo = () => {
   const { t } = useContext(IdiomaContext)
   if (!estilos.tituloColor) return null
 
-  const referencia =
-    estilos.fondoTransparente === 'si' ? t(' (referencia)') : ''
-
   return (
     <IndicadorContrastePar
-      etiqueta={`${t('Contraste título')}${referencia}`}
+      etiqueta={t('Contraste título')}
       color={estilos.tituloColor}
       fondo={estilos.background}
     />
@@ -100,12 +92,9 @@ export const IndicadorContrasteSubtitulo = () => {
   const { t } = useContext(IdiomaContext)
   if (!estilos.subtituloColor) return null
 
-  const referencia =
-    estilos.fondoTransparente === 'si' ? t(' (referencia)') : ''
-
   return (
     <IndicadorContrastePar
-      etiqueta={`${t('Contraste subtítulo')}${referencia}`}
+      etiqueta={t('Contraste subtítulo')}
       color={estilos.subtituloColor}
       fondo={estilos.background}
     />

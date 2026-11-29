@@ -229,25 +229,3 @@ test('descarga un PNG real del preview', async ({ page }, testInfo) => {
     contentType: 'image/png',
   })
 })
-
-test('el PNG con fondo transparente conserva alfa', async ({ page }) => {
-  await abrirApp(page)
-  await page.getByLabel('Fondo del bloque').selectOption('si')
-  const { png } = await descargarPng(page)
-
-  const alfa = await page.evaluate(async (base64) => {
-    const imagen = new Image()
-    imagen.src = `data:image/png;base64,${base64}`
-    await imagen.decode()
-
-    const canvas = document.createElement('canvas')
-    canvas.width = imagen.width
-    canvas.height = imagen.height
-    const contexto = canvas.getContext('2d')
-    contexto?.drawImage(imagen, 0, 0)
-    return contexto?.getImageData(0, 0, 1, 1).data[3] ?? -1
-  }, png.toString('base64'))
-
-  // la esquina cae en el padding del bloque: sin fondo debe ser transparente
-  expect(alfa).toBe(0)
-})

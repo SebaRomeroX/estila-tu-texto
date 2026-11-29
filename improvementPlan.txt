@@ -930,6 +930,22 @@ Meta: 8/10 tras ejecutar P0 + P1. 9/10 si se completa P2.
       (312/312 sentencias, 201/201 ramas, 78/78 funciones) · build OK ·
       test:e2e 9/9 · axe 0.
 
+[x] P2-61 Quitar la opción de fondo transparente  ✔ 2026-11-29
+  Verificado (2026-11-29):
+    - Se elimina el select "Fondo del bloque" (color sólido / transparente):
+      el bloque siempre usa el color de fondo elegido, tanto en el preview
+      como en el CSS generado y el PNG exportado.
+    - También se quitan el tablero de referencia, el aviso de contraste, el
+      sufijo "(referencia)" y el soporte de fondo vacío en descargarImagen.
+      La tarjeta glass conserva su alfa sobre el color de fondo.
+    - Los estilos guardados y los enlaces viejos con fondoTransparente se
+      sanean contra los defaults y se muestran con fondo sólido; no queda
+      estado oculto sin control en la UI.
+    - Se retiran 8 casos unitarios y 1 e2e de transparencia →
+      254/254 unitarios y 8/8 e2e.
+    - Verificación: format OK · typecheck 0 · lint 0/0 · coverage 100% ·
+      build OK · test:e2e 8/8 · axe 0.
+
 [x] P2-60 Nombre sugerido al guardar temas y fuera el selector de historial  ✔ 2026-11-28
   Verificado (2026-11-28):
     - Al cambiar un estilo, el campo "Guardar tema actual" se completa con

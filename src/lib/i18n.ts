@@ -48,8 +48,6 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Guardar tema': 'Save theme',
   'Tema «{nombre}» guardado': 'Theme "{nombre}" saved',
   'Tema «{nombre}» eliminado': 'Theme "{nombre}" deleted',
-  'Con fondo transparente, «Color fondo» solo se usa como referencia de contraste: el bloque y la imagen se exportan sin fondo.':
-    'With a transparent background, "Background color" is only a contrast reference: the block and the image are exported without a background.',
 
   Clásico: 'Classic',
   Consola: 'Console',
@@ -115,7 +113,6 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Padding horizontal (px)': 'Horizontal padding (px)',
 
   'Posicion texto': 'Text position',
-  'Fondo del bloque': 'Block background',
   'Ancho letra': 'Font weight',
   'Fuente título': 'Title font',
   'Ancho título': 'Title weight',
@@ -154,7 +151,6 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   inicio: 'start',
   centrado: 'center',
   'color sólido': 'solid color',
-  transparente: 'transparent',
   ninguna: 'none',
   ninguno: 'none',
   MAYÚSCULAS: 'UPPERCASE',
@@ -199,7 +195,6 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'contraste selección': 'selection contrast',
   'contraste título': 'title contrast',
   'contraste subtítulo': 'subtitle contrast',
-  ' (referencia)': ' (reference)',
   'Contraste texto/fondo': 'Text/background contrast',
   'Contraste selección': 'Selection contrast',
   'Contraste título': 'Title contrast',

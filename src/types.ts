@@ -54,7 +54,6 @@ export interface Estilos {
   glass: string
   paddingVertical: string
   paddingHorizontal: string
-  fondoTransparente: string
 }
 
 export type CampoEstilo = keyof Estilos

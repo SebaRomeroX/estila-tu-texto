@@ -170,14 +170,6 @@ export const InputsSelectsParams: Record<string, ElementoInputSelect> = {
       { nombre: 'centrado', contenido: 'center' },
     ],
   },
-  fondoTransparente: {
-    label: 'Fondo del bloque',
-    campo: 'fondoTransparente',
-    opciones: [
-      { nombre: 'color sólido', contenido: 'no' },
-      { nombre: 'transparente', contenido: 'si' },
-    ],
-  },
   borde: {
     label: 'Borde',
     campo: 'borde',

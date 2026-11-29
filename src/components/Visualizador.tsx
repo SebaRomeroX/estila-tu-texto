@@ -7,7 +7,7 @@ import { PLANTILLAS, plantillaActiva } from '../lib/plantillas'
 import { TEXTO_POR_DEFECTO } from '../lib/texto'
 import { EditableText } from './EditableText'
 import type { CampoTexto, ParametrosVisualizador, Texto } from '../types'
-import type { ElementType, KeyboardEvent, ReactNode } from 'react'
+import type { ElementType, KeyboardEvent } from 'react'
 
 interface CampoPreview {
   campo: CampoTexto
@@ -42,23 +42,6 @@ const ContenidoTexto = ({ texto }: ParametrosContenidoTexto) => (
   </>
 )
 
-interface ParametrosMarco {
-  transparente: boolean
-  children: ReactNode
-}
-
-/**
- * Tablero de referencia detrás del artículo cuando el fondo es transparente.
- * Va fuera del article a propósito: la exportación captura solo el artículo,
- * así que el PNG conserva la transparencia y el tablero no se cuela.
- */
-const Marco = ({ transparente, children }: ParametrosMarco) =>
-  transparente ? (
-    <div className='marco-transparente'>{children}</div>
-  ) : (
-    <>{children}</>
-  )
-
 export const Visualizador = ({
   texto,
   actualizarTexto,
@@ -69,7 +52,6 @@ export const Visualizador = ({
   const { t } = useContext(IdiomaContext)
   const conCapitular = estilos.letraCapitular === 'primera'
   const conSeleccion = estilos.seleccion === 'personalizada'
-  const conFondoTransparente = estilos.fondoTransparente === 'si'
   const conDegradado = estilos.degradado === 'degradado'
   const conColumnas = estilos.columnas === 'dos'
   const conAnimacion = estilos.animacion === 'entrada'
@@ -129,12 +111,7 @@ export const Visualizador = ({
 
     setEstadoImagen('generando')
     try {
-      // sin fondo el PNG sale transparente: el tablero del preview es solo
-      // una referencia visual y no debe terminar en la imagen
-      await descargarImagen(
-        articuloRef.current,
-        conFondoTransparente ? '' : estilos.background,
-      )
+      await descargarImagen(articuloRef.current, estilos.background)
       setEstadoImagen('listo')
     } catch {
       setEstadoImagen('error')
@@ -177,16 +154,8 @@ export const Visualizador = ({
   return (
     // el encabezado del preview vive sobre el fondo del usuario: debe usar
     // también SU color de texto, si no pierde contraste (ej. tema Editorial:
-    // aliceblue sobre beige). La tipografía del header no se toca. Con fondo
-    // transparente no hay color de fondo propio: el header vuelve al tema de
-    // la app para no quedar sobre el tablero.
-    <section
-      style={
-        conFondoTransparente
-          ? undefined
-          : { background: estilos.background, color: estilos.color }
-      }
-    >
+    // aliceblue sobre beige). La tipografía del header no se toca.
+    <section style={{ background: estilos.background, color: estilos.color }}>
       <div className='seccion'>
         <div className='visualizador-header'>
           <h2 className='titulo'>{t('Vista previa')}</h2>
@@ -234,24 +203,22 @@ export const Visualizador = ({
           </div>
         </div>
 
-        <Marco transparente={conFondoTransparente}>
-          <article
-            ref={articuloRef}
-            className={clasesVisualizador}
-            spellCheck='false'
-            style={estilosToPreviewStyle(estilos)}
-          >
-            {CAMPOS.map(({ campo, etiqueta, nombre }) => (
-              <EditableText
-                key={campo}
-                etiqueta={etiqueta}
-                nombre={t(nombre)}
-                valor={texto[campo]}
-                onCambio={(valor) => actualizarTexto(campo, valor)}
-              />
-            ))}
-          </article>
-        </Marco>
+        <article
+          ref={articuloRef}
+          className={clasesVisualizador}
+          spellCheck='false'
+          style={estilosToPreviewStyle(estilos)}
+        >
+          {CAMPOS.map(({ campo, etiqueta, nombre }) => (
+            <EditableText
+              key={campo}
+              etiqueta={etiqueta}
+              nombre={t(nombre)}
+              valor={texto[campo]}
+              onCambio={(valor) => actualizarTexto(campo, valor)}
+            />
+          ))}
+        </article>
       </div>
 
       {vistaLimpia && (
@@ -260,14 +227,7 @@ export const Visualizador = ({
           role='dialog'
           aria-modal='true'
           aria-label={t('Vista limpia')}
-          style={
-            conFondoTransparente
-              ? {
-                  background: 'var(--color-fondo)',
-                  color: 'var(--color-texto)',
-                }
-              : { background: estilos.background, color: estilos.color }
-          }
+          style={{ background: estilos.background, color: estilos.color }}
           onKeyDown={manejarTeclaVistaLimpia}
         >
           <button
@@ -278,15 +238,13 @@ export const Visualizador = ({
           >
             {t('Cerrar vista limpia')} <span aria-hidden='true'>✕</span>
           </button>
-          <Marco transparente={conFondoTransparente}>
-            <article
-              className={clasesVisualizador}
-              spellCheck='false'
-              style={estilosToPreviewStyle(estilos)}
-            >
-              <ContenidoTexto texto={texto} />
-            </article>
-          </Marco>
+          <article
+            className={clasesVisualizador}
+            spellCheck='false'
+            style={estilosToPreviewStyle(estilos)}
+          >
+            <ContenidoTexto texto={texto} />
+          </article>
         </div>
       )}
     </section>

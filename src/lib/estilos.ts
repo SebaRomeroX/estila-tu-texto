@@ -60,7 +60,6 @@ export const ESTILOS_POR_DEFECTO: Estilos = Object.freeze({
   glass: 'none',
   paddingVertical: '30',
   paddingHorizontal: '60',
-  fondoTransparente: 'no',
 })
 
 /**
@@ -190,7 +189,6 @@ export function estilosToStyleObject(estilos: Estilos): EstiloCss {
   const {
     color,
     background,
-    fondoTransparente,
     family,
     size,
     weight,
@@ -221,21 +219,13 @@ export function estilosToStyleObject(estilos: Estilos): EstiloCss {
     glass,
   } = estilos
 
-  // fondo efectivo: transparente gana; glass usa el mismo color con alfa para
-  // que el desenfoque de atrás se vea. El resto conserva el color sólido.
-  const fondo =
-    fondoTransparente === 'si'
-      ? null
-      : glass === 'si'
-        ? colorConAlfa(background, 0.55)
-        : background
+  // glass usa el mismo color con alfa para que el desenfoque de atrás se vea;
+  // el resto conserva el color sólido.
+  const fondo = glass === 'si' ? colorConAlfa(background, 0.55) : background
 
   return {
     color,
-    // fondo transparente: no se emite la propiedad (ni en el preview ni en el
-    // CSS). El color guardado queda como referencia de contraste y para
-    // cuando se vuelve al fondo sólido.
-    ...(fondo === null ? {} : { background: fondo }),
+    background: fondo,
     fontFamily: family,
     fontSize: `${size}rem`,
     fontWeight: weight,
