@@ -54,11 +54,6 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Impacto: 'Impact',
 
   'Vista previa': 'Preview',
-  Plantilla: 'Template',
-  'Elegir plantilla…': 'Choose a template…',
-  Ensayo: 'Essay',
-  Cuento: 'Short story',
-  Carta: 'Letter',
   'Descargar imagen': 'Download image',
   'Generando…': 'Generating…',
   'Vista limpia': 'Clean view',
@@ -68,8 +63,6 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Imagen descargada.': 'Image downloaded.',
   'No se pudo generar la imagen. Intentá de nuevo.':
     'Could not generate the image. Try again.',
-  'Se reemplazará el texto actual por la plantilla "{nombre}". ¿Continuar?':
-    'The current text will be replaced with the "{nombre}" template. Continue?',
   Título: 'Title',
   Subtítulo: 'Subtitle',
   'Párrafo 1': 'Paragraph 1',

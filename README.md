@@ -10,7 +10,7 @@
 
 ### 🎯 ¿Qué hace?
 
-1. Escribe o pega un texto (o usa el de muestra)
+1. Escribe o pega un texto (o usa el de presentación)
 2. Ajusta todos los estilos tipográficos facilmente
 3. Ve el resultado exacto en tiempo real
 4. Copia el HTML + CSS generado y úsalo en tu proyecto
@@ -64,7 +64,8 @@ _Tema Editorial con degradado de texto, tal como se ve en el editor._
 
 ### 🔧 **Flexibilidad Total**
 
-- **Texto editable:** usa el default, escribe algo nuevo o pega otro texto
+- **Texto editable:** usa el de presentación, escribe algo nuevo o pega otro texto
+- **Presentación bilingüe:** el preview arranca con una explicación de la app en español o inglés, según el idioma de la interfaz; si lo editás, se respeta
 - **Contraste verificado:** indicador WCAG en vivo (AAA / AA / insuficiente) del par texto/fondo
 - **Controles agrupados:** texto, bloque, títulos y selección/degradado en bloques compactos que aprovechan el ancho de la pantalla
 - **Secciones plegables:** cada bloque se abre al hacer click y arranca cerrado, para no ocupar alto cuando no lo estás usando
@@ -82,7 +83,6 @@ _Tema Editorial con degradado de texto, tal como se ve en el editor._
 - **Temas propios:** el nombre se sugiere solo (número + resumen del estilo actual), podés reemplazarlo y administrar los temas guardados desde el diálogo **Mis temas** (se quedan en este navegador)
 - **Deshacer y rehacer:** volvé atrás o adelante con `Ctrl/Cmd+Z` y `Ctrl/Cmd+Shift+Z`, sin llenarse de pasos al arrastrar un control
 - **Letra capitular:** la primera letra del primer párrafo con tamaño editorial, en el preview y en el snippet
-- **Plantillas de texto:** ensayo, blog, cuento y carta para arrancar sin escribir; avisa antes de reemplazar tu texto
 - **Sombra de texto:** presets suave y resplandor, o una sombra personalizada con X, Y, difuminado y color
 - **Contorno de texto:** borde alrededor de las letras con color y grosor ajustables
 - **Opacidad y borde del bloque:** opacidad, borde con color y radio configurables

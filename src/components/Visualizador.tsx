@@ -3,8 +3,6 @@ import { EstilosContext } from '../context/estilosContext'
 import { IdiomaContext } from '../context/idiomaContext'
 import { descargarImagen } from '../lib/descargarImagen'
 import { estilosToPreviewStyle } from '../lib/estilos'
-import { PLANTILLAS, plantillaActiva } from '../lib/plantillas'
-import { TEXTO_POR_DEFECTO } from '../lib/texto'
 import { EditableText } from './EditableText'
 import type { CampoTexto, ParametrosVisualizador, Texto } from '../types'
 import type { ElementType, KeyboardEvent } from 'react'
@@ -46,7 +44,6 @@ export const Visualizador = ({
   texto,
   actualizarTexto,
   restablecerTexto,
-  cargarTexto,
 }: ParametrosVisualizador) => {
   const { estilos } = useContext(EstilosContext)
   const { t } = useContext(IdiomaContext)
@@ -55,7 +52,6 @@ export const Visualizador = ({
   const conDegradado = estilos.degradado === 'degradado'
   const conColumnas = estilos.columnas === 'dos'
   const conAnimacion = estilos.animacion === 'entrada'
-  const activa = plantillaActiva(texto)
   const articuloRef = useRef<HTMLElement | null>(null)
   const [estadoImagen, setEstadoImagen] = useState('idle')
   const [vistaLimpia, setVistaLimpia] = useState(false)
@@ -118,39 +114,6 @@ export const Visualizador = ({
     }
   }
 
-  /**
-   * Aplica una plantilla. No pisa texto editado sin confirmación; si el texto
-   * ya es el de la plantilla, no hace nada (evita un confirm inútil).
-   */
-  function aplicarPlantilla(id: string) {
-    const plantilla = PLANTILLAS.find((candidata) => candidata.id === id)
-    if (!plantilla) return
-
-    const yaEsLaPlantilla = CAMPOS.every(
-      ({ campo }) => texto[campo] === plantilla.texto[campo],
-    )
-    if (yaEsLaPlantilla) return
-
-    const esElTextoPorDefecto = CAMPOS.every(
-      ({ campo }) => texto[campo] === TEXTO_POR_DEFECTO[campo],
-    )
-    if (
-      !esElTextoPorDefecto &&
-      !window.confirm(
-        t(
-          'Se reemplazará el texto actual por la plantilla "{nombre}". ¿Continuar?',
-          {
-            nombre: plantilla.nombre,
-          },
-        ),
-      )
-    ) {
-      return
-    }
-
-    cargarTexto(plantilla.texto)
-  }
-
   return (
     // el encabezado del preview vive sobre el fondo del usuario: debe usar
     // también SU color de texto, si no pierde contraste (ej. tema Editorial:
@@ -160,21 +123,6 @@ export const Visualizador = ({
         <div className='visualizador-header'>
           <h2 className='titulo'>{t('Vista previa')}</h2>
           <div className='visualizador-acciones'>
-            <span className='plantilla-selector'>
-              <label htmlFor='plantilla-texto'>{t('Plantilla')}</label>
-              <select
-                id='plantilla-texto'
-                value={activa ?? ''}
-                onChange={(e) => aplicarPlantilla(e.target.value)}
-              >
-                <option value=''>{t('Elegir plantilla…')}</option>
-                {PLANTILLAS.map((plantilla) => (
-                  <option key={plantilla.id} value={plantilla.id}>
-                    {t(plantilla.nombre)}
-                  </option>
-                ))}
-              </select>
-            </span>
             <button
               type='button'
               onClick={descargarVista}

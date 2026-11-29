@@ -930,6 +930,26 @@ Meta: 8/10 tras ejecutar P0 + P1. 9/10 si se completa P2.
       (312/312 sentencias, 201/201 ramas, 78/78 funciones) · build OK ·
       test:e2e 9/9 · axe 0.
 
+[x] P2-63 Texto de presentación bilingüe en lugar de plantillas  ✔ 2026-11-29
+  Verificado (2026-11-29):
+    - Se quita el selector "Plantilla" del preview y la feature de plantillas
+      (PLANTILLAS, plantillaActiva, cargarTexto y sus claves i18n).
+    - El preview arranca con un texto que explica qué es la app y qué se puede
+      hacer con ella, en español y en inglés, con los mismos cinco campos.
+    - lib/texto.ts centraliza ambos textos; textoPorDefecto(idioma) devuelve
+      una copia y esTextoPorDefecto(texto) detecta si sigue siendo el de
+      presentación en algún idioma.
+    - Al cambiar de idioma solo se traduce el texto por defecto; un texto
+      editado por el usuario se conserva. "Restablecer texto" usa el idioma
+      activo y el estado inicial normaliza un default guardado en otro idioma.
+    - Tests: 5 de integración nuevos (defaults ES/EN, idioma guardado,
+      traducción al cambiar, edición respetada y reset en el idioma activo) y
+      se retiran los 3 de plantillas + 3 unitarios de plantillas → 255/255
+      unitarios y 9/9 e2e (con el idioma comprobado en el preview).
+    - Verificación: format OK · typecheck 0 · lint 0/0 · coverage 100%
+      (313/313 sentencias, 193/193 ramas, 79/79 funciones) · build OK ·
+      test:e2e 9/9 · axe 0.
+
 [x] P2-62 Secciones de configuración plegables  ✔ 2026-11-29
   Verificado (2026-11-29):
     - Texto, Bloque, Títulos y Selección y degradado arrancan cerrados y se

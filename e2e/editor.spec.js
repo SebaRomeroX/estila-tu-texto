@@ -185,15 +185,21 @@ test('el idioma cambia la interfaz y se recuerda al recargar', async ({
   page,
 }) => {
   await abrirApp(page)
+  const preview = page.locator('article.visualizador').first()
+
+  await expect(preview.locator('h2')).toHaveText('Estila tu Texto')
+
   await page.getByLabel('Idioma').selectOption('en')
 
   await expect(page.getByRole('heading', { name: 'Preview' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(preview.locator('h2')).toHaveText('Style Your Text')
 
   await page.reload()
   await page.locator('article.visualizador').first().waitFor()
 
   await expect(page.getByRole('heading', { name: 'Preview' })).toBeVisible()
+  await expect(preview.locator('h2')).toHaveText('Style Your Text')
   await abrirSeccion(page, 'Block')
   await expect(page.getByLabel('Block opacity')).toBeVisible()
 })

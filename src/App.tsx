@@ -1,4 +1,4 @@
-import { lazy, Suspense, useContext, useEffect, useState } from 'react'
+import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import './App.css'
 import { StyleEditor } from './components/style_editor/StyleEditor'
 import { Visualizador } from './components/Visualizador'
@@ -13,7 +13,7 @@ import {
   cargarObjeto,
   guardarObjeto,
 } from './lib/persistencia'
-import { TEXTO_POR_DEFECTO } from './lib/texto'
+import { esTextoPorDefecto, textoPorDefecto } from './lib/texto'
 import type { CampoTexto, Texto } from './types'
 
 // el snippet vive debajo del preview: cargarlo en un chunk aparte saca del
@@ -30,12 +30,16 @@ const App = () => {
   const [mensajeBorrado, setMensajeBorrado] = useState('')
 
   // init lazy: un enlace compartido gana; si no hay, la sesión anterior (si
-  // lo hay y es válido) gana sobre los defaults
-  const [texto, setTexto] = useState<Texto>(
-    () =>
+  // lo hay y es válido) gana sobre los defaults. El texto de presentación se
+  // normaliza al idioma activo; una edición guardada se respeta.
+  const [texto, setTexto] = useState<Texto>(() => {
+    const inicial =
       decodificarEstado(window.location.hash)?.texto ??
-      cargarObjeto(CLAVE_TEXTO, TEXTO_POR_DEFECTO),
-  )
+      cargarObjeto(CLAVE_TEXTO, textoPorDefecto(idioma))
+
+    return esTextoPorDefecto(inicial) ? textoPorDefecto(idioma) : inicial
+  })
+  const idiomaPrevio = useRef(idioma)
 
   // el enlace compartido se aplica UNA vez: se limpia el hash para que las
   // ediciones posteriores no se pisen al recargar
@@ -49,19 +53,23 @@ const App = () => {
     guardarObjeto(CLAVE_TEXTO, texto)
   }, [texto])
 
+  // al cambiar de idioma solo se traduce el texto de presentación: si el
+  // usuario ya escribió el suyo, se queda intacto
+  useEffect(() => {
+    if (idiomaPrevio.current === idioma) return
+
+    idiomaPrevio.current = idioma
+    setTexto((prev) =>
+      esTextoPorDefecto(prev) ? textoPorDefecto(idioma) : prev,
+    )
+  }, [idioma])
+
   function actualizarTexto(campo: CampoTexto, valor: string) {
     setTexto((prev) => ({ ...prev, [campo]: valor }))
   }
 
   function restablecerTexto() {
-    setTexto({ ...TEXTO_POR_DEFECTO })
-  }
-
-  /**
-   * Carga un texto completo (plantillas): reemplaza todos los campos de una.
-   */
-  function cargarTexto(nuevo: Texto) {
-    setTexto({ ...nuevo })
+    setTexto(textoPorDefecto(idioma))
   }
 
   // acción destructiva: pide confirmación antes de borrar nada
@@ -106,7 +114,6 @@ const App = () => {
           actualizarTexto={actualizarTexto}
           texto={texto}
           restablecerTexto={restablecerTexto}
-          cargarTexto={cargarTexto}
         />
         <Suspense
           fallback={

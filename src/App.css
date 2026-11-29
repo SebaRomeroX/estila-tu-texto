@@ -410,7 +410,6 @@ body {
 .inputs-configuracion input,
 .inputs-configuracion select,
 .guardar-tema input,
-.plantilla-selector select,
 .temas-selector select,
 .selector-fuente select {
   color: var(--color-texto);
@@ -454,13 +453,6 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 0.5em;
-}
-
-.plantilla-selector {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  font-size: 0.9em;
 }
 
 /* mensaje del export a imagen: vacío cuando no hay nada que anunciar */

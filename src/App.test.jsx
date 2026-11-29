@@ -16,7 +16,7 @@ import { descargarImagen } from './lib/descargarImagen'
 import { ESTILOS_POR_DEFECTO } from './lib/estilos'
 import { CLAVE_IDIOMA } from './lib/i18n'
 import { CLAVE_ESTILOS, CLAVE_PRESETS, CLAVE_TEXTO } from './lib/persistencia'
-import { TEXTO_POR_DEFECTO } from './lib/texto'
+import { TEXTO_POR_DEFECTO, TEXTOS_POR_DEFECTO } from './lib/texto'
 
 // jsdom no puede rasterizar: el wrapper de html-to-image se mockea en la
 // integración y se prueba aparte en descargarImagen.test.js
@@ -134,8 +134,10 @@ describe('secciones de configuración', () => {
 
 describe('preview y snippet compartidos', () => {
   it('renderiza el texto por defecto en el preview y en el snippet', () => {
-    expect(within(preview).getByText('Texto de Ejemplo')).toBeInTheDocument()
-    expect(pre).toHaveTextContent('<h2>Texto de Ejemplo</h2>')
+    expect(
+      within(preview).getByText(TEXTO_POR_DEFECTO.titulo),
+    ).toBeInTheDocument()
+    expect(pre).toHaveTextContent(`<h2>${TEXTO_POR_DEFECTO.titulo}</h2>`)
     expect(pre).toHaveTextContent('font-size: 1.2rem;')
   })
 
@@ -1019,7 +1021,7 @@ describe('botones copiar', () => {
     const copiado = vi.mocked(navigator.clipboard.writeText).mock.calls[0][0]
 
     expect(copiado).toContain(`<article class='texto'>`)
-    expect(copiado).toContain('<h2>Texto de Ejemplo</h2>')
+    expect(copiado).toContain(`<h2>${TEXTO_POR_DEFECTO.titulo}</h2>`)
     expect(copiado).not.toContain('<style>')
   })
 
@@ -1074,7 +1076,7 @@ describe('descargar .html', () => {
     const documento = await blob.text()
 
     expect(documento.startsWith('<!doctype html>')).toBe(true)
-    expect(documento).toContain('<h2>Texto de Ejemplo</h2>')
+    expect(documento).toContain(`<h2>${TEXTO_POR_DEFECTO.titulo}</h2>`)
     expect(documento).toContain('color: #123456;')
     expect(documento).toContain('<style>')
     expect(click).toHaveBeenCalled()
@@ -1129,11 +1131,10 @@ describe('vista limpia', () => {
     fireEvent.click(screen.getByRole('button', { name: /vista limpia/i }))
 
     const dialogo = screen.getByRole('dialog', { name: 'Vista limpia' })
-    expect(within(dialogo).getByText('Texto de Ejemplo')).toBeInTheDocument()
-    expect(dialogo.querySelector('[contenteditable]')).toBeNull()
     expect(
-      within(dialogo).queryByRole('button', { name: /plantilla/i }),
-    ).toBeNull()
+      within(dialogo).getByText(TEXTO_POR_DEFECTO.titulo),
+    ).toBeInTheDocument()
+    expect(dialogo.querySelector('[contenteditable]')).toBeNull()
     // fondo y color del usuario, igual que el preview
     expect(dialogo.style.background).toBe('rgb(2, 2, 2)')
     expect(dialogo.style.color).toBe('rgb(18, 52, 86)')
@@ -1205,7 +1206,7 @@ describe('compartir por URL', () => {
     const estado = decodificarEstado(new URL(enlace).hash)
     if (!estado) throw new Error('el enlace compartido no se pudo decodificar')
 
-    expect(estado.texto.titulo).toBe('Texto de Ejemplo')
+    expect(estado.texto.titulo).toBe(TEXTO_POR_DEFECTO.titulo)
     expect(estado.estilos.color).toBe('#123456')
     // compartir no navega ni ensucia el historial
     expect(window.location.hash).toBe('')
@@ -1276,7 +1277,7 @@ describe('accesibilidad', () => {
 describe('botón restablecer texto', () => {
   it('restablece el texto en el preview Y en el snippet', async () => {
     const user = userEvent.setup()
-    const h2 = within(preview).getByText('Texto de Ejemplo')
+    const h2 = within(preview).getByText(TEXTO_POR_DEFECTO.titulo)
 
     // el usuario edita directamente en el preview
     h2.textContent = 'Editado a mano'
@@ -1285,62 +1286,85 @@ describe('botón restablecer texto', () => {
 
     await user.click(screen.getByRole('button', { name: /restablecer texto/i }))
 
-    expect(h2).toHaveTextContent('Texto de Ejemplo')
-    expect(pre).toHaveTextContent('Texto de Ejemplo')
+    expect(h2).toHaveTextContent(TEXTO_POR_DEFECTO.titulo)
+    expect(pre).toHaveTextContent(TEXTO_POR_DEFECTO.titulo)
     expect(pre).not.toHaveTextContent('Editado a mano')
   })
 })
 
-describe('plantillas de texto', () => {
-  it('carga una plantilla sin confirmar si el texto sigue siendo el de ejemplo', () => {
-    const confirmar = vi.spyOn(window, 'confirm')
-
-    fireEvent.change(screen.getByLabelText('Plantilla'), {
-      target: { value: 'ensayo' },
-    })
-
-    expect(confirmar).not.toHaveBeenCalled()
-    expect(screen.getByLabelText('Plantilla')).toHaveValue('ensayo')
+describe('texto de presentación', () => {
+  it('explica qué hace la app en español', () => {
     expect(
-      within(preview).getByText('Elogio de la lectura lenta'),
+      within(preview).getByText(TEXTO_POR_DEFECTO.titulo),
     ).toBeInTheDocument()
-    expect(pre).toHaveTextContent('<h2>Elogio de la lectura lenta</h2>')
+    expect(
+      within(preview).getByText(TEXTO_POR_DEFECTO.parrafo1),
+    ).toBeInTheDocument()
+    expect(
+      within(preview).getByText(TEXTO_POR_DEFECTO.subtitulo),
+    ).toBeInTheDocument()
+    expect(pre).toHaveTextContent(TEXTO_POR_DEFECTO.parrafo2)
   })
 
-  it('no reemplaza texto editado si se cancela la confirmación', () => {
-    const h2 = within(preview).getByText('Texto de Ejemplo')
-    h2.textContent = 'Mi texto'
-    fireEvent.input(h2)
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  it('arranca en inglés si el idioma guardado es inglés', async () => {
+    localStorage.setItem(CLAVE_IDIOMA, 'en')
+    app.unmount()
+    await renderApp()
 
-    fireEvent.change(screen.getByLabelText('Plantilla'), {
-      target: { value: 'cuento' },
-    })
-
-    expect(confirmar).toHaveBeenCalledTimes(1)
-    expect(pre).toHaveTextContent('Mi texto')
-    expect(pre).not.toHaveTextContent('La casa junto al mar')
-    // el select vuelve al placeholder porque el texto no coincide con ninguna
-    expect(screen.getByLabelText('Plantilla')).toHaveValue('')
+    expect(
+      within(preview).getByText(TEXTOS_POR_DEFECTO.en.titulo),
+    ).toBeInTheDocument()
+    expect(pre).toHaveTextContent(TEXTOS_POR_DEFECTO.en.parrafo1)
   })
 
-  it('reemplaza y persiste el texto si se confirma', () => {
-    const h2 = within(preview).getByText('Texto de Ejemplo')
-    h2.textContent = 'Mi texto'
-    fireEvent.input(h2)
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
-
-    fireEvent.change(screen.getByLabelText('Plantilla'), {
-      target: { value: 'carta' },
+  it('traduce el texto de presentación al cambiar de idioma', () => {
+    fireEvent.change(screen.getByLabelText('Idioma'), {
+      target: { value: 'en' },
     })
 
     expect(
-      within(preview).getByText('Carta a quien empieza'),
+      within(preview).getByText(TEXTOS_POR_DEFECTO.en.titulo),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('Plantilla')).toHaveValue('carta')
-    expect(JSON.parse(localStorage.getItem(CLAVE_TEXTO) ?? '{}')).toMatchObject(
-      { titulo: 'Carta a quien empieza' },
-    )
+    expect(pre).toHaveTextContent(TEXTOS_POR_DEFECTO.en.parrafo2)
+
+    fireEvent.change(screen.getByLabelText('Language'), {
+      target: { value: 'es' },
+    })
+
+    expect(
+      within(preview).getByText(TEXTOS_POR_DEFECTO.es.titulo),
+    ).toBeInTheDocument()
+  })
+
+  it('no pisa el texto editado al cambiar de idioma', () => {
+    const h2 = within(preview).getByText(TEXTO_POR_DEFECTO.titulo)
+    h2.textContent = 'Mi texto'
+    fireEvent.input(h2)
+
+    fireEvent.change(screen.getByLabelText('Idioma'), {
+      target: { value: 'en' },
+    })
+
+    expect(within(preview).getByText('Mi texto')).toBeInTheDocument()
+    expect(
+      within(preview).queryByText(TEXTOS_POR_DEFECTO.en.titulo),
+    ).not.toBeInTheDocument()
+  })
+
+  it('restablecer usa el idioma activo', async () => {
+    const user = userEvent.setup()
+    fireEvent.change(screen.getByLabelText('Idioma'), {
+      target: { value: 'en' },
+    })
+    const h2 = within(preview).getByText(TEXTOS_POR_DEFECTO.en.titulo)
+    h2.textContent = 'Edited'
+    fireEvent.input(h2)
+
+    await user.click(screen.getByRole('button', { name: /reset text/i }))
+
+    expect(
+      within(preview).getByText(TEXTOS_POR_DEFECTO.en.titulo),
+    ).toBeInTheDocument()
   })
 })
 
@@ -1660,7 +1684,7 @@ describe('persistencia en localStorage', () => {
   })
 
   it('el texto editado sobrevive a un remount', async () => {
-    const h2 = within(preview).getByText('Texto de Ejemplo')
+    const h2 = within(preview).getByText(TEXTO_POR_DEFECTO.titulo)
     h2.textContent = 'Texto persistido'
     fireEvent.input(h2)
 
@@ -1679,7 +1703,9 @@ describe('persistencia en localStorage', () => {
     await renderApp()
 
     expect(preview.style.color).toBe('rgb(240, 248, 255)') // default
-    expect(within(preview).getByText('Texto de Ejemplo')).toBeInTheDocument()
+    expect(
+      within(preview).getByText(TEXTO_POR_DEFECTO.titulo),
+    ).toBeInTheDocument()
   })
 
   it('muestra el aviso de guardado local (info sensible)', () => {
@@ -1694,7 +1720,7 @@ describe('borrar datos guardados', () => {
     fireEvent.change(screen.getByLabelText('Color letra'), {
       target: { value: '#123456' },
     })
-    const h2 = within(preview).getByText('Texto de Ejemplo')
+    const h2 = within(preview).getByText(TEXTO_POR_DEFECTO.titulo)
     h2.textContent = 'Dato sensible'
     fireEvent.input(h2)
 
@@ -1705,14 +1731,16 @@ describe('borrar datos guardados', () => {
     expect(confirmar).toHaveBeenCalledTimes(1)
     // UI de vuelta a los defaults
     expect(preview.style.color).toBe('rgb(240, 248, 255)')
-    expect(within(preview).getByText('Texto de Ejemplo')).toBeInTheDocument()
+    expect(
+      within(preview).getByText(TEXTO_POR_DEFECTO.titulo),
+    ).toBeInTheDocument()
     expect(within(preview).queryByText('Dato sensible')).not.toBeInTheDocument()
     // y lo persistido ya no contiene datos personales
     expect(JSON.parse(localStorage.getItem(CLAVE_ESTILOS) ?? '{}').color).toBe(
       '#F0F8FF',
     )
     expect(JSON.parse(localStorage.getItem(CLAVE_TEXTO) ?? '{}').titulo).toBe(
-      'Texto de Ejemplo',
+      TEXTO_POR_DEFECTO.titulo,
     )
     // feedback para lectores de pantalla
     expect(screen.getByText(/datos guardados borrados/i)).toBeInTheDocument()

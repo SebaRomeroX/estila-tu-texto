@@ -68,12 +68,6 @@ export interface Texto {
 
 export type CampoTexto = keyof Texto
 
-export interface PlantillaTexto {
-  id: string
-  nombre: string
-  texto: Texto
-}
-
 export interface ContextoEstilos {
   estilos: Estilos
   actualizarEstilos: (campo: CampoEstilo, valor: string) => void
@@ -183,7 +177,6 @@ export interface ParametrosVisualizador {
   texto: Texto
   actualizarTexto: (campo: CampoTexto, valor: string) => void
   restablecerTexto: () => void
-  cargarTexto: (nuevo: Texto) => void
 }
 
 export interface ParametrosSalida {
