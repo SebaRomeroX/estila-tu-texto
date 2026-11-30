@@ -930,6 +930,37 @@ Meta: 8/10 tras ejecutar P0 + P1. 9/10 si se completa P2.
       (312/312 sentencias, 201/201 ramas, 78/78 funciones) · build OK ·
       test:e2e 9/9 · axe 0.
 
+[x] P2-64 Unificar tipografía y controles (botones, selects e inputs)  ✔ 2026-11-30
+  Verificado (2026-11-30):
+    - Botones, inputs y selects no heredaban la tipografía del body: caían
+      en Arial mientras el resto de la app usaba system-ui. Ahora todos
+      heredan --fuente-base (system-ui con fallbacks).
+    - Los títulos del chrome usaban Tahoma sin fallback; se quita esa regla y
+      pasan a la misma pila base que el resto de la interfaz.
+    - Se agregan --alto-control (2rem) y --radio-control (0.5rem) compartidos
+      por botones, selects e inputs: mismo alto (32 px), radio (8 px), borde
+      (1 px solid) y tipografía (16 px) en header, temas, deshacer, inputs,
+      preview y salida de código.
+    - Los botones de la salida de código perdían el reset de borde y mostraban
+      el borde 3D nativo del navegador; ahora usan el mismo estilo que el
+      resto. Los botones del diálogo y el guardar tema también quedan
+      alineados.
+    - Se unifica el foco visible (outline de --color-foco), el cursor
+      (pointer / not-allowed) y el estado deshabilitado en todos los botones.
+    - Los swatches de color tienen ancho fijo y el valor hex usa --fuente-mono;
+      el footer deja de ser 1.2em y vuelve a 1em.
+    - Tests: 1 e2e nuevo que muestrea header, temas, deshacer, inputs, preview
+      y código y exige 16 px de fuente, 32 px de alto, 8 px de radio, borde
+      sólido y la pila system-ui → 255/255 unitarios y 10/10 e2e.
+    - El snapshot del preview fallaba por una fracción de píxel: al cambiar el
+      alto del editor, el borde del artículo quedaba en una fase distinta y el
+      texto se rasterizaba 1 px arriba o abajo sin cambiar el contenido. El
+      helper alinearPreview ahora deja ese borde en un píxel entero, así que la
+      captura ya no depende de lo que haya arriba; se regeneraron las 2
+      capturas tras comprobar que el contenido era idéntico.
+    - Verificación: format OK · typecheck 0 · lint 0/0 · coverage 100% ·
+      build OK · test:e2e 10/10 · axe 0.
+
 [x] P2-63 Texto de presentación bilingüe en lugar de plantillas  ✔ 2026-11-29
   Verificado (2026-11-29):
     - Se quita el selector "Plantilla" del preview y la feature de plantillas

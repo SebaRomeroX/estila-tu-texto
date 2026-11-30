@@ -90,7 +90,7 @@ export const SalidaCodigo = ({ texto }: ParametrosSalida) => {
       <article className='salida-codigo'>
         <header>
           <div className='salida-codigo-titulo'>
-            <h2 className='titulo'>{t('Codigo')}</h2>
+            <h2>{t('Codigo')}</h2>
             <span className='codigo-lenguaje'>HTML + CSS</span>
           </div>
           <div className='salida-codigo-acciones'>

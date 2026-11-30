@@ -69,6 +69,7 @@ _Tema Editorial con degradado de texto, tal como se ve en el editor._
 - **Contraste verificado:** indicador WCAG en vivo (AAA / AA / insuficiente) del par texto/fondo
 - **Controles agrupados:** texto, bloque, títulos y selección/degradado en bloques compactos que aprovechan el ancho de la pantalla
 - **Secciones plegables:** cada bloque se abre al hacer click y arranca cerrado, para no ocupar alto cuando no lo estás usando
+- **Controles consistentes:** botones, selects e inputs comparten tipografía, alto, bordes y foco en toda la app
 - **Lectura cómoda:** tamaño en `rem`, ancho de línea en `ch` y `line-height` sin unidad
 - **Padding ajustable:** margen interno del bloque en píxeles, igual en preview, snippet e imagen
 - **Énfasis:** mayúsculas, capitalizar, subrayado, tachado y cursiva
@@ -115,7 +116,7 @@ Los tests de navegador usan Playwright con Chromium: la primera vez ejecutá `np
 
 - **255 tests** unitarios y de integración con Vitest y Testing Library.
 - **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, persistencia y compartir por URL.
-- **9 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, regresión visual, exportación PNG y secciones plegables.
+- **10 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, regresión visual, exportación PNG, secciones plegables y consistencia de los controles.
 - **TypeScript estricto** (`strict:true`) en el código de producción, con `noUnusedLocals` y `noUnusedParameters`; el typecheck valida solo `.ts/.tsx`.
 - **Build con code splitting:** React en un chunk cacheable y el snippet/resaltado en un chunk diferido.
 - **CI** con formato, lint, typecheck, cobertura, build y e2e en cada push.

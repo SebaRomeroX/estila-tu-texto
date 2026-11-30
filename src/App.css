@@ -10,8 +10,14 @@
   --color-borde: rgba(240, 248, 255, 0.459);
   --color-foco: rgb(140, 185, 255);
   --color-codigo: #000000;
+  --fuente-base:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
   --fuente-mono:
     ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  /* los controles comparten alto y radio en toda la app */
+  --alto-control: 2rem;
+  --radio-control: 0.5rem;
 }
 
 /* ------------------------- GENERAL ------------------------- */
@@ -37,7 +43,32 @@
 body {
   background-color: var(--color-fondo);
   color: var(--color-texto);
-  font-family: system-ui;
+  font-family: var(--fuente-base);
+}
+
+/* los controles nativos no heredan la tipografía del body por defecto */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
 }
 
 .header {
@@ -51,19 +82,6 @@ body {
 
 .header-titulo {
   padding-block: 36px;
-}
-
-.idioma-selector select {
-  padding: 0.35em 0.6em;
-  border: 1px solid rgba(240, 248, 255, 0.5);
-  border-radius: 0.4em;
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-  font-size: 0.9em;
-}
-
-.titulo {
-  font-family: Tahoma;
 }
 
 .seccion {
@@ -80,7 +98,6 @@ body {
   align-items: center;
   gap: 0.5em;
   padding: 0 2em 1em;
-  font-size: 0.95em;
 }
 
 .temas-selector {
@@ -107,12 +124,12 @@ body {
 }
 
 .tema-propio > button:first-child {
-  border-radius: 0.6em 0 0 0.6em;
+  border-radius: var(--radio-control) 0 0 var(--radio-control);
 }
 
 .tema-propio .tema-propio-borrar {
   border-left: none;
-  border-radius: 0 0.6em 0.6em 0;
+  border-radius: 0 var(--radio-control) var(--radio-control) 0;
   padding-inline: 0.55em;
 }
 
@@ -156,12 +173,15 @@ body {
   font-size: 1.1em;
 }
 
-.dialogo-cerrar {
+.dialogo .dialogo-cerrar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2em;
-  padding: 0.2em 0.5em;
+  width: var(--alto-control);
+  min-width: var(--alto-control);
+  height: var(--alto-control);
+  padding: 0;
+  font-size: 1.1rem;
   line-height: 1;
 }
 
@@ -188,7 +208,6 @@ body {
   align-items: flex-end;
   gap: 0.5em;
   padding: 0 2em 1em;
-  font-size: 0.95em;
 }
 
 /* guardar el tema actual: comparte la fila con deshacer/rehacer */
@@ -216,23 +235,14 @@ body {
 }
 
 .guardar-tema .guardar-tema-boton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 1.9em;
-  width: 2.2em;
+  width: var(--alto-control);
+  height: var(--alto-control);
   padding: 0;
-  font-size: 1em;
 }
 
 .guardar-tema-boton svg {
   width: 1.1em;
   height: 1.1em;
-}
-
-.guardar-tema button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 /* ------------------------- SELECTOR DE FUENTE ------------------------- */
@@ -337,7 +347,7 @@ body {
 .valor-color {
   font-size: 0.8em;
   opacity: 0.7;
-  font-family: monospace;
+  font-family: var(--fuente-mono);
   white-space: nowrap;
 }
 
@@ -407,21 +417,34 @@ body {
   font-size: 0.95em;
 }
 
-.inputs-configuracion input,
+.idioma-selector select,
+.inputs-configuracion input:not([type='checkbox']):not([type='color']),
 .inputs-configuracion select,
 .guardar-tema input,
 .temas-selector select,
 .selector-fuente select {
   color: var(--color-texto);
   background-color: var(--color-superficie);
-  font-size: 1em;
+  font-size: 1rem;
 
-  padding: 0.2em 0.5em;
+  padding: 0.25em 0.55em;
   box-sizing: border-box;
-  height: 1.9em;
+  height: var(--alto-control);
 
   border: 1px solid var(--color-borde);
-  border-radius: 0.3em;
+  border-radius: var(--radio-control);
+}
+
+/* el color es un swatch: mismo alto y borde, ancho fijo para que no baile */
+.inputs-configuracion input[type='color'] {
+  width: 3.25rem;
+  height: var(--alto-control);
+  padding: 0.2em;
+  box-sizing: border-box;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background-color: var(--color-superficie);
+  font-size: 1rem;
 }
 
 /* los controles llenan su celda; el color conserva su tamaño cuadrado */
@@ -492,12 +515,13 @@ body {
   top: 1em;
   right: 1em;
   z-index: 1;
-  padding: 0.45em 0.9em;
+  min-height: var(--alto-control);
+  padding: 0.25em 0.9em;
   border: 1px solid currentColor;
-  border-radius: 0.6em;
+  border-radius: var(--radio-control);
   background: transparent;
   color: inherit;
-  font-size: 0.9em;
+  font-size: 1rem;
   cursor: pointer;
 }
 
@@ -514,21 +538,28 @@ body {
 .temas button,
 .guardar-tema button,
 .deshacer-rehacer button,
-.dialogo button {
+.dialogo button,
+.salida-codigo button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  min-height: var(--alto-control);
+  padding: 0.25em 0.85em;
   background-color: var(--color-superficie);
   color: var(--color-texto);
   border: 1px solid var(--color-borde);
-  border-radius: 0.6em;
-  font-size: 0.9em;
-  padding: 0.4em 0.8em;
+  border-radius: var(--radio-control);
+  font-size: 1rem;
+  line-height: 1.2;
 }
 
 .visualizador-header button:hover,
 .temas button:hover,
 .guardar-tema button:hover,
 .deshacer-rehacer button:hover,
-.dialogo button:hover {
-  cursor: pointer;
+.dialogo button:hover,
+.salida-codigo button:hover {
   background-color: var(--color-superficie-hover);
 }
 
@@ -536,18 +567,23 @@ body {
 .temas button:active,
 .guardar-tema button:active,
 .deshacer-rehacer button:active,
-.dialogo button:active {
+.dialogo button:active,
+.salida-codigo button:active {
   background-color: var(--color-superficie-active);
 }
 
 /* deshacer/rehacer y descargar imagen sin acción disponible: siguen visibles,
    pero inertes */
+.guardar-tema button:disabled,
+.guardar-tema button:disabled:hover,
 .deshacer-rehacer button:disabled,
 .deshacer-rehacer button:disabled:hover,
 .dialogo button:disabled,
 .dialogo button:disabled:hover,
 .visualizador-header button:disabled,
-.visualizador-header button:disabled:hover {
+.visualizador-header button:disabled:hover,
+.salida-codigo button:disabled,
+.salida-codigo button:disabled:hover {
   opacity: 0.5;
   cursor: not-allowed;
   background-color: var(--color-superficie);
@@ -713,28 +749,7 @@ body {
   gap: 0.5em;
 }
 
-.salida-codigo button {
-  background-color: inherit;
-  color: var(--color-texto);
-  border-radius: 0.6em;
-  font-size: 1em;
-  padding: 0.6em 1em;
-  height: fit-content;
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-}
-
-.salida-codigo button:hover {
-  cursor: pointer;
-  background-color: var(--color-superficie-hover);
-}
-
-.salida-codigo button:active {
-  background-color: var(--color-superficie-active);
-}
-
-.salida-codigo button span {
+.salida-codigo button > span[aria-hidden='true'] {
   width: 1em;
 }
 
@@ -838,7 +853,7 @@ body {
 .footer {
   text-align: center;
   padding: 1em;
-  font-size: 1.2em;
+  font-size: 1em;
 }
 
 .footer a {

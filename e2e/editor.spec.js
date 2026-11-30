@@ -80,11 +80,18 @@ test('capturas de regresión visual del preview', async ({ page }) => {
   await abrirApp(page)
   const preview = page.locator('article.visualizador').first()
 
-  // el clip de la captura se redondea según la posición vertical del elemento:
-  // llevarlo al borde superior evita que un cambio de altura del editor
-  // desplace el preview 1 px y rompa el snapshot sin cambiar su contenido
+  // el scroll solo acepta píxeles enteros, así que si el borde superior del
+  // preview queda en una fracción el texto se rasteriza en una fase distinta
+  // según el alto del editor y el snapshot falla sin cambios reales. Un margen
+  // mínimo deja el borde en un píxel entero: la captura arranca justo en el
+  // borde y deja de depender de lo que haya arriba.
   const alinearPreview = () =>
-    preview.evaluate((elemento) => elemento.scrollIntoView({ block: 'start' }))
+    preview.evaluate((elemento) => {
+      elemento.scrollIntoView({ block: 'start' })
+      elemento.style.marginTop = '0px'
+      const { top } = elemento.getBoundingClientRect()
+      elemento.style.marginTop = `${Math.round(top) - top}px`
+    })
 
   // sin cambios: el snapshot por defecto protege tipografía, colores y
   // espaciado del bloque base
@@ -115,6 +122,40 @@ test('las secciones de configuración se abren y cierran al hacer click', async 
   await texto.click()
   await expect(texto).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByLabel('Fuente', { exact: true })).toBeHidden()
+})
+
+test('todos los controles comparten tipografía, alto y radio', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await abrirSeccion(page, 'Texto')
+
+  // una muestra de cada zona: header, temas, deshacer, inputs, preview y código
+  const controles = [
+    page.getByLabel('Idioma'),
+    page.getByLabel('Temas:'),
+    page.getByRole('button', { name: 'Restablecer estilos' }),
+    page.getByRole('button', { name: 'Deshacer' }),
+    page.getByLabel('Guardar tema actual'),
+    page.getByLabel('Fuente', { exact: true }),
+    page.getByLabel('Tamaño (rem)'),
+    page.getByLabel('Color letra'),
+    page.getByRole('button', { name: 'Descargar imagen' }),
+    page.getByRole('button', { name: /Descargar \.html/ }),
+    page.getByRole('button', { name: 'Compartir' }),
+  ]
+
+  for (const control of controles) {
+    await expect(control).toHaveCSS('font-size', '16px')
+    await expect(control).toHaveCSS('height', '32px')
+    await expect(control).toHaveCSS('border-radius', '8px')
+    await expect(control).toHaveCSS('border-style', 'solid')
+
+    const familia = await control.evaluate(
+      (elemento) => getComputedStyle(elemento).fontFamily,
+    )
+    expect(familia).toContain('system-ui')
+  }
 })
 
 test('el preview y el snippet comparten variables y estado', async ({

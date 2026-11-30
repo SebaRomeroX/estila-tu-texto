@@ -121,7 +121,7 @@ export const Visualizador = ({
     <section style={{ background: estilos.background, color: estilos.color }}>
       <div className='seccion'>
         <div className='visualizador-header'>
-          <h2 className='titulo'>{t('Vista previa')}</h2>
+          <h2>{t('Vista previa')}</h2>
           <div className='visualizador-acciones'>
             <button
               type='button'

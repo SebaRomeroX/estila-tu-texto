@@ -92,7 +92,7 @@ const App = () => {
   return (
     <div>
       <header className='header'>
-        <h1 className='titulo header-titulo'>Estila tu Texto</h1>
+        <h1 className='header-titulo'>Estila tu Texto</h1>
         <label className='idioma-selector'>
           <span className='sr-only'>{t('Idioma')}</span>
           <select

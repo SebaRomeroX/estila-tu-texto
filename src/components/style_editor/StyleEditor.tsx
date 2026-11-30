@@ -184,7 +184,7 @@ export const StyleEditor = () => {
 
   return (
     <section className='seccion'>
-      <h2 className='titulo'>{t('Configuracion')}</h2>
+      <h2>{t('Configuracion')}</h2>
       <div className='temas'>
         <label className='temas-selector'>
           <span>{t('Temas:')}</span>
