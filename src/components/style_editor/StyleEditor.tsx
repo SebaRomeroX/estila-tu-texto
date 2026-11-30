@@ -296,6 +296,11 @@ export const StyleEditor = () => {
           <InputSelect elemento={InputsSelectsParams.versalitas} />
           <InputSelect elemento={InputsSelectsParams.corteLinea} />
           <InputSelect elemento={InputsSelectsParams.letraCapitular} />
+          <InputColor elemento={InputsColorParams.resaltadoFondo} />
+          <InputColor elemento={InputsColorParams.resaltadoTexto} />
+          <InputColor elemento={InputsColorParams.citaBordeColor} />
+          <InputNumber elemento={InputsNumberParams.citaBordeAncho} />
+          <InputSelect elemento={InputsSelectsParams.citaCursiva} />
           <InputSelect elemento={InputsSelectsParams.sombra} />
           {estilos.sombra === 'personalizada' && (
             <>

@@ -54,6 +54,11 @@ export interface Estilos {
   glass: string
   paddingVertical: string
   paddingHorizontal: string
+  resaltadoFondo: string
+  resaltadoTexto: string
+  citaBordeColor: string
+  citaBordeAncho: string
+  citaCursiva: string
 }
 
 export type CampoEstilo = keyof Estilos
@@ -67,6 +72,47 @@ export interface Texto {
 }
 
 export type CampoTexto = keyof Texto
+
+/** Acepta la forma vieja (strings) o la nueva (tramos). */
+export type EntradaTexto = Texto | Contenido
+
+/** Formatos que se aplican a un tramo de texto, no al bloque completo. */
+export type MarcaInline = 'negrita' | 'cursiva' | 'subrayado' | 'resaltado'
+
+/** Trozo de texto con las marcas que lo cubren. */
+export interface Tramo {
+  texto: string
+  marcas: MarcaInline[]
+}
+
+export type Tramos = Tramo[]
+
+/**
+ * Contenido del artículo: un tramo por campo (título, párrafos, subtítulo) y
+ * qué campos se muestran como cita en bloque.
+ */
+export interface Contenido {
+  tramos: Record<CampoTexto, Tramos>
+  citas: Record<CampoTexto, boolean>
+}
+
+/** Rectángulo del rango seleccionado, en coordenadas de viewport. */
+export interface RectanguloSeleccion {
+  top: number
+  left: number
+  right: number
+  bottom: number
+  width: number
+  height: number
+}
+
+/** Selección activa dentro de un campo editable del preview. */
+export interface SeleccionTexto {
+  campo: CampoTexto
+  inicio: number
+  fin: number
+  rect: RectanguloSeleccion
+}
 
 export interface ContextoEstilos {
   estilos: Estilos
@@ -169,18 +215,23 @@ export interface ParametrosEditableText {
   etiqueta?: string
   /** nombre accesible del campo editable */
   nombre?: string
-  valor: string
-  onCambio: (valor: string) => void
+  /** campo del contenido al que pertenece este texto */
+  campo: CampoTexto
+  tramos: Tramos
+  onCambio: (tramos: Tramos) => void
+  /** avisa el rango seleccionado o null cuando no hay selección propia */
+  onSeleccion: (seleccion: SeleccionTexto | null) => void
 }
 
 export interface ParametrosVisualizador {
-  texto: Texto
-  actualizarTexto: (campo: CampoTexto, valor: string) => void
+  contenido: Contenido
+  actualizarCampo: (campo: CampoTexto, tramos: Tramos) => void
+  alternarCita: (campo: CampoTexto) => void
   restablecerTexto: () => void
 }
 
 export interface ParametrosSalida {
-  texto: Texto
+  contenido: Contenido
 }
 
 export type Idioma = 'es' | 'en'
@@ -193,6 +244,6 @@ export interface ContextoIdioma {
 }
 
 export interface EstadoCompartido {
-  texto: Texto
+  contenido: Contenido
   estilos: Estilos
 }

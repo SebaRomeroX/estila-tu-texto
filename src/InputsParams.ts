@@ -123,6 +123,13 @@ export const InputsNumberParams: Record<string, ElementoInputNumber> = {
     max: 10,
     step: 0.5,
   },
+  citaBordeAncho: {
+    label: 'Ancho borde cita (px)',
+    campo: 'citaBordeAncho',
+    min: 0,
+    max: 12,
+    step: 1,
+  },
   paddingVertical: {
     label: 'Padding vertical (px)',
     campo: 'paddingVertical',
@@ -313,6 +320,14 @@ export const InputsSelectsParams: Record<string, ElementoInputSelect> = {
       { nombre: 'dos', contenido: 'dos' },
     ],
   },
+  citaCursiva: {
+    label: 'Cursiva en citas',
+    campo: 'citaCursiva',
+    opciones: [
+      { nombre: 'sí', contenido: 'si' },
+      { nombre: 'no', contenido: 'no' },
+    ],
+  },
 }
 
 export const InputsColorParams: Record<string, ElementoInput> = {
@@ -351,5 +366,17 @@ export const InputsColorParams: Record<string, ElementoInput> = {
   contornoColor: {
     label: 'Color contorno',
     campo: 'contornoColor',
+  },
+  resaltadoFondo: {
+    label: 'Fondo resaltado',
+    campo: 'resaltadoFondo',
+  },
+  resaltadoTexto: {
+    label: 'Texto resaltado',
+    campo: 'resaltadoTexto',
+  },
+  citaBordeColor: {
+    label: 'Color borde cita',
+    campo: 'citaBordeColor',
   },
 }

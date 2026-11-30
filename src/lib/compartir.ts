@@ -1,11 +1,17 @@
 import { ESTILOS_POR_DEFECTO } from './estilos'
+import {
+  contenidoDesdeTexto,
+  normalizarContenido,
+  sanearContenido,
+} from './formato'
 import { sanearObjeto } from './persistencia'
 import { TEXTO_POR_DEFECTO } from './texto'
-import type { EstadoCompartido, Estilos, Texto } from '../types'
+import type { EntradaTexto, EstadoCompartido, Estilos } from '../types'
 
 // Versión del formato del enlace: si cambia la forma del estado, los enlaces
-// viejos se ignoran en vez de aplicarse mal.
-const VERSION = 1
+// viejos se migran en vez de aplicarse mal. v1 guardaba solo strings; v2
+// agrega los tramos con formato y las citas.
+const VERSION = 2
 
 /**
  * base64url (sin +, / ni relleno) de un string UTF-8: seguro dentro del hash.
@@ -35,10 +41,20 @@ function deBase64Url(codificado: string): string {
 }
 
 /**
- * Serializa texto + estilos para meterlos en el hash de la URL.
+ * Serializa contenido + estilos para meterlos en el hash de la URL. Acepta la
+ * forma vieja (strings) para no romper llamadas existentes.
  */
-export function codificarEstado(texto: Texto, estilos: Estilos): string {
-  return aBase64Url(JSON.stringify({ v: VERSION, texto, estilos }))
+export function codificarEstado(
+  entrada: EntradaTexto,
+  estilos: Estilos,
+): string {
+  return aBase64Url(
+    JSON.stringify({
+      v: VERSION,
+      contenido: normalizarContenido(entrada),
+      estilos,
+    }),
+  )
 }
 
 /**
@@ -57,11 +73,23 @@ export function decodificarEstado(hash: string): EstadoCompartido | null {
     if (typeof datos !== 'object' || datos === null) return null
 
     const objeto = datos as Record<string, unknown>
+    const estilos = sanearObjeto(objeto.estilos, ESTILOS_POR_DEFECTO)
+
+    if (objeto.v === 1) {
+      // enlaces viejos: el texto era un objeto plano de strings
+      return {
+        contenido: contenidoDesdeTexto(
+          sanearObjeto(objeto.texto, TEXTO_POR_DEFECTO),
+        ),
+        estilos,
+      }
+    }
+
     if (objeto.v !== VERSION) return null
 
     return {
-      texto: sanearObjeto(objeto.texto, TEXTO_POR_DEFECTO),
-      estilos: sanearObjeto(objeto.estilos, ESTILOS_POR_DEFECTO),
+      contenido: sanearContenido(objeto.contenido, TEXTO_POR_DEFECTO),
+      estilos,
     }
   } catch {
     // base64 roto, JSON inválido o hash ausente
@@ -74,12 +102,12 @@ export function decodificarEstado(hash: string): EstadoCompartido | null {
  * enlace se copia sin ensuciar el historial ni pisar ediciones al recargar.
  */
 export function crearEnlace(
-  texto: Texto,
+  entrada: EntradaTexto,
   estilos: Estilos,
   base: string,
 ): string {
   const url = new URL(base)
-  url.hash = `s=${codificarEstado(texto, estilos)}`
+  url.hash = `s=${codificarEstado(entrada, estilos)}`
 
   return url.toString()
 }

@@ -14,6 +14,7 @@ import {
   factorSubtitulo,
   factorTitulo,
 } from './estilos'
+import { contenidoDesdeTexto } from './formato'
 
 const ESTILOS = {
   color: '#F0F8FF',
@@ -66,6 +67,11 @@ const ESTILOS = {
   glass: 'none',
   paddingVertical: '30',
   paddingHorizontal: '60',
+  resaltadoFondo: '#F7E06E',
+  resaltadoTexto: '#1A1A1A',
+  citaBordeColor: '#2D5AAD',
+  citaBordeAncho: '3',
+  citaCursiva: 'si',
 }
 
 const TEXTO = {
@@ -392,6 +398,22 @@ describe('estilosToPreviewStyle', () => {
     expect(activo['--degradado']).toBe(
       'linear-gradient(135deg, #000000, #FFFFFF)',
     )
+  })
+
+  it('lleva resaltado y cita al preview como variables', () => {
+    const porDefecto = /** @type {Record<string, unknown>} */ (
+      estilosToPreviewStyle(ESTILOS)
+    )
+    expect(porDefecto['--resaltado-fondo']).toBe('#F7E06E')
+    expect(porDefecto['--resaltado-texto']).toBe('#1A1A1A')
+    expect(porDefecto['--cita-borde-color']).toBe('#2D5AAD')
+    expect(porDefecto['--cita-borde-ancho']).toBe('3px')
+    expect(porDefecto['--cita-estilo']).toBe('italic')
+
+    const sinCursiva = /** @type {Record<string, unknown>} */ (
+      estilosToPreviewStyle({ ...ESTILOS, citaCursiva: 'no' })
+    )
+    expect(sinCursiva['--cita-estilo']).toBe('normal')
   })
 })
 
@@ -801,6 +823,76 @@ describe('generateCode', () => {
     const conSistema = generateCode(TEXTO, ESTILOS)
     expect(conSistema).not.toContain('fonts.googleapis.com')
     expect(conSistema).not.toContain('<!-- Fuente web:')
+  })
+
+  it('renderiza el formato por tramos como tags semánticos', () => {
+    const contenido = contenidoDesdeTexto(TEXTO)
+    contenido.tramos.titulo = [
+      { texto: 'Titulo ', marcas: [] },
+      { texto: 'fuerte', marcas: ['negrita', 'subrayado'] },
+    ]
+    contenido.tramos.parrafo1 = [{ texto: 'Clave', marcas: ['resaltado'] }]
+
+    const codigo = generateCode(contenido, ESTILOS)
+
+    expect(codigo).toContain('<h2>Titulo <strong><u>fuerte</u></strong></h2>')
+    expect(codigo).toContain('<p><mark>Clave</mark></p>')
+  })
+
+  it('envuelve en blockquote los párrafos marcados como cita', () => {
+    const contenido = contenidoDesdeTexto(TEXTO)
+    contenido.citas.parrafo2 = true
+
+    const codigo = generateCode(contenido, ESTILOS)
+
+    expect(codigo).toContain(
+      ['  <blockquote>', '    <p>Parrafo dos</p>', '  </blockquote>'].join(
+        '\n',
+      ),
+    )
+    // los demás párrafos no se envuelven
+    expect(codigo).toContain('  <p>Parrafo uno</p>')
+  })
+
+  it('no envuelve títulos aunque estén marcados como cita', () => {
+    const contenido = contenidoDesdeTexto(TEXTO)
+    contenido.citas.titulo = true
+
+    const codigo = generateCode(contenido, ESTILOS)
+
+    // un h2 dentro de un blockquote rompería la estructura del artículo
+    expect(codigo).toContain('  <h2>Titulo de prueba</h2>')
+    expect(codigo).not.toContain('<blockquote>')
+  })
+
+  it('emite las reglas de resaltado y cita solo si el contenido las usa', () => {
+    const sinFormato = generateCode(contenidoDesdeTexto(TEXTO), ESTILOS)
+    expect(sinFormato).not.toContain('.texto mark {')
+    expect(sinFormato).not.toContain('.texto blockquote {')
+
+    const contenido = contenidoDesdeTexto(TEXTO)
+    contenido.tramos.titulo = [{ texto: 'x', marcas: ['resaltado'] }]
+    contenido.citas.parrafo1 = true
+
+    const conFormato = generateCode(contenido, ESTILOS)
+    expect(conFormato).toContain('  .texto mark {')
+    expect(conFormato).toContain('    background-color: #F7E06E;')
+    expect(conFormato).toContain('    color: #1A1A1A;')
+    expect(conFormato).toContain('  .texto blockquote {')
+    expect(conFormato).toContain('    border-inline-start: 3px solid #2D5AAD;')
+    expect(conFormato).toContain('    font-style: italic;')
+  })
+
+  it('respeta la cita sin cursiva', () => {
+    const contenido = contenidoDesdeTexto(TEXTO)
+    contenido.citas.parrafo1 = true
+
+    const codigo = generateCode(contenido, {
+      ...ESTILOS,
+      citaCursiva: 'no',
+    })
+
+    expect(codigo).toContain('    font-style: normal;')
   })
 })
 

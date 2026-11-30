@@ -73,6 +73,7 @@ _Tema Editorial con degradado de texto, tal como se ve en el editor._
 - **Lectura cómoda:** tamaño en `rem`, ancho de línea en `ch` y `line-height` sin unidad
 - **Padding ajustable:** margen interno del bloque en píxeles, igual en preview, snippet e imagen
 - **Énfasis:** mayúsculas, capitalizar, subrayado, tachado y cursiva
+- **Formato por tramos:** seleccioná un fragmento en el preview y aplicale negrita, cursiva, subrayado o resaltado desde la barra flotante (o con `Ctrl/Cmd+B/I/U`); también podés convertir un párrafo en cita en bloque o quitarle todo el formato
 - **Compartir por URL:** el enlace lleva tu texto y tus estilos, sin backend
 - **Título a tu medida:** escala del título (100-200%) sin tocar los párrafos
 - **Título independiente:** fuente, peso y color propios para el título, sin cambiar los párrafos
@@ -114,9 +115,9 @@ Los tests de navegador usan Playwright con Chromium: la primera vez ejecutá `np
 
 ### 🧪 Calidad
 
-- **255 tests** unitarios y de integración con Vitest y Testing Library.
-- **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, persistencia y compartir por URL.
-- **10 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, regresión visual, exportación PNG, secciones plegables y consistencia de los controles.
+- **308 tests** unitarios y de integración con Vitest y Testing Library.
+- **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, formato por tramos, persistencia y compartir por URL.
+- **14 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables y consistencia de los controles.
 - **TypeScript estricto** (`strict:true`) en el código de producción, con `noUnusedLocals` y `noUnusedParameters`; el typecheck valida solo `.ts/.tsx`.
 - **Build con code splitting:** React en un chunk cacheable y el snippet/resaltado en un chunk diferido.
 - **CI** con formato, lint, typecheck, cobertura, build y e2e en cada push.

@@ -634,6 +634,74 @@ textarea:focus-visible {
   text-indent: var(--sangria, 0);
 }
 
+/* formato por tramos: resaltado y cita en bloque, en preview y vista limpia.
+   Las variables las pone estilosToPreviewStyle igual que el resto del bloque */
+.visualizador mark {
+  background-color: var(--resaltado-fondo);
+  color: var(--resaltado-texto);
+  padding: 0 0.12em;
+  border-radius: 0.15em;
+}
+
+.visualizador blockquote {
+  margin: 0;
+  padding-inline-start: 1em;
+  border-inline-start: var(--cita-borde-ancho) solid var(--cita-borde-color);
+  font-style: var(--cita-estilo);
+}
+
+/* la sangría es del cuerpo, no de la cita */
+.visualizador blockquote p {
+  text-indent: 0;
+}
+
+/* barra flotante de formato: aparece sobre la selección del preview */
+.barra-formato {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background-color: var(--color-superficie);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.barra-formato button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radio-control) - 0.2rem);
+  background-color: transparent;
+  color: var(--color-texto);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.barra-formato button:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+.barra-formato button[aria-pressed='true'] {
+  background-color: var(--color-acento);
+  color: #ffffff;
+}
+
+.barra-formato-swatch {
+  display: block;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.2rem;
+}
+
 /* capitular editorial: solo la primera letra del primer párrafo. La clase la
    pone Visualizador desde el estado, igual que la regla .texto p:first-of-type
    del snippet generado. */

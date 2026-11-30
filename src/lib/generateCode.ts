@@ -5,9 +5,15 @@ import {
   factorTitulo,
   paddingBloque,
 } from './estilos'
+import {
+  CAMPOS_TEXTO,
+  normalizarContenido,
+  textoPlano,
+  tramosAHtml,
+} from './formato'
 import { enlaceGoogleFonts } from './fuentes'
 import { normalizarIdioma, traducir } from './i18n'
-import type { Estilos, Texto } from '../types'
+import type { CampoTexto, Contenido, EntradaTexto, Estilos } from '../types'
 
 /**
  * Escapa texto del usuario para inyectarlo seguro dentro del HTML del snippet.
@@ -36,18 +42,34 @@ const layoutFijo = (estilos: Estilos): string[] => [
   'margin-inline: auto;',
 ]
 
-function generarArticulo(texto: Texto): string[] {
-  const { titulo, parrafo1, parrafo2, subtitulo, parrafo3 } = texto
-
-  return [
-    `<article class='texto'>`,
-    `  <h2>${escapeHtml(titulo)}</h2>`,
-    `  <p>${escapeHtml(parrafo1)}</p>`,
-    `  <p>${escapeHtml(parrafo2)}</p>`,
-    `  <h3>${escapeHtml(subtitulo)}</h3>`,
-    `  <p>${escapeHtml(parrafo3)}</p>`,
-    `</article>`,
+function generarArticulo(contenido: Contenido): string[] {
+  const estructura: Array<{
+    campo: CampoTexto
+    etiqueta: 'h2' | 'p' | 'h3'
+  }> = [
+    { campo: 'titulo', etiqueta: 'h2' },
+    { campo: 'parrafo1', etiqueta: 'p' },
+    { campo: 'parrafo2', etiqueta: 'p' },
+    { campo: 'subtitulo', etiqueta: 'h3' },
+    { campo: 'parrafo3', etiqueta: 'p' },
   ]
+
+  const lineas: string[] = [`<article class='texto'>`]
+  for (const { campo, etiqueta } of estructura) {
+    const html = tramosAHtml(contenido.tramos[campo])
+    const bloque = `<${etiqueta}>${html}</${etiqueta}>`
+
+    // la cita en bloque solo tiene sentido en párrafos: un h2/h3 dentro de un
+    // blockquote rompe la estructura del artículo
+    if (contenido.citas[campo] && etiqueta === 'p') {
+      lineas.push(`  <blockquote>`, `    ${bloque}`, `  </blockquote>`)
+    } else {
+      lineas.push(`  ${bloque}`)
+    }
+  }
+  lineas.push(`</article>`)
+
+  return lineas
 }
 
 /**
@@ -76,7 +98,7 @@ function enlacesFuente(estilos: Estilos): string[] {
 /**
  * Reglas CSS interiores del snippet (sin las etiquetas <style>).
  */
-function generarCssReglas(estilos: Estilos): string[] {
+function generarCssReglas(estilos: Estilos, contenido?: Contenido): string[] {
   const declaracionesCss = [
     ...Object.entries(estilosToStyleObject(estilos)).map(
       ([propiedad, valor]) => `${camelToKebab(propiedad)}: ${valor};`,
@@ -92,6 +114,18 @@ function generarCssReglas(estilos: Estilos): string[] {
     factorSub !== 1.17
   const conDegradado = estilos.degradado === 'degradado'
   const conColumnas = estilos.columnas === 'dos'
+  // las reglas de formato solo se emiten si el contenido las usa: el snippet
+  // por defecto no cambia y el código copiado sigue siendo autosuficiente
+  const conResaltado =
+    contenido !== undefined &&
+    CAMPOS_TEXTO.some((campo) =>
+      contenido.tramos[campo].some((tramo) =>
+        tramo.marcas.includes('resaltado'),
+      ),
+    )
+  const conCita =
+    contenido !== undefined &&
+    CAMPOS_TEXTO.some((campo) => contenido.citas[campo])
 
   return [
     `  .texto {`,
@@ -141,6 +175,28 @@ function generarCssReglas(estilos: Estilos): string[] {
     `  .texto p {`,
     `    text-indent: ${estilos.sangria}em;`,
     `  }`,
+    // resaltado y cita: mismas variables que el preview, con los valores
+    // explícitos para que el snippet no dependa de la app
+    ...(conResaltado
+      ? [
+          ``,
+          `  .texto mark {`,
+          `    background-color: ${estilos.resaltadoFondo};`,
+          `    color: ${estilos.resaltadoTexto};`,
+          `  }`,
+        ]
+      : []),
+    ...(conCita
+      ? [
+          ``,
+          `  .texto blockquote {`,
+          `    margin: 0;`,
+          `    padding-inline-start: 1em;`,
+          `    border-inline-start: ${estilos.citaBordeAncho}px solid ${estilos.citaBordeColor};`,
+          `    font-style: ${estilos.citaCursiva === 'si' ? 'italic' : 'normal'};`,
+          `  }`,
+        ]
+      : []),
     // capitular editorial: solo la primera letra del primer párrafo. Con
     // "none" no se emite nada y el snapshot por defecto no cambia.
     ...(estilos.letraCapitular === 'primera'
@@ -244,18 +300,19 @@ function generarCssReglas(estilos: Estilos): string[] {
 /**
  * Bloque <style> completo (reglas envueltas), para el snippet y el documento.
  */
-function generarCss(estilos: Estilos): string[] {
-  return [`<style>`, ...generarCssReglas(estilos), `</style>`]
+function generarCss(estilos: Estilos, contenido?: Contenido): string[] {
+  return [`<style>`, ...generarCssReglas(estilos, contenido), `</style>`]
 }
 
 /**
  * Parte HTML del snippet, con la hoja de la fuente web si corresponde.
  */
 function generarHtmlConFuente(
-  texto: Texto,
+  entrada: EntradaTexto,
   estilos: Estilos,
   idioma = 'es',
 ): string[] {
+  const contenido = normalizarContenido(entrada)
   const enlaces = enlacesFuente(estilos)
   const comentario =
     enlaces.length > 1
@@ -280,7 +337,7 @@ function generarHtmlConFuente(
           ``,
         ]
       : []),
-    ...generarArticulo(texto),
+    ...generarArticulo(contenido),
   ]
 }
 
@@ -288,18 +345,19 @@ function generarHtmlConFuente(
  * HTML del snippet listo para copiar por separado (sin el <style>).
  */
 export function generateHtml(
-  texto: Texto,
+  entrada: EntradaTexto,
   estilos: Estilos,
   idioma = 'es',
 ): string {
-  return generarHtmlConFuente(texto, estilos, idioma).join('\n')
+  return generarHtmlConFuente(entrada, estilos, idioma).join('\n')
 }
 
 /**
  * CSS del snippet listo para copiar por separado (sin las etiquetas <style>).
+ * El contenido es opcional: sin él no se emiten las reglas de resaltado/cita.
  */
-export function generateCss(estilos: Estilos): string {
-  return generarCssReglas(estilos).join('\n')
+export function generateCss(estilos: Estilos, contenido?: Contenido): string {
+  return generarCssReglas(estilos, contenido).join('\n')
 }
 
 /**
@@ -307,14 +365,16 @@ export function generateCss(estilos: Estilos): string {
  * preview. Es la única fuente de verdad: sirve para el <pre> y para copiar.
  */
 export function generateCode(
-  texto: Texto,
+  entrada: EntradaTexto,
   estilos: Estilos,
   idioma = 'es',
 ): string {
+  const contenido = normalizarContenido(entrada)
+
   return [
-    ...generarHtmlConFuente(texto, estilos, idioma),
+    ...generarHtmlConFuente(contenido, estilos, idioma),
     ``,
-    ...generarCss(estilos),
+    ...generarCss(estilos, contenido),
   ].join('\n')
 }
 
@@ -323,12 +383,13 @@ export function generateCode(
  * el <style> y el <link> de la fuente van en el <head>, como corresponde.
  */
 export function generateDocumento(
-  texto: Texto,
+  entrada: EntradaTexto,
   estilos: Estilos,
   idioma = 'es',
 ): string {
+  const contenido = normalizarContenido(entrada)
   const enlaces = enlacesFuente(estilos)
-  const titulo = texto.titulo.trim() || 'Estila tu Texto'
+  const titulo = textoPlano(contenido).titulo.trim() || 'Estila tu Texto'
 
   return [
     `<!doctype html>`,
@@ -338,10 +399,12 @@ export function generateDocumento(
     `  <meta name="viewport" content="width=device-width, initial-scale=1">`,
     `  <title>${escapeHtml(titulo)}</title>`,
     ...enlaces.map((enlace) => `  <link rel="stylesheet" href="${enlace}">`),
-    ...generarCss(estilos).map((linea) => (linea ? `  ${linea}` : '')),
+    ...generarCss(estilos, contenido).map((linea) =>
+      linea ? `  ${linea}` : '',
+    ),
     `</head>`,
     `<body>`,
-    ...generarArticulo(texto).map((linea) => `  ${linea}`),
+    ...generarArticulo(contenido).map((linea) => `  ${linea}`),
     `</body>`,
     `</html>`,
     ``,

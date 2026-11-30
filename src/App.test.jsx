@@ -14,6 +14,7 @@ import { IdiomaProvider } from './context/IdiomaProvider'
 import { codificarEstado, decodificarEstado } from './lib/compartir'
 import { descargarImagen } from './lib/descargarImagen'
 import { ESTILOS_POR_DEFECTO } from './lib/estilos'
+import { textoPlano } from './lib/formato'
 import { CLAVE_IDIOMA } from './lib/i18n'
 import { CLAVE_ESTILOS, CLAVE_PRESETS, CLAVE_TEXTO } from './lib/persistencia'
 import { TEXTO_POR_DEFECTO, TEXTOS_POR_DEFECTO } from './lib/texto'
@@ -1206,7 +1207,7 @@ describe('compartir por URL', () => {
     const estado = decodificarEstado(new URL(enlace).hash)
     if (!estado) throw new Error('el enlace compartido no se pudo decodificar')
 
-    expect(estado.texto.titulo).toBe(TEXTO_POR_DEFECTO.titulo)
+    expect(textoPlano(estado.contenido).titulo).toBe(TEXTO_POR_DEFECTO.titulo)
     expect(estado.estilos.color).toBe('#123456')
     // compartir no navega ni ensucia el historial
     expect(window.location.hash).toBe('')
@@ -1265,6 +1266,167 @@ describe('accesibilidad', () => {
       resultTypes: ['violations'],
       rules: {
         'color-contrast': { enabled: false },
+      },
+    })
+
+    expect(
+      violations.map((violacion) => `${violacion.impact}:${violacion.id}`),
+    ).toEqual([])
+  })
+})
+
+describe('formato por tramos en el preview', () => {
+  /** Selecciona [inicio, fin) del texto plano de un campo y avisa el rango. */
+  function seleccionarCampo(nombre, inicio, fin) {
+    const elemento = /** @type {HTMLElement} */ (screen.getByLabelText(nombre))
+    const nodo = elemento.firstChild
+    if (!nodo) throw new Error(`el campo ${nombre} no tiene texto`)
+
+    const rango = document.createRange()
+    rango.setStart(nodo, inicio)
+    rango.setEnd(nodo, fin)
+    const seleccion = window.getSelection()
+    if (!seleccion) throw new Error('sin selección')
+    seleccion.removeAllRanges()
+    seleccion.addRange(rango)
+    fireEvent.mouseUp(elemento)
+
+    return elemento
+  }
+
+  it('muestra la barra al seleccionar y aplica negrita al rango', () => {
+    const titulo = seleccionarCampo('Título', 0, 5)
+
+    const barra = screen.getByRole('toolbar', { name: 'Formato de texto' })
+    const negrita = within(barra).getByRole('button', { name: 'Negrita' })
+
+    fireEvent.click(negrita)
+
+    expect(titulo.innerHTML).toContain(
+      `<strong>${TEXTO_POR_DEFECTO.titulo.slice(0, 5)}</strong>`,
+    )
+    expect(pre.textContent).toContain('<strong>')
+    // el resto del título queda sin formato
+    expect(within(preview).getByLabelText('Título').textContent).toBe(
+      TEXTO_POR_DEFECTO.titulo,
+    )
+    // el botón queda marcado como activo
+    expect(
+      within(screen.getByRole('toolbar')).getByRole('button', {
+        name: 'Negrita',
+      }),
+    ).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('vuelve a quitar la marca al pulsar de nuevo', () => {
+    seleccionarCampo('Título', 0, 5)
+    const barra = screen.getByRole('toolbar')
+    const negrita = within(barra).getByRole('button', { name: 'Negrita' })
+
+    fireEvent.click(negrita)
+    fireEvent.click(negrita)
+
+    expect(screen.getByLabelText('Título').innerHTML).not.toContain('<strong>')
+    expect(pre.textContent).not.toContain('<strong>')
+  })
+
+  it('aplica cursiva, subrayado y resaltado', () => {
+    seleccionarCampo('Título', 0, 5)
+    const barra = screen.getByRole('toolbar')
+
+    fireEvent.click(within(barra).getByRole('button', { name: 'Cursiva' }))
+    fireEvent.click(within(barra).getByRole('button', { name: 'Subrayado' }))
+    fireEvent.click(within(barra).getByRole('button', { name: 'Resaltado' }))
+
+    const html = screen.getByLabelText('Título').innerHTML
+    expect(html).toContain('<em>')
+    expect(html).toContain('<u>')
+    expect(html).toContain('<mark>')
+    expect(pre.textContent).toContain('.texto mark {')
+  })
+
+  it('envuelve el párrafo seleccionado en cita en bloque', () => {
+    seleccionarCampo('Párrafo 1', 0, 5)
+    const barra = screen.getByRole('toolbar')
+
+    fireEvent.click(
+      within(barra).getByRole('button', { name: 'Cita en bloque' }),
+    )
+
+    expect(preview.querySelector('blockquote')).toBeInTheDocument()
+    expect(pre.textContent).toContain('<blockquote>')
+    expect(pre.textContent).toContain('.texto blockquote {')
+  })
+
+  it('no ofrece cita en bloque para el título', () => {
+    seleccionarCampo('Título', 0, 5)
+
+    expect(
+      within(screen.getByRole('toolbar')).queryByRole('button', {
+        name: 'Cita en bloque',
+      }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('quita todo el formato del rango', () => {
+    seleccionarCampo('Título', 0, 5)
+    const barra = screen.getByRole('toolbar')
+    fireEvent.click(within(barra).getByRole('button', { name: 'Negrita' }))
+
+    fireEvent.click(
+      within(screen.getByRole('toolbar')).getByRole('button', {
+        name: 'Quitar formato',
+      }),
+    )
+
+    expect(screen.getByLabelText('Título').innerHTML).not.toContain('<strong>')
+  })
+
+  it('aplica negrita con Ctrl+B sobre la selección', () => {
+    const titulo = seleccionarCampo('Título', 0, 5)
+
+    fireEvent.keyDown(titulo, { key: 'b', ctrlKey: true })
+
+    expect(titulo.innerHTML).toContain('<strong>')
+    expect(pre.textContent).toContain('<strong>')
+  })
+
+  it('cierra la barra con Escape', () => {
+    seleccionarCampo('Título', 0, 5)
+    expect(screen.getByRole('toolbar')).toBeInTheDocument()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
+  })
+
+  it('el formato sobrevive a un remount', async () => {
+    seleccionarCampo('Título', 0, 5)
+    fireEvent.click(
+      within(screen.getByRole('toolbar')).getByRole('button', {
+        name: 'Cursiva',
+      }),
+    )
+
+    app.unmount()
+    await renderApp()
+
+    expect(screen.getByLabelText('Título').innerHTML).toContain('<em>')
+  })
+
+  it('la barra de formato no introduce violaciones de axe-core', async () => {
+    seleccionarCampo('Título', 0, 5)
+    const barra = screen.getByRole('toolbar')
+    expect(barra).toBeInTheDocument()
+
+    // la barra vive en un portal fuera del contenedor de la app: se audita
+    // como raíz propia para validar sus botones y etiquetas accesibles
+    const { violations } = await axe.run(barra, {
+      resultTypes: ['violations'],
+      rules: {
+        'color-contrast': { enabled: false },
+        // el portal es una capa flotante, no contenido de la página
+        region: { enabled: false },
       },
     })
 
@@ -1739,9 +1901,10 @@ describe('borrar datos guardados', () => {
     expect(JSON.parse(localStorage.getItem(CLAVE_ESTILOS) ?? '{}').color).toBe(
       '#F0F8FF',
     )
-    expect(JSON.parse(localStorage.getItem(CLAVE_TEXTO) ?? '{}').titulo).toBe(
-      TEXTO_POR_DEFECTO.titulo,
-    )
+    expect(
+      JSON.parse(localStorage.getItem(CLAVE_TEXTO) ?? '{}').tramos.titulo[0]
+        .texto,
+    ).toBe(TEXTO_POR_DEFECTO.titulo)
     // feedback para lectores de pantalla
     expect(screen.getByText(/datos guardados borrados/i)).toBeInTheDocument()
   })

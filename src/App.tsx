@@ -10,11 +10,17 @@ import { decodificarEstado, limpiarHashCompartido } from './lib/compartir'
 import {
   CLAVE_TEXTO,
   borrarDatos,
-  cargarObjeto,
+  cargarCrudo,
   guardarObjeto,
 } from './lib/persistencia'
+import {
+  contenidoDesdeTexto,
+  sanearContenido,
+  textoPlano,
+  tieneFormato,
+} from './lib/formato'
 import { esTextoPorDefecto, textoPorDefecto } from './lib/texto'
-import type { CampoTexto, Texto } from './types'
+import type { CampoTexto, Contenido, Tramos } from './types'
 
 // el snippet vive debajo del preview: cargarlo en un chunk aparte saca del
 // bundle inicial el resaltado y la generación de código
@@ -32,12 +38,14 @@ const App = () => {
   // init lazy: un enlace compartido gana; si no hay, la sesión anterior (si
   // lo hay y es válido) gana sobre los defaults. El texto de presentación se
   // normaliza al idioma activo; una edición guardada se respeta.
-  const [texto, setTexto] = useState<Texto>(() => {
+  const [contenido, setContenido] = useState<Contenido>(() => {
     const inicial =
-      decodificarEstado(window.location.hash)?.texto ??
-      cargarObjeto(CLAVE_TEXTO, textoPorDefecto(idioma))
+      decodificarEstado(window.location.hash)?.contenido ??
+      sanearContenido(cargarCrudo(CLAVE_TEXTO), textoPorDefecto(idioma))
+    const porDefecto =
+      !tieneFormato(inicial) && esTextoPorDefecto(textoPlano(inicial))
 
-    return esTextoPorDefecto(inicial) ? textoPorDefecto(idioma) : inicial
+    return porDefecto ? contenidoDesdeTexto(textoPorDefecto(idioma)) : inicial
   })
   const idiomaPrevio = useRef(idioma)
 
@@ -50,8 +58,8 @@ const App = () => {
   // el texto se guarda en cada edición; el aviso de privacidad está en el
   // footer (se guarda solo en este navegador, no se envía a ningún lado)
   useEffect(() => {
-    guardarObjeto(CLAVE_TEXTO, texto)
-  }, [texto])
+    guardarObjeto(CLAVE_TEXTO, contenido)
+  }, [contenido])
 
   // al cambiar de idioma solo se traduce el texto de presentación: si el
   // usuario ya escribió el suyo, se queda intacto
@@ -59,17 +67,29 @@ const App = () => {
     if (idiomaPrevio.current === idioma) return
 
     idiomaPrevio.current = idioma
-    setTexto((prev) =>
-      esTextoPorDefecto(prev) ? textoPorDefecto(idioma) : prev,
+    setContenido((prev) =>
+      !tieneFormato(prev) && esTextoPorDefecto(textoPlano(prev))
+        ? contenidoDesdeTexto(textoPorDefecto(idioma))
+        : prev,
     )
   }, [idioma])
 
-  function actualizarTexto(campo: CampoTexto, valor: string) {
-    setTexto((prev) => ({ ...prev, [campo]: valor }))
+  function actualizarCampo(campo: CampoTexto, tramos: Tramos) {
+    setContenido((prev) => ({
+      ...prev,
+      tramos: { ...prev.tramos, [campo]: tramos },
+    }))
+  }
+
+  function alternarCita(campo: CampoTexto) {
+    setContenido((prev) => ({
+      ...prev,
+      citas: { ...prev.citas, [campo]: !prev.citas[campo] },
+    }))
   }
 
   function restablecerTexto() {
-    setTexto(textoPorDefecto(idioma))
+    setContenido(contenidoDesdeTexto(textoPorDefecto(idioma)))
   }
 
   // acción destructiva: pide confirmación antes de borrar nada
@@ -111,8 +131,9 @@ const App = () => {
       <main>
         <StyleEditor />
         <Visualizador
-          actualizarTexto={actualizarTexto}
-          texto={texto}
+          contenido={contenido}
+          actualizarCampo={actualizarCampo}
+          alternarCita={alternarCita}
           restablecerTexto={restablecerTexto}
         />
         <Suspense
@@ -122,7 +143,7 @@ const App = () => {
             </p>
           }
         >
-          <SalidaCodigo texto={texto} />
+          <SalidaCodigo contenido={contenido} />
         </Suspense>
       </main>
       <footer className='footer'>

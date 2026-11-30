@@ -315,3 +315,118 @@ test('descarga un PNG real del preview', async ({ page }, testInfo) => {
     contentType: 'image/png',
   })
 })
+
+/**
+ * Selecciona un tramo de texto plano dentro de un campo editable y dispara el
+ * mouseup que abre la barra de formato.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} nombre etiqueta accesible del campo
+ * @param {number} inicio
+ * @param {number} fin
+ */
+async function seleccionarCampo(page, nombre, inicio, fin) {
+  await page.getByLabel(nombre, { exact: true }).evaluate(
+    (elemento, rangoTexto) => {
+      const nodo = elemento.firstChild
+      if (!nodo) throw new Error('el campo no tiene texto')
+      const rango = document.createRange()
+      rango.setStart(nodo, rangoTexto.inicio)
+      rango.setEnd(nodo, rangoTexto.fin)
+      const seleccion = window.getSelection()
+      if (!seleccion) throw new Error('sin selección')
+      seleccion.removeAllRanges()
+      seleccion.addRange(rango)
+      elemento.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+    },
+    { inicio, fin },
+  )
+}
+
+test('el formato por tramos se aplica desde la barra flotante', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  const preview = page.locator('article.visualizador').first()
+  const titulo = preview.locator('h2')
+
+  await seleccionarCampo(page, 'Título', 0, 6)
+  const barra = page.getByRole('toolbar', { name: 'Formato de texto' })
+  await expect(barra).toBeVisible()
+
+  await barra.getByRole('button', { name: 'Negrita' }).click()
+  await expect(titulo.locator('strong')).toHaveText('Estila')
+
+  // el snippet refleja el mismo formato y su regla de CSS
+  const codigo = (await page.locator('pre').textContent()) ?? ''
+  expect(codigo).toContain('<h2><strong>Estila</strong> tu Texto</h2>')
+
+  // el botón queda marcado mientras el rango sigue seleccionado
+  await expect(
+    page.getByRole('toolbar').getByRole('button', { name: 'Negrita' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+
+  // aplicar de nuevo quita la marca
+  await page
+    .getByRole('toolbar')
+    .getByRole('button', { name: 'Negrita' })
+    .click()
+  await expect(titulo.locator('strong')).toHaveCount(0)
+})
+
+test('la cita en bloque envuelve el párrafo y llega al snippet', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  const preview = page.locator('article.visualizador').first()
+
+  await seleccionarCampo(page, 'Párrafo 1', 0, 8)
+  await page
+    .getByRole('toolbar')
+    .getByRole('button', { name: 'Cita en bloque' })
+    .click()
+
+  await expect(preview.locator('blockquote')).toHaveCount(1)
+  expect(await preview.locator('blockquote p').count()).toBe(1)
+  await expect(preview.locator('blockquote')).toBeVisible()
+
+  const codigo = (await page.locator('pre').textContent()) ?? ''
+  expect(codigo).toContain('<blockquote>')
+  expect(codigo).toContain('.texto blockquote {')
+})
+
+test('el formato se conserva al recargar la página', async ({ page }) => {
+  await abrirApp(page)
+  const preview = page.locator('article.visualizador').first()
+
+  await seleccionarCampo(page, 'Título', 0, 6)
+  await page
+    .getByRole('toolbar')
+    .getByRole('button', { name: 'Cursiva' })
+    .click()
+  await expect(preview.locator('h2 em')).toHaveText('Estila')
+
+  await page.reload()
+  await page.locator('article.visualizador').first().waitFor()
+  await expect(preview.locator('h2 em')).toHaveText('Estila')
+})
+
+test('captura de regresión visual con formato aplicado', async ({ page }) => {
+  await abrirApp(page)
+  const preview = page.locator('article.visualizador').first()
+
+  await seleccionarCampo(page, 'Título', 0, 6)
+  await page
+    .getByRole('toolbar')
+    .getByRole('button', { name: 'Resaltado' })
+    .click()
+
+  await preview.evaluate((elemento) => {
+    elemento.scrollIntoView({ block: 'start' })
+    elemento.style.marginTop = '0px'
+    const { top } = elemento.getBoundingClientRect()
+    elemento.style.marginTop = `${Math.round(top) - top}px`
+  })
+
+  await expect(preview).toHaveScreenshot('preview-formato.png')
+})

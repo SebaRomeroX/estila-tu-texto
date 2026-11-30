@@ -1,10 +1,24 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { Fragment, useContext, useEffect, useRef, useState } from 'react'
 import { EstilosContext } from '../context/estilosContext'
 import { IdiomaContext } from '../context/idiomaContext'
 import { descargarImagen } from '../lib/descargarImagen'
 import { estilosToPreviewStyle } from '../lib/estilos'
+import {
+  MARCAS_INLINE,
+  alternarMarca,
+  quitarMarcas,
+  rangoTieneMarca,
+  tramosAHtml,
+} from '../lib/formato'
+import { BarraFormato } from './BarraFormato'
 import { EditableText } from './EditableText'
-import type { CampoTexto, ParametrosVisualizador, Texto } from '../types'
+import type {
+  CampoTexto,
+  Contenido,
+  MarcaInline,
+  ParametrosVisualizador,
+  SeleccionTexto,
+} from '../types'
 import type { ElementType, KeyboardEvent } from 'react'
 
 interface CampoPreview {
@@ -23,26 +37,45 @@ const CAMPOS: CampoPreview[] = [
   { campo: 'parrafo3', etiqueta: 'p', nombre: 'Párrafo 3' },
 ]
 
+// la cita en bloque solo tiene sentido en párrafos
+const CAMPOS_CITA: CampoTexto[] = ['parrafo1', 'parrafo2', 'parrafo3']
+
+const puedeSerCita = (campo: CampoTexto): boolean => CAMPOS_CITA.includes(campo)
+
 interface ParametrosContenidoTexto {
-  texto: Texto
+  contenido: Contenido
 }
 
 /**
  * Texto no editable para la vista limpia: los mismos campos y etiquetas que el
  * preview, pero sin contentEditable ni nombres accesibles de campo.
  */
-const ContenidoTexto = ({ texto }: ParametrosContenidoTexto) => (
+const ContenidoTexto = ({ contenido }: ParametrosContenidoTexto) => (
   <>
     {CAMPOS.map(({ campo, etiqueta }) => {
       const Tag = etiqueta as ElementType
-      return <Tag key={campo}>{texto[campo]}</Tag>
+      const bloque = (
+        <Tag
+          key={campo}
+          dangerouslySetInnerHTML={{
+            __html: tramosAHtml(contenido.tramos[campo]),
+          }}
+        />
+      )
+
+      return contenido.citas[campo] && etiqueta === 'p' ? (
+        <blockquote key={campo}>{bloque}</blockquote>
+      ) : (
+        <Fragment key={campo}>{bloque}</Fragment>
+      )
     })}
   </>
 )
 
 export const Visualizador = ({
-  texto,
-  actualizarTexto,
+  contenido,
+  actualizarCampo,
+  alternarCita,
   restablecerTexto,
 }: ParametrosVisualizador) => {
   const { estilos } = useContext(EstilosContext)
@@ -55,6 +88,7 @@ export const Visualizador = ({
   const articuloRef = useRef<HTMLElement | null>(null)
   const [estadoImagen, setEstadoImagen] = useState('idle')
   const [vistaLimpia, setVistaLimpia] = useState(false)
+  const [seleccion, setSeleccion] = useState<SeleccionTexto | null>(null)
   const botonVistaRef = useRef<HTMLButtonElement | null>(null)
   const cerrarVistaRef = useRef<HTMLButtonElement | null>(null)
   const clasesVisualizador =
@@ -114,6 +148,99 @@ export const Visualizador = ({
     }
   }
 
+  const tramosSeleccion = seleccion ? contenido.tramos[seleccion.campo] : []
+  const marcasActivas = seleccion
+    ? MARCAS_INLINE.filter((marca) =>
+        rangoTieneMarca(
+          tramosSeleccion,
+          seleccion.inicio,
+          seleccion.fin,
+          marca,
+        ),
+      )
+    : []
+  const esCita = seleccion ? contenido.citas[seleccion.campo] : false
+  const admiteCita = seleccion ? puedeSerCita(seleccion.campo) : false
+
+  function aplicarMarca(marca: MarcaInline) {
+    if (!seleccion) return
+
+    actualizarCampo(
+      seleccion.campo,
+      alternarMarca(
+        contenido.tramos[seleccion.campo],
+        seleccion.inicio,
+        seleccion.fin,
+        marca,
+      ),
+    )
+  }
+
+  function alternarCitaSeleccion() {
+    if (!seleccion || !puedeSerCita(seleccion.campo)) return
+
+    alternarCita(seleccion.campo)
+  }
+
+  function quitarFormatoSeleccion() {
+    if (!seleccion) return
+
+    actualizarCampo(
+      seleccion.campo,
+      quitarMarcas(
+        contenido.tramos[seleccion.campo],
+        seleccion.inicio,
+        seleccion.fin,
+      ),
+    )
+  }
+
+  // atajos de teclado: el formato lo aplica el estado, no el navegador.
+  // EditableText frena el execCommand nativo y este handler hace el trabajo.
+  function manejarAtajo(e: KeyboardEvent<HTMLElement>) {
+    if (!seleccion || !(e.ctrlKey || e.metaKey) || e.altKey) return
+
+    const atajos: Record<string, MarcaInline> = {
+      b: 'negrita',
+      i: 'cursiva',
+      u: 'subrayado',
+    }
+    const marca = atajos[e.key.toLowerCase()]
+    if (!marca) return
+
+    e.preventDefault()
+    aplicarMarca(marca)
+  }
+
+  // la barra se cierra al salir de la selección, con Escape, al scrollear o al
+  // redimensionar: mantenerla flotando sobre un rango que ya no se ve confunde
+  useEffect(() => {
+    if (!seleccion) return
+
+    const cerrar = () => setSeleccion(null)
+    const alBajar = (e: MouseEvent) => {
+      const objetivo = e.target instanceof Element ? e.target : null
+      if (objetivo?.closest('.barra-formato')) return
+      if (objetivo && articuloRef.current?.contains(objetivo)) return
+      cerrar()
+    }
+    const alTeclear = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') cerrar()
+    }
+
+    document.addEventListener('mousedown', alBajar)
+    document.addEventListener('keydown', alTeclear)
+    window.addEventListener('scroll', cerrar, true)
+    window.addEventListener('resize', cerrar)
+
+    return () => {
+      document.removeEventListener('mousedown', alBajar)
+      document.removeEventListener('keydown', alTeclear)
+      window.removeEventListener('scroll', cerrar, true)
+      window.removeEventListener('resize', cerrar)
+    }
+  }, [seleccion])
+
   return (
     // el encabezado del preview vive sobre el fondo del usuario: debe usar
     // también SU color de texto, si no pierde contraste (ej. tema Editorial:
@@ -156,17 +283,40 @@ export const Visualizador = ({
           className={clasesVisualizador}
           spellCheck='false'
           style={estilosToPreviewStyle(estilos)}
+          onKeyDown={manejarAtajo}
         >
-          {CAMPOS.map(({ campo, etiqueta, nombre }) => (
-            <EditableText
-              key={campo}
-              etiqueta={etiqueta}
-              nombre={t(nombre)}
-              valor={texto[campo]}
-              onCambio={(valor) => actualizarTexto(campo, valor)}
-            />
-          ))}
+          {CAMPOS.map(({ campo, etiqueta, nombre }) => {
+            const editable = (
+              <EditableText
+                campo={campo}
+                etiqueta={etiqueta}
+                nombre={t(nombre)}
+                tramos={contenido.tramos[campo]}
+                onCambio={(tramos) => actualizarCampo(campo, tramos)}
+                onSeleccion={setSeleccion}
+              />
+            )
+
+            return contenido.citas[campo] && etiqueta === 'p' ? (
+              <blockquote key={campo}>{editable}</blockquote>
+            ) : (
+              <Fragment key={campo}>{editable}</Fragment>
+            )
+          })}
         </article>
+
+        {seleccion && (
+          <BarraFormato
+            rect={seleccion.rect}
+            marcas={marcasActivas}
+            esCita={esCita}
+            puedeCita={admiteCita}
+            colorResaltado={estilos.resaltadoFondo}
+            onMarca={aplicarMarca}
+            onCita={alternarCitaSeleccion}
+            onQuitar={quitarFormatoSeleccion}
+          />
+        )}
       </div>
 
       {vistaLimpia && (
@@ -191,7 +341,7 @@ export const Visualizador = ({
             spellCheck='false'
             style={estilosToPreviewStyle(estilos)}
           >
-            <ContenidoTexto texto={texto} />
+            <ContenidoTexto contenido={contenido} />
           </article>
         </div>
       )}

@@ -35,6 +35,19 @@ export function sanearObjeto<T extends object>(
 }
 
 /**
+ * Carga un JSON crudo de localStorage para que el llamador lo saneé con la
+ * forma que corresponde (el contenido tiene su propio saneador). Nunca lanza.
+ */
+export function cargarCrudo(clave: string): unknown {
+  try {
+    const crudo = localStorage.getItem(clave)
+    return crudo ? JSON.parse(crudo) : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * Carga un objeto plano de strings desde localStorage, fusionándolo con los
  * valores por defecto. Es defensivo a propósito: un JSON corrupto, un valor
  * que no es objeto o una clave con tipo incorrecto NUNCA rompen la app, solo

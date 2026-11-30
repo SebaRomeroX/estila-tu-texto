@@ -60,6 +60,12 @@ export const ESTILOS_POR_DEFECTO: Estilos = Object.freeze({
   glass: 'none',
   paddingVertical: '30',
   paddingHorizontal: '60',
+  // formato por tramos: resaltado y cita en bloque
+  resaltadoFondo: '#F7E06E',
+  resaltadoTexto: '#1A1A1A',
+  citaBordeColor: '#2D5AAD',
+  citaBordeAncho: '3',
+  citaCursiva: 'si',
 })
 
 /**
@@ -150,6 +156,12 @@ export function estilosToPreviewStyle(estilos: Estilos): EstiloPreview {
     '--sangria': `${estilos.sangria}em`,
     '--seleccion-fondo': estilos.seleccionFondo,
     '--seleccion-texto': estilos.seleccionTexto,
+    // resaltado y cita: el preview usa variables; el snippet emite los valores
+    '--resaltado-fondo': estilos.resaltadoFondo,
+    '--resaltado-texto': estilos.resaltadoTexto,
+    '--cita-borde-color': estilos.citaBordeColor,
+    '--cita-borde-ancho': `${estilos.citaBordeAncho}px`,
+    '--cita-estilo': estilos.citaCursiva === 'si' ? 'italic' : 'normal',
     // el gradiente se pasa como variable para que la regla del preview y la
     // del snippet compartan exactamente los mismos colores
     ...(estilos.degradado === 'degradado'

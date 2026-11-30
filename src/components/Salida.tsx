@@ -44,7 +44,7 @@ const ESTADOS_ENLACE: Record<string, EstadoCopia> = {
   error: { emoji: '❗', mensaje: 'No se pudo copiar el enlace' },
 }
 
-export const SalidaCodigo = ({ texto }: ParametrosSalida) => {
+export const SalidaCodigo = ({ contenido }: ParametrosSalida) => {
   const { estilos } = useContext(EstilosContext)
   const { idioma, t } = useContext(IdiomaContext)
   const copia = useCopiar()
@@ -53,7 +53,7 @@ export const SalidaCodigo = ({ texto }: ParametrosSalida) => {
   const enlace = useCopiar()
 
   // misma función para mostrar y para copiar → no pueden divergir
-  const codigo = generateCode(texto, estilos, idioma)
+  const codigo = generateCode(contenido, estilos, idioma)
   // el resaltado es solo de presentación: parte del mismo string
   const lineas = useMemo(() => resaltarCodigo(codigo), [codigo])
   const { emoji, mensaje } = ESTADOS_COPIA[copia.estado]
@@ -68,21 +68,21 @@ export const SalidaCodigo = ({ texto }: ParametrosSalida) => {
   }
 
   function copiarHtml() {
-    copiaHtml.copiar(generateHtml(texto, estilos, idioma))
+    copiaHtml.copiar(generateHtml(contenido, estilos, idioma))
   }
 
   function copiarCss() {
-    copiaCss.copiar(generateCss(estilos))
+    copiaCss.copiar(generateCss(estilos, contenido))
   }
 
   function compartir() {
     // no toca la URL actual: arma el enlace y lo copia
-    enlace.copiar(crearEnlace(texto, estilos, window.location.href))
+    enlace.copiar(crearEnlace(contenido, estilos, window.location.href))
   }
 
   function descargar() {
     // documento completo: se puede abrir en el navegador sin esta app
-    descargarHtml(generateDocumento(texto, estilos, idioma))
+    descargarHtml(generateDocumento(contenido, estilos, idioma))
   }
 
   return (

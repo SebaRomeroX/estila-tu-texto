@@ -930,6 +930,39 @@ Meta: 8/10 tras ejecutar P0 + P1. 9/10 si se completa P2.
       (312/312 sentencias, 201/201 ramas, 78/78 funciones) · build OK ·
       test:e2e 9/9 · axe 0.
 
+[x] P2-65 Formato por tramos (negrita, cursiva, subrayado, resaltado) y cita en bloque  ✔ 2026-11-30
+  Verificado (2026-11-30):
+    - El texto pasa de un objeto de strings a `Contenido = { tramos, citas }`:
+      cada campo guarda una lista de `Tramo { texto, marcas[] }`. No se
+      guardan offsets, así que tipear nunca requiere reajustar posiciones.
+    - Selección en el preview → barra flotante (portal al body para escapar
+      del `transform` de la animación) con B / I / U / resaltado, cita en
+      bloque y "quitar formato". Los botones reflejan el estado con
+      `aria-pressed` y conservan la selección con `onMouseDown preventDefault`.
+    - Atajos Ctrl/Cmd+B, I, U: se frena el `execCommand` nativo y el formato
+      lo aplica el estado (la barra y el teclado usan la misma función).
+    - La cita solo se ofrece en párrafos: un h2/h3 dentro de un blockquote
+      rompería la estructura del artículo.
+    - El snippet emite `<strong>`, `<em>`, `<u>`, `<mark>` y `<blockquote>` con
+      anidado canónico, y solo agrega las reglas de `mark`/`blockquote` si el
+      contenido las usa (el snippet por defecto no cambia). El bloque sigue
+      siendo autocontenido: colores, borde y cursiva salen de los estilos.
+    - `generateHtml`, `generateCode`, `generateDocumento`, `generateCss`,
+      `codificarEstado` y `crearEnlace` aceptan la forma vieja (strings) o la
+      nueva (`EntradaTexto`) y normalizan internamente, sin romper tests ni
+      llamadas existentes.
+    - Persistencia y enlaces suben a la versión 2; los enlaces v1 se migran
+      con `contenidoDesdeTexto` y el contenido guardado se sanea con
+      `sanearContenido` (nunca lanza y cae a defaults por campo).
+    - Controles nuevos en "Texto": fondo y color del resaltado, color y ancho
+      del borde de cita y cursiva en citas.
+    - Tests: `formato.test.js` cubre el modelo puro (merge/dedupe, UTF-16 con
+      emoji, rangos fuera de límite, DOM, saneadores, escape HTML); integración
+      de la barra, atajos, cita, persistencia, remount y axe; 4 e2e nuevos
+      (aplicar/quitar formato, cita, recarga, captura visual).
+    - Verificación: format OK · typecheck 0 · lint 0/0 · coverage 100% ·
+      build OK · test:e2e 14/14 · axe 0.
+
 [x] P2-64 Unificar tipografía y controles (botones, selects e inputs)  ✔ 2026-11-30
   Verificado (2026-11-30):
     - Botones, inputs y selects no heredaban la tipografía del body: caían
