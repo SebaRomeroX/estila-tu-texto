@@ -67,7 +67,7 @@ _Tema Editorial con degradado de texto, tal como se ve en el editor._
 - **Texto editable:** usa el de presentación, escribe algo nuevo o pega otro texto
 - **Presentación bilingüe:** el preview arranca con una explicación de la app en español o inglés, según el idioma de la interfaz; si lo editás, se respeta
 - **Contraste verificado:** indicador WCAG en vivo (AAA / AA / insuficiente) del par texto/fondo
-- **Controles agrupados:** texto, bloque, títulos y selección/degradado en bloques compactos que aprovechan el ancho de la pantalla
+- **Controles agrupados:** tipografía, texto y formato, bloque, títulos y selección/degradado en bloques compactos que aprovechan el ancho de la pantalla
 - **Secciones plegables:** cada bloque se abre al hacer click y arranca cerrado, para no ocupar alto cuando no lo estás usando
 - **Controles consistentes:** botones, selects e inputs comparten tipografía, alto, bordes y foco en toda la app
 - **Lectura cómoda:** tamaño en `rem`, ancho de línea en `ch` y `line-height` sin unidad

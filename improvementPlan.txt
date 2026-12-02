@@ -930,6 +930,27 @@ Meta: 8/10 tras ejecutar P0 + P1. 9/10 si se completa P2.
       (312/312 sentencias, 201/201 ramas, 78/78 funciones) · build OK ·
       test:e2e 9/9 · axe 0.
 
+[x] P2-66 Separar "Texto" en "Tipografía" y "Texto y formato"  ✔ 2026-12-01
+  Verificado (2026-12-01):
+    - La sección "Texto" tenía 21 controles fijos (más los 4 condicionales
+      de sombra). Se parte en dos grupos con un criterio claro:
+      * "Tipografía": lo que define la letra — fuente, ancho, tamaño, altura
+        de línea, espaciado de letras y palabras, mayúsculas, versalitas,
+        cursiva, decoración y el aviso de fuente no instalada.
+      * "Texto y formato": composición del párrafo y tratamientos — ancho de
+        línea, posición, sangría, corte de línea, letra capitular, resaltado,
+        cita (color, ancho y cursiva) y sombra de texto con sus ajustes.
+    - `GrupoId` suma `tipografia`; el estado inicial de los grupos se
+      mantiene cerrado y cada bloque se abre de forma independiente.
+    - Los ids `grupo-tipografia` y `grupo-texto` son únicos y `aria-controls`
+      apunta al bloque correcto.
+    - Traducciones nuevas: "Typography" y "Text & formatting".
+    - Tests: la lista de secciones, el toggle y la apertura de Fuente se
+      actualizan; se agrega un test que verifica que Fuente vive solo en
+      Tipografía y Ancho de línea solo en Texto y formato.
+    - Verificación: format OK · typecheck 0 · lint 0/0 · coverage 100% ·
+      build OK · test:e2e 14/14.
+
 [x] P2-65 Formato por tramos (negrita, cursiva, subrayado, resaltado) y cita en bloque  ✔ 2026-11-30
   Verificado (2026-11-30):
     - El texto pasa de un objeto de strings a `Contenido = { tramos, citas }`:

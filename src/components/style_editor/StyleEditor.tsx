@@ -46,7 +46,7 @@ function nombreSugerido(estilos: Estilos, numero: number): string {
   return `${numero}. ${resumenEstilos(estilos)}`
 }
 
-type GrupoId = 'texto' | 'bloque' | 'titulos' | 'seleccion'
+type GrupoId = 'tipografia' | 'texto' | 'bloque' | 'titulos' | 'seleccion'
 
 interface ParametrosGrupo {
   id: string
@@ -112,6 +112,7 @@ export const StyleEditor = () => {
   const [gruposAbiertos, setGruposAbiertos] = useState<
     Record<GrupoId, boolean>
   >({
+    tipografia: false,
     texto: false,
     bloque: false,
     titulos: false,
@@ -275,10 +276,10 @@ export const StyleEditor = () => {
       </div>
 
       <GrupoConfiguracion
-        id='grupo-texto'
-        titulo={t('Texto')}
-        abierto={gruposAbiertos.texto}
-        alAlternar={() => alternarGrupo('texto')}
+        id='grupo-tipografia'
+        titulo={t('Tipografía')}
+        abierto={gruposAbiertos.tipografia}
+        alAlternar={() => alternarGrupo('tipografia')}
       >
         <div className='inputs-configuracion'>
           <SelectorFuente />
@@ -287,13 +288,24 @@ export const StyleEditor = () => {
           <InputNumber elemento={InputsNumberParams.altura} />
           <InputNumber elemento={InputsNumberParams.espacio} />
           <InputNumber elemento={InputsNumberParams.espacioPalabras} />
-          <InputNumber elemento={InputsNumberParams.sangria} />
+          <InputSelect elemento={InputsSelectsParams.transform} />
+          <InputSelect elemento={InputsSelectsParams.versalitas} />
+          <InputSelect elemento={InputsSelectsParams.estiloLetra} />
+          <InputSelect elemento={InputsSelectsParams.decoracion} />
+        </div>
+        <AvisoFuente />
+      </GrupoConfiguracion>
+
+      <GrupoConfiguracion
+        id='grupo-texto'
+        titulo={t('Texto y formato')}
+        abierto={gruposAbiertos.texto}
+        alAlternar={() => alternarGrupo('texto')}
+      >
+        <div className='inputs-configuracion'>
           <InputNumber elemento={InputsNumberParams.ancho} />
           <InputSelect elemento={InputsSelectsParams.align} />
-          <InputSelect elemento={InputsSelectsParams.transform} />
-          <InputSelect elemento={InputsSelectsParams.decoracion} />
-          <InputSelect elemento={InputsSelectsParams.estiloLetra} />
-          <InputSelect elemento={InputsSelectsParams.versalitas} />
+          <InputNumber elemento={InputsNumberParams.sangria} />
           <InputSelect elemento={InputsSelectsParams.corteLinea} />
           <InputSelect elemento={InputsSelectsParams.letraCapitular} />
           <InputColor elemento={InputsColorParams.resaltadoFondo} />
@@ -311,7 +323,6 @@ export const StyleEditor = () => {
             </>
           )}
         </div>
-        <AvisoFuente />
       </GrupoConfiguracion>
 
       <GrupoConfiguracion

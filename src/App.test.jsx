@@ -96,7 +96,13 @@ afterEach(() => {
 })
 
 describe('secciones de configuración', () => {
-  const secciones = ['Texto', 'Bloque', 'Títulos', 'Selección y degradado']
+  const secciones = [
+    'Tipografía',
+    'Texto y formato',
+    'Bloque',
+    'Títulos',
+    'Selección y degradado',
+  ]
 
   it('arrancan cerradas y se abren al hacer click', () => {
     for (const nombre of secciones) {
@@ -106,30 +112,61 @@ describe('secciones de configuración', () => {
       )
     }
 
-    const texto = screen.getByRole('button', { name: 'Texto' })
-    expect(texto).toHaveAttribute('aria-controls', 'grupo-texto')
+    const tipografia = screen.getByRole('button', { name: 'Tipografía' })
+    expect(tipografia).toHaveAttribute('aria-controls', 'grupo-tipografia')
 
-    fireEvent.click(texto)
+    fireEvent.click(tipografia)
 
-    expect(texto).toHaveAttribute('aria-expanded', 'true')
-    expect(document.getElementById('grupo-texto')).not.toHaveAttribute('hidden')
+    expect(tipografia).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById('grupo-tipografia')).not.toHaveAttribute(
+      'hidden',
+    )
+  })
+
+  it('separa la tipografía del resto del formato', () => {
+    const tipografia = screen.getByRole('button', { name: 'Tipografía' })
+    const formato = screen.getByRole('button', { name: 'Texto y formato' })
+
+    fireEvent.click(tipografia)
+    fireEvent.click(formato)
+
+    const grupoTipografia = /** @type {HTMLElement} */ (
+      document.getElementById('grupo-tipografia')
+    )
+    const grupoFormato = /** @type {HTMLElement} */ (
+      document.getElementById('grupo-texto')
+    )
+
+    expect(within(grupoTipografia).getByLabelText('Fuente')).toBeInTheDocument()
+    expect(
+      within(grupoFormato).getByLabelText('Ancho linea (ch)'),
+    ).toBeInTheDocument()
+    // cada control vive en un solo grupo
+    expect(
+      within(grupoFormato).queryByLabelText('Fuente'),
+    ).not.toBeInTheDocument()
+    expect(
+      within(grupoTipografia).queryByLabelText('Ancho linea (ch)'),
+    ).not.toBeInTheDocument()
   })
 
   it('permite abrir varias secciones y cerrarlas de nuevo', () => {
-    const texto = screen.getByRole('button', { name: 'Texto' })
-    const bloque = screen.getByRole('button', { name: 'Bloque' })
+    const tipografia = screen.getByRole('button', { name: 'Tipografía' })
+    const formato = screen.getByRole('button', { name: 'Texto y formato' })
 
-    fireEvent.click(texto)
-    fireEvent.click(bloque)
+    fireEvent.click(tipografia)
+    fireEvent.click(formato)
 
-    expect(texto).toHaveAttribute('aria-expanded', 'true')
-    expect(bloque).toHaveAttribute('aria-expanded', 'true')
+    expect(tipografia).toHaveAttribute('aria-expanded', 'true')
+    expect(formato).toHaveAttribute('aria-expanded', 'true')
 
-    fireEvent.click(texto)
+    fireEvent.click(tipografia)
 
-    expect(texto).toHaveAttribute('aria-expanded', 'false')
-    expect(bloque).toHaveAttribute('aria-expanded', 'true')
-    expect(document.getElementById('grupo-texto')).toHaveAttribute('hidden')
+    expect(tipografia).toHaveAttribute('aria-expanded', 'false')
+    expect(formato).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById('grupo-tipografia')).toHaveAttribute(
+      'hidden',
+    )
   })
 })
 
@@ -162,7 +199,7 @@ describe('preview y snippet compartidos', () => {
   })
 
   it('muestra las fuentes agrupadas y cada una con su tipografía', () => {
-    abrirSeccion('Texto')
+    abrirSeccion('Tipografía')
     const selector = screen.getByLabelText('Fuente')
     const grupos = Array.from(selector.querySelectorAll('optgroup')).map(
       (grupo) => grupo.label,
@@ -1787,7 +1824,8 @@ describe('idioma de la interfaz', () => {
     expect(screen.getByLabelText('Text color')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
 
-    abrirSeccion('Text')
+    abrirSeccion('Typography')
+    abrirSeccion('Text & formatting')
     abrirSeccion('Titles')
     const fuentes = screen.getByLabelText('Font')
     const grupos = Array.from(fuentes.querySelectorAll('optgroup')).map(

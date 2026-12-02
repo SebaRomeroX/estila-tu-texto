@@ -110,17 +110,20 @@ test('las secciones de configuración se abren y cierran al hacer click', async 
   page,
 }) => {
   await abrirApp(page)
-  const texto = page.getByRole('button', { name: 'Texto', exact: true })
+  const tipografia = page.getByRole('button', {
+    name: 'Tipografía',
+    exact: true,
+  })
 
-  await expect(texto).toHaveAttribute('aria-expanded', 'false')
+  await expect(tipografia).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByLabel('Fuente', { exact: true })).toBeHidden()
 
-  await texto.click()
-  await expect(texto).toHaveAttribute('aria-expanded', 'true')
+  await tipografia.click()
+  await expect(tipografia).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByLabel('Fuente', { exact: true })).toBeVisible()
 
-  await texto.click()
-  await expect(texto).toHaveAttribute('aria-expanded', 'false')
+  await tipografia.click()
+  await expect(tipografia).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByLabel('Fuente', { exact: true })).toBeHidden()
 })
 
@@ -128,7 +131,7 @@ test('todos los controles comparten tipografía, alto y radio', async ({
   page,
 }) => {
   await abrirApp(page)
-  await abrirSeccion(page, 'Texto')
+  await abrirSeccion(page, 'Tipografía')
 
   // una muestra de cada zona: header, temas, deshacer, inputs, preview y código
   const controles = [
@@ -195,7 +198,7 @@ test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {
   await abrirApp(page)
 
   // con una medida angosta el texto se reparte sí o sí en dos columnas
-  await abrirSeccion(page, 'Texto')
+  await abrirSeccion(page, 'Texto y formato')
   await page.getByLabel('Ancho linea (ch)').fill('30')
   await abrirSeccion(page, 'Bloque')
   await page.getByLabel('Columnas').selectOption('dos')
