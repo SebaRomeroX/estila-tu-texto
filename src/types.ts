@@ -162,6 +162,13 @@ export interface Rgb {
   b: number
 }
 
+/** Color en HSV: matiz 0-360, saturación y valor 0-1. */
+export interface Hsv {
+  h: number
+  s: number
+  v: number
+}
+
 export type NivelContraste = 'AAA' | 'AA' | 'AA (texto grande)' | 'Insuficiente'
 
 export interface ResultadoContraste {

@@ -1,0 +1,146 @@
+// Disco de color para elegir un color base sin dependencias.
+//
+// El disco usa HSV: el ángulo es el matiz, el radio la saturación y el valor
+// queda en 1. Esa forma coincide exacta con un `conic-gradient` de matices
+// tapado por un `radial-gradient` blanco que se desvanece hacia el borde:
+// centro blanco (saturación 0) y borde puro (saturación 1).
+
+import { parseHex } from './contraste'
+import type { Hsv } from '../types'
+
+/** Lleva un matiz al rango [0, 360). */
+function normalizarMatiz(matiz: number): number {
+  return ((matiz % 360) + 360) % 360
+}
+
+/** Recorta un valor al rango [0, 1]. */
+function recortar(valor: number): number {
+  return Math.min(1, Math.max(0, valor))
+}
+
+/** Canal 0-1 a par hexadecimal de dos dígitos. */
+function canalHex(valor: number): string {
+  return Math.round(recortar(valor) * 255)
+    .toString(16)
+    .padStart(2, '0')
+}
+
+/**
+ * HSV a `#rrggbb`. Acepta matiz fuera de rango y saturación/valor fuera de
+ * [0, 1] recortándolos en vez de fallar.
+ */
+export function hsvAHex({ h, s, v }: Hsv): string {
+  const matiz = normalizarMatiz(h)
+  const saturacion = recortar(s)
+  const valor = recortar(v)
+
+  const croma = valor * saturacion
+  const x = croma * (1 - Math.abs(((matiz / 60) % 2) - 1))
+  const minimo = valor - croma
+
+  let r = 0
+  let g = 0
+  let b = 0
+
+  switch (Math.floor(matiz / 60)) {
+    case 0:
+      r = croma
+      g = x
+      break
+    case 1:
+      r = x
+      g = croma
+      break
+    case 2:
+      g = croma
+      b = x
+      break
+    case 3:
+      g = x
+      b = croma
+      break
+    case 4:
+      r = x
+      b = croma
+      break
+    default:
+      r = croma
+      b = x
+  }
+
+  return `#${canalHex(r + minimo)}${canalHex(g + minimo)}${canalHex(b + minimo)}`
+}
+
+/**
+ * `#rgb`/`#rrggbb` a HSV, o null si el color no es hexadecimal.
+ */
+export function hexAHsv(color: string): Hsv | null {
+  const rgb = parseHex(color)
+  if (!rgb) return null
+
+  const r = rgb.r / 255
+  const g = rgb.g / 255
+  const b = rgb.b / 255
+  const maximo = Math.max(r, g, b)
+  const minimo = Math.min(r, g, b)
+  const delta = maximo - minimo
+
+  let matiz = 0
+  if (delta !== 0) {
+    if (maximo === r) matiz = 60 * (((g - b) / delta) % 6)
+    else if (maximo === g) matiz = 60 * ((b - r) / delta + 2)
+    else matiz = 60 * ((r - g) / delta + 4)
+  }
+
+  return {
+    h: normalizarMatiz(matiz),
+    s: maximo === 0 ? 0 : delta / maximo,
+    v: maximo,
+  }
+}
+
+/**
+ * Punto (en px, relativo a la caja) a HSV del disco. Fuera del círculo la
+ * saturación se recorta a 1; el matiz sigue el ángulo desde las 12 en sentido
+ * horario, igual que el gradiente.
+ */
+export function posicionARueda(
+  x: number,
+  y: number,
+  ancho: number,
+  alto: number,
+): Hsv {
+  const radio = Math.min(ancho, alto) / 2
+  if (radio <= 0) return { h: 0, s: 0, v: 1 }
+
+  const dx = x - ancho / 2
+  const dy = y - alto / 2
+  const distancia = Math.hypot(dx, dy)
+  if (distancia === 0) return { h: 0, s: 0, v: 1 }
+
+  return {
+    h: normalizarMatiz((Math.atan2(dx, -dy) * 180) / Math.PI),
+    s: Math.min(1, distancia / radio),
+    v: 1,
+  }
+}
+
+/**
+ * Inverso de `posicionARueda`: HSV a punto (en px) dentro de la caja. Se usa
+ * con 100×100 para obtener el marcador en porcentajes.
+ */
+export function ruedaAPosicion(
+  h: number,
+  s: number,
+  ancho: number,
+  alto: number,
+): { x: number; y: number } {
+  const radio = Math.min(ancho, alto) / 2
+  const radianes = (normalizarMatiz(h) * Math.PI) / 180
+  const saturacion = recortar(s)
+
+  return {
+    x: ancho / 2 + Math.sin(radianes) * radio * saturacion,
+    y: alto / 2 - Math.cos(radianes) * radio * saturacion,
+  }
+}

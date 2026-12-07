@@ -158,6 +158,8 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
     [x] Barra lateral con las pantallas `Estilar texto` y `Constructor de
         paletas`, con estado activo accesible (`aria-current`) y traducción.
     [x] Pantalla base del constructor de paletas (placeholder).
+    [x] Disco de color (espectro HSV) con selección por puntero y teclado,
+        marcador y valor hex visible.
     [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
     [ ] Implementar el editor.
 
@@ -243,6 +245,14 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-07 — Disco de color en el constructor de paletas.
+  Espectro circular en CSS puro (`conic-gradient` de matices + `radial-gradient`
+  blanco para la saturación), sin canvas ni dependencias. El ángulo elige el
+  matiz y el radio la saturación; se puede arrastrar o usar teclado (flechas,
+  Shift, Home/End) y el marcador muestra el color actual. La conversión
+  HSV/hex vive en `src/lib/color.ts` con 100% de cobertura. El color base se
+  queda en el estado local de la pantalla hasta definir el modelo de paleta.
 
 2026-12-07 — La marca y el idioma viven en la barra lateral.
   Se quita el header azul con "Estila tu Texto" que aparecía en todas las

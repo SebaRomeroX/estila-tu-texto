@@ -1,0 +1,119 @@
+import { useState } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { RuedaColor } from './RuedaColor'
+
+/** Envuelve la rueda para probar el estado controlado (color + aria). */
+function RuedaDePrueba({ inicial = '#ff0000' }) {
+  const [color, setColor] = useState(inicial)
+  return <RuedaColor color={color} onCambiarColor={setColor} />
+}
+
+function montarRueda(inicial = '#ff0000') {
+  render(<RuedaDePrueba inicial={inicial} />)
+  const rueda = screen.getByRole('slider', { name: 'Color base' })
+
+  vi.spyOn(rueda, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 100,
+    height: 100,
+    right: 100,
+    bottom: 100,
+    x: 0,
+    y: 0,
+    toJSON: () => {},
+  })
+
+  return rueda
+}
+
+describe('RuedaColor', () => {
+  it('expone el matiz y la saturación actuales', () => {
+    const rueda = montarRueda()
+
+    expect(rueda).toHaveAttribute('aria-valuenow', '0')
+    expect(rueda).toHaveAttribute('aria-valuetext', 'Matiz 0°, saturación 100%')
+  })
+
+  it('elige el color al hacer click dentro del disco', () => {
+    const rueda = montarRueda()
+
+    // borde derecho: 90° de matiz y saturación máxima
+    fireEvent.pointerDown(rueda, { clientX: 100, clientY: 50 })
+
+    expect(rueda).toHaveAttribute('aria-valuenow', '90')
+    expect(rueda).toHaveAttribute(
+      'aria-valuetext',
+      'Matiz 90°, saturación 100%',
+    )
+  })
+
+  it('arrastra el marcador y deja de seguirlo al soltar', () => {
+    const rueda = montarRueda()
+
+    fireEvent.pointerDown(rueda, { clientX: 100, clientY: 50 })
+    expect(rueda).toHaveAttribute('aria-valuenow', '90')
+
+    // arriba: rojo otra vez
+    fireEvent.pointerMove(rueda, { clientX: 50, clientY: 0 })
+    expect(rueda).toHaveAttribute('aria-valuenow', '0')
+
+    fireEvent.pointerUp(rueda, { clientX: 50, clientY: 0 })
+
+    // sin el botón apretado, mover no cambia nada
+    fireEvent.pointerMove(rueda, { clientX: 50, clientY: 100 })
+    expect(rueda).toHaveAttribute('aria-valuenow', '0')
+  })
+
+  it('ignora el movimiento si nunca se presionó el disco', () => {
+    const rueda = montarRueda()
+
+    fireEvent.pointerMove(rueda, { clientX: 50, clientY: 100 })
+
+    expect(rueda).toHaveAttribute('aria-valuenow', '0')
+  })
+
+  it('mueve matiz con izquierda/derecha y saturación con arriba/abajo', () => {
+    const rueda = montarRueda()
+
+    fireEvent.keyDown(rueda, { key: 'ArrowRight' })
+    expect(rueda).toHaveAttribute('aria-valuenow', '2')
+
+    fireEvent.keyDown(rueda, { key: 'ArrowLeft' })
+    expect(rueda).toHaveAttribute('aria-valuenow', '0')
+
+    fireEvent.keyDown(rueda, { key: 'ArrowDown' })
+    expect(rueda).toHaveAttribute('aria-valuetext', 'Matiz 0°, saturación 98%')
+
+    fireEvent.keyDown(rueda, { key: 'ArrowUp' })
+    expect(rueda).toHaveAttribute('aria-valuetext', 'Matiz 0°, saturación 100%')
+  })
+
+  it('usa pasos grandes con Shift y va a los extremos con Home/End', () => {
+    const rueda = montarRueda()
+
+    fireEvent.keyDown(rueda, { key: 'ArrowRight', shiftKey: true })
+    expect(rueda).toHaveAttribute('aria-valuenow', '10')
+
+    fireEvent.keyDown(rueda, { key: 'End' })
+    expect(rueda).toHaveAttribute('aria-valuenow', '359')
+
+    fireEvent.keyDown(rueda, { key: 'Home' })
+    expect(rueda).toHaveAttribute('aria-valuenow', '0')
+  })
+
+  it('no reacciona a otras teclas', () => {
+    const rueda = montarRueda()
+
+    fireEvent.keyDown(rueda, { key: 'a' })
+
+    expect(rueda).toHaveAttribute('aria-valuenow', '0')
+  })
+
+  it('parte de un gris sin matiz y coloca el marcador en el centro', () => {
+    const rueda = montarRueda('#808080')
+
+    expect(rueda).toHaveAttribute('aria-valuetext', 'Matiz 0°, saturación 0%')
+  })
+})

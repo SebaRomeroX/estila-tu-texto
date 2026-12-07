@@ -1048,6 +1048,77 @@ textarea:focus-visible {
   opacity: 0.8;
 }
 
+/* ------------------------- CONSTRUCTOR DE PALETAS ------------------------- */
+
+.constructor-paletas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2em;
+  margin-top: 1.5em;
+}
+
+/* disco: matices alrededor (conic) y saturación del centro al borde (radial).
+   El blanco del radial coincide con HSV valor 1, así que el color bajo el
+   puntero es el mismo que muestra el marcador. */
+.rueda-color {
+  --tamano-rueda: 17rem;
+  position: relative;
+  flex: none;
+  width: var(--tamano-rueda);
+  max-width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-borde);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, #fff 0%, rgba(255, 255, 255, 0) 100%),
+    conic-gradient(
+      from 0deg,
+      hsl(0 100% 50%),
+      hsl(60 100% 50%),
+      hsl(120 100% 50%),
+      hsl(180 100% 50%),
+      hsl(240 100% 50%),
+      hsl(300 100% 50%),
+      hsl(360 100% 50%)
+    );
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.rueda-color:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 4px;
+}
+
+.rueda-color-marcador {
+  position: absolute;
+  box-sizing: border-box;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 1px 4px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.color-elegido {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--fuente-mono);
+}
+
+.color-elegido-muestra {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+}
+
 /* ------------------------- RESPONSIVE ------------------------- */
 
 @media (max-width: 640px) {
@@ -1114,6 +1185,10 @@ textarea:focus-visible {
 
   .seccion {
     padding: 20px 16px;
+  }
+
+  .rueda-color {
+    --tamano-rueda: 14rem;
   }
 
   .temas {
