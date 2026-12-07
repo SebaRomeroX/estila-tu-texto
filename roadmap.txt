@@ -244,6 +244,13 @@ que la reemplaza.
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
 
+2026-12-07 — La marca y el idioma viven en la barra lateral.
+  Se quita el header azul con "Estila tu Texto" que aparecía en todas las
+  pantallas. La marca pasa a la barra lateral como `h1` y el selector de
+  idioma baja al pie de la barra; en mobile la barra se acomoda en dos filas.
+  Cada pantalla usa sus propios títulos de sección. Tests, build y e2e en
+  verde.
+
 2026-12-07 — Barra lateral y pantalla base del constructor de paletas.
   La app pasa a tener navegación por pantallas: `Estilar texto` (la actual) y
   `Constructor de paletas`, que por ahora es un placeholder. Sin router: el

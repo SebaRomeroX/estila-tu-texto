@@ -71,19 +71,6 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1em;
-  padding: 0 36px;
-  background-color: var(--color-acento);
-}
-
-.header-titulo {
-  padding-block: 36px;
-}
-
 .seccion {
   padding: 36px;
   max-width: 1204px;
@@ -114,6 +101,18 @@ textarea:focus-visible {
   background-color: var(--color-superficie);
 }
 
+.barra-lateral-marca {
+  padding-inline: 0.5em;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.barra-lateral nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
 .barra-lateral-etiqueta {
   padding-inline: 0.6em;
   font-size: 0.75em;
@@ -121,6 +120,15 @@ textarea:focus-visible {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.6;
+}
+
+/* el idioma queda al pie de la barra, separado de la navegación */
+.barra-lateral-idioma {
+  margin-top: auto;
+}
+
+.barra-lateral-idioma select {
+  width: 100%;
 }
 
 .barra-lateral-lista {
@@ -1056,11 +1064,33 @@ textarea:focus-visible {
     width: 100%;
     height: auto;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5em;
+    gap: 0.4em 0.8em;
     padding: 0.5em 0.8em;
     border-right: 0;
     border-bottom: 1px solid var(--color-borde);
+  }
+
+  /* marca e idioma en la primera fila; la navegación ocupa la segunda */
+  .barra-lateral-marca {
+    flex: 1;
+    padding: 0;
+    font-size: 1.05rem;
+  }
+
+  .barra-lateral-idioma {
+    order: 1;
+    margin-top: 0;
+  }
+
+  .barra-lateral-idioma select {
+    width: auto;
+  }
+
+  .barra-lateral nav {
+    order: 2;
+    flex: 1 0 100%;
   }
 
   .barra-lateral-etiqueta {
@@ -1080,15 +1110,6 @@ textarea:focus-visible {
     padding: 0.45em 0.6em;
     font-size: 0.9rem;
     text-align: center;
-  }
-
-  .header {
-    padding: 0 16px;
-  }
-
-  .header-titulo {
-    padding-block: 16px;
-    font-size: 1.3em;
   }
 
   .seccion {

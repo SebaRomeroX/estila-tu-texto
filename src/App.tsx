@@ -7,7 +7,6 @@ import { Visualizador } from './components/Visualizador'
 import { EstilosContext } from './context/estilosContext'
 import { IdiomaContext } from './context/idiomaContext'
 import { ESTILOS_POR_DEFECTO } from './lib/estilos'
-import { IDIOMAS } from './lib/i18n'
 import { decodificarEstado, limpiarHashCompartido } from './lib/compartir'
 import {
   CLAVE_TEXTO,
@@ -34,7 +33,7 @@ const SalidaCodigo = lazy(() =>
 
 const App = () => {
   const { aplicarEstilos, limpiarHistorial } = useContext(EstilosContext)
-  const { idioma, cambiarIdioma, t } = useContext(IdiomaContext)
+  const { idioma, t } = useContext(IdiomaContext)
   const [pantalla, setPantalla] = useState<Pantalla>('texto')
   const [mensajeBorrado, setMensajeBorrado] = useState('')
 
@@ -116,23 +115,6 @@ const App = () => {
     <div className='app-layout'>
       <BarraLateral pantalla={pantalla} cambiarPantalla={setPantalla} />
       <div className='app-contenido'>
-        <header className='header'>
-          <h1 className='header-titulo'>Estila tu Texto</h1>
-          <label className='idioma-selector'>
-            <span className='sr-only'>{t('Idioma')}</span>
-            <select
-              aria-label={t('Idioma')}
-              value={idioma}
-              onChange={(e) => cambiarIdioma(e.target.value)}
-            >
-              {IDIOMAS.map((opcion) => (
-                <option key={opcion.id} value={opcion.id}>
-                  {opcion.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        </header>
         <main>
           {pantalla === 'texto' ? (
             <>
