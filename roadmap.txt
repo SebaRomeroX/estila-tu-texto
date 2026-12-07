@@ -16,6 +16,26 @@ Rama de trabajo: dev
 Versión pública: 0.1.0 (main)
 
 --------------------------------------------------------------------------------
+0. VISIÓN Y DIRECCIÓN
+--------------------------------------------------------------------------------
+
+La meta del proyecto no es "estilar texto", sino poder estilar CUALQUIER
+elemento o componente de una app. El texto fue el primer caso de uso y ya
+está resuelto en la versión 0.1.0.
+
+Evolución:
+  1. Texto (hecho) — tipografía, formato, bloque y efectos, con snippet
+     listo para usar.
+  2. Paletas de color (siguiente) — constructor de paletas para la app.
+  3. Más adelante — otros elementos/componentes, reutilizando la misma base
+     (modelo de estilos, preview, snippet y exportaciones).
+
+Implicancia de diseño: lo que se construya para la paleta debe pensarse como
+pieza de un sistema de estilos mayor, no como una pantalla aislada. La
+arquitectura (un estado, lógica pura, tres salidas) tiene que seguir
+sosteniendo esa expansión.
+
+--------------------------------------------------------------------------------
 1. GUÍAS DE TRABAJO (NO NEGOCIABLES)
 --------------------------------------------------------------------------------
 
@@ -125,25 +145,42 @@ Deuda conocida / a vigilar:
 Un bundle es un conjunto de features que se mergea junto a `main` cuando
 está completo. Nada de features sueltas en `main`.
 
-BUNDLE 0 — Casa ordenada (en curso)
+BUNDLE 0 — Casa ordenada (cerrado)
   [x] Crear rama `dev`.
   [x] Crear `roadmap.txt` (este archivo).
-  [ ] Definir el próximo bundle con el usuario.
-  Criterio de cierre: documento acordado y `dev` como rama de trabajo.
+  [x] Definir el próximo bundle: constructor de paletas de color.
 
-BUNDLE 1 — por definir
-  Candidatos (requieren aprobación explícita antes de empezar; ninguno está
-  comprometido):
-    - Galería pública de temas (necesita backend, cuentas y moderación).
-    - Export a Tailwind (riesgo: duplica la fuente de verdad del CSS).
-    - Modo claro/oscuro del shell de la app (decisión de producto aparte).
-    - PWA / offline (complica el deploy, valor bajo hoy).
-    - Selector px/rem del tamaño (reintroduce ambigüedad de contexto).
-    - text-align: justify + hyphens (poco fiable sin diccionario).
-    - Neón (ya cubierto por el preset resplandor).
-    - Migrar tests a TypeScript (costo alto, valor bajo).
-  Decisión pendiente: elegir 2-4 candidatos y escribir acá el alcance exacto,
-  los criterios de aceptación y lo que queda fuera.
+BUNDLE 1 — Constructor de paletas de color (ACTIVO)
+  Objetivo: pasar de estilar texto a estilar cualquier elemento/componente,
+  empezando por una paleta de color reutilizable en una app.
+
+  Alcance: PENDIENTE DE DEFINIR con el usuario.
+  Preguntas abiertas (se responden antes de escribir código):
+    - ¿Qué genera la paleta? (escala, pares de contraste, roles semánticos
+      tipo background/surface/text/accent, o todo lo anterior).
+    - ¿Se parte de un color base, de una imagen, o de colores sueltos?
+    - ¿Qué salida produce? (variables CSS, snippet HTML+CSS, JSON) y si
+      comparte el visor de código actual.
+    - ¿Se integra con los estilos de texto existentes o es una sección nueva?
+    - ¿Persistencia local y compartir por URL como el resto? (se asume que sí
+      salvo indicación contraria).
+    - ¿Verificación de contraste WCAG obligatoria en los pares texto/fondo?
+      (se asume que sí, ya existe `lib/contraste`).
+
+  Criterios de aceptación: se completan cuando el alcance esté definido.
+
+Candidatos para bundles posteriores (requieren aprobación explícita; ninguno
+está comprometido):
+  - Estilar otros elementos/componentes (botones, tarjetas, inputs) sobre la
+    misma base de paleta + estilos.
+  - Galería pública de temas (necesita backend, cuentas y moderación).
+  - Export a Tailwind (riesgo: duplica la fuente de verdad del CSS).
+  - Modo claro/oscuro del shell de la app (decisión de producto aparte).
+  - PWA / offline (complica el deploy, valor bajo hoy).
+  - Selector px/rem del tamaño (reintroduce ambigüedad de contexto).
+  - text-align: justify + hyphens (poco fiable sin diccionario).
+  - Neón (ya cubierto por el preset resplandor).
+  - Migrar tests a TypeScript (costo alto, valor bajo).
 
 Ideas descartadas por ahora (no volver a proponer sin motivo nuevo):
   - Zustand mientras el estado siga siendo plano y simple.
@@ -156,6 +193,15 @@ Ideas descartadas por ahora (no volver a proponer sin motivo nuevo):
 Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
+
+2026-12-07 — El producto apunta a estilar cualquier elemento/componente.
+  Motivo: el texto fue el primer caso de uso, no el límite del producto. La
+  base (modelo de estilos, lógica pura, preview, snippet, export) se diseña
+  para reutilizarse en otros elementos y en la paleta de color.
+
+2026-12-07 — El siguiente bundle es un constructor de paletas de color.
+  Motivo: la paleta es la capa que falta para estilar componentes completos;
+  define los colores sobre los que después se apoyan botones, tarjetas, etc.
 
 2026-12-07 — `main` solo recibe bundles completos; `dev` es integración.
   Motivo: evitar features a medio hacer en lo publicado y mantener el
@@ -190,6 +236,10 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-07 — Dirección de producto: de estilar texto a estilar cualquier
+  elemento; próximo bundle, constructor de paletas. Solo documentación, sin
+  código. Alcance de la paleta pendiente de definición.
 
 2026-12-07 — Nace `roadmap.txt` y la rama `dev`.
   Se crea la rama `dev` desde `main` y este documento pasa a ser la fuente
