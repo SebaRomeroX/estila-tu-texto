@@ -1,0 +1,204 @@
+================================================================================
+ESTILA TU TEXTO — ROADMAP, DEVLOG Y GUÍAS DE TRABAJO
+================================================================================
+
+Este archivo es la memoria viva del proyecto. Acá viven:
+  - Las reglas con las que se trabaja (guías).
+  - Las decisiones de diseño y su porqué (para no re-discutirlas).
+  - El roadmap por bundles de features.
+  - El devlog: qué se hizo y cuándo.
+
+Regla de oro: si una decisión no está acá, todavía no es una decisión.
+Si algo cambia, se edita el archivo en el mismo commit que el cambio.
+
+Última actualización: 2026-12-07
+Rama de trabajo: dev
+Versión pública: 0.1.0 (main)
+
+--------------------------------------------------------------------------------
+1. GUÍAS DE TRABAJO (NO NEGOCIABLES)
+--------------------------------------------------------------------------------
+
+1.1 MÍNIMAS DEPENDENCIAS
+  - Antes de agregar una dependencia, escribir en este archivo (sección 4)
+    por qué no se puede resolver con plataforma + código propio.
+  - Regla práctica: si pesa más de lo que ahorra, no entra. Preferimos 20
+    líneas propias a un paquete que arrastra un árbol entero.
+  - Dependencias de producción hoy: react, react-dom, html-to-image.
+    Cualquier cuarta dependencia requiere justificación explícita.
+  - Dev-dependencies: solo herramientas de calidad (vite, vitest, playwright,
+    eslint, prettier, typescript, testing-library). Nada de utilidades
+    "por comodidad".
+  - Actualizar una dependencia es un commit propio (`chore(deps): ...`), con
+    el gate de calidad en verde.
+
+1.2 DISEÑO LIMPIO
+  - Lógica pura en `src/lib/**`, sin React y sin DOM cuando se pueda.
+    Los componentes orquestan; la lógica se testea sola.
+  - Un solo estado de estilos (contexto) como fuente de verdad. El preview,
+    el snippet y la imagen salen del mismo modelo: no se duplica el cálculo.
+  - Agregar una propiedad CSS debe costar lo mínimo: tipo en `types.ts`,
+    valor por defecto en `estilos.ts` y su input. Si cuesta más, replantear.
+  - TypeScript estricto en producción; tests en JS.
+  - Nombres y UI en español, código sin abreviaturas crípticas.
+  - Sin backend mientras el producto no lo necesite: URL, persistencia y
+    exportaciones resuelven todo del lado del cliente.
+  - Accesibilidad y contraste no son "extra": si un cambio rompe WCAG o
+    `prefers-reduced-motion`, no entra.
+  - Cada feature respeta las tres salidas: preview, snippet descargable y
+    PNG. Lo que no se puede replicar en el snippet, no se muestra.
+
+1.3 COMMITS
+  - Conventional Commits en español, en minúsculas, con scope entre paréntesis:
+      feat(texto): formato por tramos con barra flotante
+      fix(ui): unificar tipografía y controles
+      refactor(estilos): quitar la opción de fondo transparente
+      docs: plan al día y features fuera de alcance
+      chore(deps): actualizar vitest
+      test(e2e): regresión visual del preview
+  - Tipos permitidos: feat, fix, refactor, style, perf, test, docs, chore,
+    ci, build.
+  - Un commit = un cambio coherente. No mezclar feature + refactor + formato.
+  - El mensaje explica el qué; el cuerpo (si hace falta) explica el porqué.
+  - Antes de commitear: `npm run lint`, `npm run typecheck` y `npm test`.
+  - Nunca commitear `node_modules`, `dist`, `coverage`, `test-results` ni
+    artefactos de Playwright (ya están en `.gitignore`).
+
+1.4 FLUJO DE RAMAS Y MERGE A MAIN
+  - `main` es lo publicado. Solo recibe bundles completos y verificados.
+  - `dev` es la rama de integración. Todo el trabajo nuevo entra acá.
+  - Ramas cortas opcionales por feature, saliendo de `dev`
+    (`feat/nombre-corto`), y vuelven a `dev` por merge o rebase.
+  - Un bundle se mergea a `main` SOLO cuando está completo:
+      [ ] Todas las features del bundle implementadas y probadas a mano.
+      [ ] `npm run format:check`
+      [ ] `npm run lint`
+      [ ] `npm run typecheck`
+      [ ] `npm test` (y cobertura de `src/lib/**` al 100%)
+      [ ] `npm run build`
+      [ ] `npm run test:e2e`
+      [ ] README actualizado si cambió el comportamiento visible.
+      [ ] `roadmap.txt` actualizado con el devlog y las decisiones.
+      [ ] Versión decidida (hoy 0.1.0) y demo verificada tras el deploy.
+  - El merge a `main` se hace con `--no-ff` para que quede el bundle como
+    unidad visible en el historial, y se etiqueta si corresponde.
+  - Nada de commits directos a `main`, salvo un hotfix urgente (y entonces
+    se documenta en el devlog).
+
+1.5 CALIDAD
+  - Cobertura 100% en `src/lib/**`. Si una rama no se puede cubrir, se
+    justifica en el test o se simplifica el código.
+  - Los e2e cubren lo que jsdom no puede: CSS computado, contraste real,
+    layout y exportaciones.
+  - Un bug arreglado deja un test que lo hubiera detectado.
+
+--------------------------------------------------------------------------------
+2. ESTADO ACTUAL
+--------------------------------------------------------------------------------
+
+Arquitectura:
+  - React 19 + Vite, sin router ni state manager externo.
+  - Estado único de estilos en contexto (`EstilosProvider`), idioma aparte
+    (`IdiomaProvider`), persistencia en localStorage.
+  - `src/lib/` concentra estilos, contraste, snippet, formato por tramos,
+    presets, compartir por URL, exportación e i18n, todo con tests.
+  - Tres salidas desde el mismo modelo: preview, código (con resaltado y
+    números de línea) y PNG.
+
+Calidad al día de hoy:
+  - TypeScript estricto en producción.
+  - 308 tests de Vitest + 14 e2e de Playwright.
+  - 100% de cobertura en `src/lib/**`.
+  - CI con formato, lint, typecheck, cobertura, build y e2e.
+
+Deuda conocida / a vigilar:
+  - `improvementPlan.txt` es histórico: ya cumplió su función. Las ideas
+    vigentes viven en la sección 3 de este archivo.
+  - El estado sigue siendo plano; si crece el número de propiedades por
+    elemento, evaluar agrupar por target (título/subtítulo/cuerpo) antes de
+    pensar en Zustand.
+
+--------------------------------------------------------------------------------
+3. ROADMAP POR BUNDLES
+--------------------------------------------------------------------------------
+
+Un bundle es un conjunto de features que se mergea junto a `main` cuando
+está completo. Nada de features sueltas en `main`.
+
+BUNDLE 0 — Casa ordenada (en curso)
+  [x] Crear rama `dev`.
+  [x] Crear `roadmap.txt` (este archivo).
+  [ ] Definir el próximo bundle con el usuario.
+  Criterio de cierre: documento acordado y `dev` como rama de trabajo.
+
+BUNDLE 1 — por definir
+  Candidatos (requieren aprobación explícita antes de empezar; ninguno está
+  comprometido):
+    - Galería pública de temas (necesita backend, cuentas y moderación).
+    - Export a Tailwind (riesgo: duplica la fuente de verdad del CSS).
+    - Modo claro/oscuro del shell de la app (decisión de producto aparte).
+    - PWA / offline (complica el deploy, valor bajo hoy).
+    - Selector px/rem del tamaño (reintroduce ambigüedad de contexto).
+    - text-align: justify + hyphens (poco fiable sin diccionario).
+    - Neón (ya cubierto por el preset resplandor).
+    - Migrar tests a TypeScript (costo alto, valor bajo).
+  Decisión pendiente: elegir 2-4 candidatos y escribir acá el alcance exacto,
+  los criterios de aceptación y lo que queda fuera.
+
+Ideas descartadas por ahora (no volver a proponer sin motivo nuevo):
+  - Zustand mientras el estado siga siendo plano y simple.
+  - Plantillas de texto: el texto de presentación ya cumple ese rol.
+
+--------------------------------------------------------------------------------
+4. DECISIONES DE DISEÑO
+--------------------------------------------------------------------------------
+
+Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
+reescribe la historia. Si una decisión se revierte, se agrega otra entrada
+que la reemplaza.
+
+2026-12-07 — `main` solo recibe bundles completos; `dev` es integración.
+  Motivo: evitar features a medio hacer en lo publicado y mantener el
+  historial de `main` legible a nivel de bundle.
+
+2026-12-07 — Dependencias al mínimo, con justificación escrita.
+  Motivo: el valor del proyecto es la salida (HTML + CSS plano); cada
+  dependencia es riesgo de mantenimiento y peso de bundle.
+
+2026-12-07 — Lógica en `src/lib/**` y UI delgada.
+  Motivo: permite 100% de cobertura en lo que importa y hace que las tres
+  salidas (preview, snippet, PNG) compartan una sola verdad.
+
+2026-12-07 — Un solo estado de estilos en contexto, sin state manager.
+  Motivo: el modelo es plano y el costo de un store externo no se justifica
+  todavía. Se reevalúa si aparecen estados derivados complejos.
+
+2026-12-07 — Tests en JS, producción en TS estricto.
+  Motivo: el harness de tests ya estaba en JS; migrarlo no agrega cobertura
+  ni seguridad y sí mucho ruido.
+
+2026-12-07 — Snippet, persistencia, compartir y export son client-side.
+  Motivo: no hay backend que mantener, los datos no salen del navegador y
+  el deploy sigue siendo estático.
+
+2026-12-07 — `improvementPlan.txt` queda como archivo histórico.
+  Motivo: el plan ya se ejecutó; las ideas vigentes se mantienen acá para no
+  tener dos fuentes de verdad.
+
+--------------------------------------------------------------------------------
+5. DEVLOG
+--------------------------------------------------------------------------------
+
+Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-07 — Nace `roadmap.txt` y la rama `dev`.
+  Se crea la rama `dev` desde `main` y este documento pasa a ser la fuente
+  única de guías, decisiones, roadmap y devlog. Sin cambios de código.
+
+2026-12-01 — Último estado en `main` (v0.1.0).
+  Configuración de texto dividida en tipografía y formato; formato por tramos
+  con barra flotante y cita en bloque; tipografía y controles unificados;
+  texto de presentación bilingüe; secciones plegables. 308 tests unitarios y
+  14 e2e en verde.
+
+================================================================================
