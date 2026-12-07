@@ -21,6 +21,11 @@ export const IDIOMAS: ReadonlyArray<IdiomaDisponible> = Object.freeze([
 
 const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Idioma: 'Language',
+  Pantallas: 'Screens',
+  'Estilar texto': 'Text Styling',
+  'Constructor de paletas': 'Palette Builder',
+  'Todavía no hay un editor de paletas acá. En el próximo paso vas a poder crear, previsualizar y exportar paletas de color para tus componentes.':
+    'There is no palette editor here yet. In the next step you will be able to create, preview, and export color palettes for your components.',
   'Hecho con ❤ por': 'Made with ❤ by',
   'Guardado local: tu texto y estilos se quedan en este navegador (localStorage); en un equipo compartido, quienes tengan acceso podrán verlos.':
     'Local storage: your text and styles stay in this browser (localStorage); on a shared computer, anyone with access can see them.',

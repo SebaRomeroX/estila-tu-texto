@@ -63,6 +63,9 @@ export interface Estilos {
 
 export type CampoEstilo = keyof Estilos
 
+/** Pantallas principales de la app: cada una vive en la barra lateral. */
+export type Pantalla = 'texto' | 'paleta'
+
 export interface Texto {
   titulo: string
   parrafo1: string

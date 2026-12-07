@@ -1,5 +1,7 @@
 import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import './App.css'
+import { BarraLateral } from './components/BarraLateral'
+import { ConstructorPaletas } from './components/ConstructorPaletas'
 import { StyleEditor } from './components/style_editor/StyleEditor'
 import { Visualizador } from './components/Visualizador'
 import { EstilosContext } from './context/estilosContext'
@@ -20,7 +22,7 @@ import {
   tieneFormato,
 } from './lib/formato'
 import { esTextoPorDefecto, textoPorDefecto } from './lib/texto'
-import type { CampoTexto, Contenido, Tramos } from './types'
+import type { CampoTexto, Contenido, Pantalla, Tramos } from './types'
 
 // el snippet vive debajo del preview: cargarlo en un chunk aparte saca del
 // bundle inicial el resaltado y la generación de código
@@ -33,6 +35,7 @@ const SalidaCodigo = lazy(() =>
 const App = () => {
   const { aplicarEstilos, limpiarHistorial } = useContext(EstilosContext)
   const { idioma, cambiarIdioma, t } = useContext(IdiomaContext)
+  const [pantalla, setPantalla] = useState<Pantalla>('texto')
   const [mensajeBorrado, setMensajeBorrado] = useState('')
 
   // init lazy: un enlace compartido gana; si no hay, la sesión anterior (si
@@ -110,71 +113,80 @@ const App = () => {
   }
 
   return (
-    <div>
-      <header className='header'>
-        <h1 className='header-titulo'>Estila tu Texto</h1>
-        <label className='idioma-selector'>
-          <span className='sr-only'>{t('Idioma')}</span>
-          <select
-            aria-label={t('Idioma')}
-            value={idioma}
-            onChange={(e) => cambiarIdioma(e.target.value)}
-          >
-            {IDIOMAS.map((opcion) => (
-              <option key={opcion.id} value={opcion.id}>
-                {opcion.nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-      </header>
-      <main>
-        <StyleEditor />
-        <Visualizador
-          contenido={contenido}
-          actualizarCampo={actualizarCampo}
-          alternarCita={alternarCita}
-          restablecerTexto={restablecerTexto}
-        />
-        <Suspense
-          fallback={
-            <p className='salida-codigo cargando-codigo' role='status'>
-              {t('Cargando código…')}
-            </p>
-          }
-        >
-          <SalidaCodigo contenido={contenido} />
-        </Suspense>
-      </main>
-      <footer className='footer'>
-        <p>
-          {t('Hecho con ❤ por')}{' '}
-          <a
-            target='_blank'
-            rel='noreferrer'
-            href='https://sebaromerox.github.io/portafolios/'
-          >
-            Seba Romero
-          </a>
-        </p>
-        <p className='nota-privacidad'>
-          <span aria-hidden='true'>🔒 </span>
-          {t(
-            'Guardado local: tu texto y estilos se quedan en este navegador (localStorage); en un equipo compartido, quienes tengan acceso podrán verlos.',
-          )}{' '}
-          <button
-            type='button'
-            className='borrar-datos'
-            onClick={borrarDatosGuardados}
-          >
-            {t('Borrar datos guardados')}
-          </button>
-          <span className='sr-only' role='status' aria-live='polite'>
-            {mensajeBorrado}
-          </span>
-        </p>
-        <p className='version-app'>v0.1.0</p>
-      </footer>
+    <div className='app-layout'>
+      <BarraLateral pantalla={pantalla} cambiarPantalla={setPantalla} />
+      <div className='app-contenido'>
+        <header className='header'>
+          <h1 className='header-titulo'>Estila tu Texto</h1>
+          <label className='idioma-selector'>
+            <span className='sr-only'>{t('Idioma')}</span>
+            <select
+              aria-label={t('Idioma')}
+              value={idioma}
+              onChange={(e) => cambiarIdioma(e.target.value)}
+            >
+              {IDIOMAS.map((opcion) => (
+                <option key={opcion.id} value={opcion.id}>
+                  {opcion.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+        </header>
+        <main>
+          {pantalla === 'texto' ? (
+            <>
+              <StyleEditor />
+              <Visualizador
+                contenido={contenido}
+                actualizarCampo={actualizarCampo}
+                alternarCita={alternarCita}
+                restablecerTexto={restablecerTexto}
+              />
+              <Suspense
+                fallback={
+                  <p className='salida-codigo cargando-codigo' role='status'>
+                    {t('Cargando código…')}
+                  </p>
+                }
+              >
+                <SalidaCodigo contenido={contenido} />
+              </Suspense>
+            </>
+          ) : (
+            <ConstructorPaletas />
+          )}
+        </main>
+        <footer className='footer'>
+          <p>
+            {t('Hecho con ❤ por')}{' '}
+            <a
+              target='_blank'
+              rel='noreferrer'
+              href='https://sebaromerox.github.io/portafolios/'
+            >
+              Seba Romero
+            </a>
+          </p>
+          <p className='nota-privacidad'>
+            <span aria-hidden='true'>🔒 </span>
+            {t(
+              'Guardado local: tu texto y estilos se quedan en este navegador (localStorage); en un equipo compartido, quienes tengan acceso podrán verlos.',
+            )}{' '}
+            <button
+              type='button'
+              className='borrar-datos'
+              onClick={borrarDatosGuardados}
+            >
+              {t('Borrar datos guardados')}
+            </button>
+            <span className='sr-only' role='status' aria-live='polite'>
+              {mensajeBorrado}
+            </span>
+          </p>
+          <p className='version-app'>v0.1.0</p>
+        </footer>
+      </div>
     </div>
   )
 }

@@ -90,6 +90,87 @@ textarea:focus-visible {
   margin: auto;
 }
 
+/* ------------------------- LAYOUT CON BARRA LATERAL ------------------------- */
+
+.app-layout {
+  display: flex;
+  align-items: stretch;
+  min-height: 100vh;
+}
+
+/* la barra acompaña el scroll y deja el contenido como único que scrollea */
+.barra-lateral {
+  position: sticky;
+  top: 0;
+  flex: 0 0 14rem;
+  align-self: flex-start;
+  height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1.5em 1em;
+  border-right: 1px solid var(--color-borde);
+  background-color: var(--color-superficie);
+}
+
+.barra-lateral-etiqueta {
+  padding-inline: 0.6em;
+  font-size: 0.75em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.barra-lateral-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  list-style: none;
+}
+
+.barra-lateral-boton {
+  display: block;
+  width: 100%;
+  padding: 0.55em 0.7em;
+  border: 1px solid transparent;
+  border-radius: var(--radio-control);
+  background-color: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.barra-lateral-boton:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+/* pantalla activa: fondo y borde, no solo color de texto */
+.barra-lateral-boton[aria-current='page'] {
+  border-color: var(--color-foco);
+  background-color: var(--color-superficie-active);
+  font-weight: 600;
+}
+
+.app-contenido {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-contenido main {
+  flex: 1;
+}
+
+.pantalla-pendiente {
+  max-width: 65ch;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
 /* ------------------------- TEMAS ------------------------- */
 
 .temas {
@@ -962,6 +1043,54 @@ textarea:focus-visible {
 /* ------------------------- RESPONSIVE ------------------------- */
 
 @media (max-width: 640px) {
+  /* en pantallas chicas la barra pasa a ser una fila fija arriba */
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .barra-lateral {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex: none;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 0.8em;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  .barra-lateral-etiqueta {
+    display: none;
+  }
+
+  .barra-lateral-lista {
+    flex: 1;
+    flex-direction: row;
+  }
+
+  .barra-lateral-lista li {
+    flex: 1;
+  }
+
+  .barra-lateral-boton {
+    padding: 0.45em 0.6em;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .header {
+    padding: 0 16px;
+  }
+
+  .header-titulo {
+    padding-block: 16px;
+    font-size: 1.3em;
+  }
+
   .seccion {
     padding: 20px 16px;
   }
