@@ -154,6 +154,13 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
   Objetivo: pasar de estilar texto a estilar cualquier elemento/componente,
   empezando por una paleta de color reutilizable en una app.
 
+  Progreso:
+    [x] Barra lateral con las pantallas `Estilar texto` y `Constructor de
+        paletas`, con estado activo accesible (`aria-current`) y traducción.
+    [x] Pantalla base del constructor de paletas (placeholder).
+    [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
+    [ ] Implementar el editor.
+
   Alcance: PENDIENTE DE DEFINIR con el usuario.
   Preguntas abiertas (se responden antes de escribir código):
     - ¿Qué genera la paleta? (escala, pares de contraste, roles semánticos
@@ -236,6 +243,13 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-07 — Barra lateral y pantalla base del constructor de paletas.
+  La app pasa a tener navegación por pantallas: `Estilar texto` (la actual) y
+  `Constructor de paletas`, que por ahora es un placeholder. Sin router: el
+  estado de pantalla vive en `App` y las pantallas se montan en la misma
+  página. Los textos se sumaron al i18n. Tests de navegación en
+  `src/navegacion.test.jsx`.
 
 2026-12-07 — Dirección de producto: de estilar texto a estilar cualquier
   elemento; próximo bundle, constructor de paletas. Solo documentación, sin
