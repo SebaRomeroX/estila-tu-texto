@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { hexAHsv, hsvAHex, posicionARueda, ruedaAPosicion } from './color'
+import {
+  colorComplementario,
+  hexAHsv,
+  hsvAHex,
+  posicionARueda,
+  ruedaAPosicion,
+} from './color'
 
 describe('hsvAHex', () => {
   it('convierte los matices primarios y secundarios', () => {
@@ -53,6 +59,23 @@ describe('hexAHsv', () => {
   it('devuelve null si el color no es hexadecimal', () => {
     expect(hexAHsv('azul')).toBeNull()
     expect(hexAHsv('#12345')).toBeNull()
+  })
+})
+
+describe('colorComplementario', () => {
+  it('gira el matiz 180° conservando saturación y valor', () => {
+    expect(colorComplementario('#ff0000')).toBe('#00ffff')
+    expect(colorComplementario('#00ffff')).toBe('#ff0000')
+    expect(colorComplementario('#ff8000')).toBe('#007fff')
+    expect(colorComplementario('#f00')).toBe('#00ffff')
+  })
+
+  it('deja igual un gris (sin matiz)', () => {
+    expect(colorComplementario('#808080')).toBe('#808080')
+  })
+
+  it('devuelve el valor original si el color no es válido', () => {
+    expect(colorComplementario('azul')).toBe('azul')
   })
 })
 

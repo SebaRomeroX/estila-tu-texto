@@ -126,6 +126,17 @@ export function posicionARueda(
 }
 
 /**
+ * Color complementario: mismo HSV con el matiz girado 180°. Un color inválido
+ * se devuelve tal cual (la UI siempre le pasa un hex válido).
+ */
+export function colorComplementario(color: string): string {
+  const hsv = hexAHsv(color)
+  if (!hsv) return color
+
+  return hsvAHex({ ...hsv, h: hsv.h + 180 })
+}
+
+/**
  * Inverso de `posicionARueda`: HSV a punto (en px) dentro de la caja. Se usa
  * con 100×100 para obtener el marcador en porcentajes.
  */

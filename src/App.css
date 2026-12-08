@@ -1105,18 +1105,46 @@ textarea:focus-visible {
   pointer-events: none;
 }
 
-.color-elegido {
+.colores-paleta {
   display: flex;
-  align-items: center;
-  gap: 0.6em;
-  font-family: var(--fuente-mono);
+  flex-direction: column;
+  gap: 1em;
 }
 
-.color-elegido-muestra {
+/* cada color de la paleta: muestra, nombre y hex */
+.color-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  min-width: 13em;
+  padding: 0.7em 0.9em;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background-color: var(--color-superficie);
+}
+
+.color-tarjeta-muestra {
+  flex: none;
   width: 2.5rem;
   height: 2.5rem;
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-control);
+}
+
+.color-tarjeta-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  min-width: 0;
+}
+
+.color-tarjeta-etiqueta {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.color-tarjeta-datos code {
+  font-family: var(--fuente-mono);
 }
 
 /* ------------------------- RESPONSIVE ------------------------- */

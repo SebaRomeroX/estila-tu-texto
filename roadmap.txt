@@ -160,6 +160,7 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
     [x] Pantalla base del constructor de paletas (placeholder).
     [x] Disco de color (espectro HSV) con selección por puntero y teclado,
         marcador y valor hex visible.
+    [x] Muestras de color seleccionado y complementario (matiz +180°).
     [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
     [ ] Implementar el editor.
 
@@ -245,6 +246,12 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-07 — Colores seleccionado y complementario en la paleta.
+  La pantalla muestra dos tarjetas (muestra + hex): el color elegido en el
+  disco y su complementario, calculado girando el matiz 180° sobre el mismo
+  HSV. La conversión vive en `colorComplementario` (`src/lib/color.ts`) y se
+  actualiza al instante con el puntero o el teclado.
 
 2026-12-07 — Disco de color en el constructor de paletas.
   Espectro circular en CSS puro (`conic-gradient` de matices + `radial-gradient`

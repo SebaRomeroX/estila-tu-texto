@@ -27,6 +27,8 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Elegí un color base para empezar tu paleta.':
     'Pick a base color to start your palette.',
   'Color base': 'Base color',
+  Seleccionado: 'Selected',
+  Complementario: 'Complementary',
   'Matiz {matiz}°, saturación {saturacion}%':
     'Hue {matiz}°, saturation {saturacion}%',
   'Hecho con ❤ por': 'Made with ❤ by',
