@@ -1,0 +1,213 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { CLAVE_PALETA_ACTUAL, CLAVE_PALETAS } from './persistencia'
+import {
+  MAX_PALETAS,
+  agregarPaleta,
+  cargarPaletaActual,
+  cargarPaletas,
+  guardarPaletaActual,
+  guardarPaletas,
+  quitarPaleta,
+} from './paletasGuardadas'
+
+const PALETA = {
+  nombre: 'Fuego',
+  color: '#ff0000',
+  armonia: 'triadico',
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  vi.restoreAllMocks()
+})
+
+describe('cargarPaletas', () => {
+  it('devuelve una lista vacía si no hay nada guardado', () => {
+    expect(cargarPaletas()).toEqual([])
+  })
+
+  it('devuelve una lista vacía si el JSON no es un arreglo', () => {
+    localStorage.setItem(CLAVE_PALETAS, '{"nombre":"Fuego"}')
+
+    expect(cargarPaletas()).toEqual([])
+  })
+
+  it('lee las paletas válidas y normaliza el color', () => {
+    localStorage.setItem(
+      CLAVE_PALETAS,
+      JSON.stringify([
+        { nombre: ' Fuego ', color: '#FF0000', armonia: 'triadico' },
+        { nombre: 'Cielo', color: '#0af', armonia: 'analogico' },
+      ]),
+    )
+
+    expect(cargarPaletas()).toEqual([
+      { nombre: 'Fuego', color: '#ff0000', armonia: 'triadico' },
+      { nombre: 'Cielo', color: '#00aaff', armonia: 'analogico' },
+    ])
+  })
+
+  it('descarta entradas con forma inválida', () => {
+    localStorage.setItem(
+      CLAVE_PALETAS,
+      JSON.stringify([
+        null,
+        'texto',
+        { nombre: '   ', color: '#fff', armonia: 'triadico' },
+        { nombre: 42, color: '#fff', armonia: 'triadico' },
+        { nombre: 'Sin color', color: 'azul', armonia: 'triadico' },
+        { nombre: 'Color raro', color: 123, armonia: 'triadico' },
+        { nombre: 'Sin armonía', color: '#fff', armonia: 'otra' },
+      ]),
+    )
+
+    expect(cargarPaletas()).toEqual([])
+  })
+
+  it('limita la lista al máximo defensivo', () => {
+    const muchas = Array.from({ length: MAX_PALETAS + 3 }, (_, indice) => ({
+      nombre: `Paleta ${indice}`,
+      color: '#ff0000',
+      armonia: 'complementario',
+    }))
+    localStorage.setItem(CLAVE_PALETAS, JSON.stringify(muchas))
+
+    const cargadas = cargarPaletas()
+
+    expect(cargadas).toHaveLength(MAX_PALETAS)
+    expect(cargadas[0].nombre).toBe('Paleta 3')
+  })
+})
+
+describe('guardarPaletas', () => {
+  it('persiste la lista como JSON', () => {
+    guardarPaletas([PALETA])
+
+    expect(JSON.parse(localStorage.getItem(CLAVE_PALETAS))).toEqual([PALETA])
+  })
+
+  it('no lanza si el storage está bloqueado', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('cuota llena')
+    })
+
+    expect(() => guardarPaletas([PALETA])).not.toThrow()
+  })
+})
+
+describe('agregarPaleta', () => {
+  it('agrega una paleta nueva con nombre limpio y color normalizado', () => {
+    expect(agregarPaleta([], '  Fuego  ', '#F00', 'triadico')).toEqual([
+      { nombre: 'Fuego', color: '#ff0000', armonia: 'triadico' },
+    ])
+  })
+
+  it('reemplaza la paleta con el mismo nombre sin distinguir mayúsculas', () => {
+    const previas = [PALETA]
+    const nuevas = agregarPaleta(previas, 'fuego', '#00ff00', 'analogico')
+
+    expect(nuevas).toEqual([
+      { nombre: 'fuego', color: '#00ff00', armonia: 'analogico' },
+    ])
+    expect(previas).toEqual([PALETA])
+  })
+
+  it('no modifica nada con nombre vacío o color inválido', () => {
+    const previas = [PALETA]
+
+    expect(agregarPaleta(previas, '   ', '#ff0000', 'triadico')).toBe(previas)
+    expect(agregarPaleta(previas, 'Otra', 'azul', 'triadico')).toBe(previas)
+  })
+
+  it('mantiene el tope de paletas', () => {
+    const previas = Array.from({ length: MAX_PALETAS }, (_, indice) => ({
+      ...PALETA,
+      nombre: `Paleta ${indice}`,
+    }))
+
+    const nuevas = agregarPaleta(previas, 'Última', '#00ff00', 'analogico')
+
+    expect(nuevas).toHaveLength(MAX_PALETAS)
+    expect(nuevas[nuevas.length - 1].nombre).toBe('Última')
+  })
+})
+
+describe('quitarPaleta', () => {
+  it('elimina solo la paleta con ese nombre exacto', () => {
+    const paletas = [PALETA, { ...PALETA, nombre: 'fuego' }]
+
+    expect(quitarPaleta(paletas, 'Fuego')).toEqual([
+      { ...PALETA, nombre: 'fuego' },
+    ])
+  })
+})
+
+describe('cargarPaletaActual', () => {
+  it('usa los defaults si no hay nada guardado', () => {
+    expect(cargarPaletaActual()).toEqual({
+      color: '#ff0000',
+      armonia: 'complementario',
+    })
+  })
+
+  it('usa los defaults si el JSON no es un objeto', () => {
+    localStorage.setItem(CLAVE_PALETA_ACTUAL, '"texto"')
+    expect(cargarPaletaActual().color).toBe('#ff0000')
+
+    localStorage.setItem(CLAVE_PALETA_ACTUAL, 'null')
+    expect(cargarPaletaActual().armonia).toBe('complementario')
+  })
+
+  it('lee color y armonía válidos', () => {
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({ color: '#0af', armonia: 'analogico' }),
+    )
+
+    expect(cargarPaletaActual()).toEqual({
+      color: '#00aaff',
+      armonia: 'analogico',
+    })
+  })
+
+  it('cae al default campo por campo si hay valores inválidos', () => {
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({ color: 'azul', armonia: 'otra' }),
+    )
+
+    expect(cargarPaletaActual()).toEqual({
+      color: '#ff0000',
+      armonia: 'complementario',
+    })
+  })
+
+  it('usa los defaults si el storage lanza', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('bloqueado')
+    })
+
+    expect(cargarPaletaActual().color).toBe('#ff0000')
+  })
+})
+
+describe('guardarPaletaActual', () => {
+  it('persiste el borrador actual', () => {
+    guardarPaletaActual({ color: '#00ff00', armonia: 'triadico' })
+
+    expect(JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL))).toEqual({
+      color: '#00ff00',
+      armonia: 'triadico',
+    })
+  })
+
+  it('no lanza si el storage está bloqueado', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('cuota llena')
+    })
+
+    expect(() =>
+      guardarPaletaActual({ color: '#00ff00', armonia: 'triadico' }),
+    ).not.toThrow()
+  })
+})

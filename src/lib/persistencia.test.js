@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   CLAVE_ESTILOS,
+  CLAVE_PALETA_ACTUAL,
+  CLAVE_PALETAS,
   CLAVE_PRESETS,
   CLAVE_TEXTO,
   EVENTO_DATOS_BORRADOS,
@@ -93,16 +95,20 @@ describe('guardarObjeto', () => {
 })
 
 describe('borrarDatos', () => {
-  it('elimina texto, estilos y temas propios guardados', () => {
+  it('elimina texto, estilos, temas y paletas guardadas', () => {
     localStorage.setItem(CLAVE_ESTILOS, '{"color":"#111111"}')
     localStorage.setItem(CLAVE_TEXTO, '{"titulo":"algo"}')
     localStorage.setItem(CLAVE_PRESETS, '[{"nombre":"Uno"}]')
+    localStorage.setItem(CLAVE_PALETAS, '[{"nombre":"Fuego"}]')
+    localStorage.setItem(CLAVE_PALETA_ACTUAL, '{"color":"#ff0000"}')
 
     borrarDatos()
 
     expect(localStorage.getItem(CLAVE_ESTILOS)).toBeNull()
     expect(localStorage.getItem(CLAVE_TEXTO)).toBeNull()
     expect(localStorage.getItem(CLAVE_PRESETS)).toBeNull()
+    expect(localStorage.getItem(CLAVE_PALETAS)).toBeNull()
+    expect(localStorage.getItem(CLAVE_PALETA_ACTUAL)).toBeNull()
   })
 
   it('avisa por evento para que la UI recargue los temas propios', () => {

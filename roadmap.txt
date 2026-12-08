@@ -163,6 +163,8 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
     [x] Muestras de color seleccionado y complementario (matiz +180°).
     [x] Armonías triádica (120°/240°) y analógica (-60°, -30°, +30° y +60°)
         elegibles con un selector; el color seleccionado queda siempre visible.
+    [x] Guardado local: borrador del color/armonía actual y paletas con
+        nombre (guardar, aplicar y eliminar desde la lista).
     [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
     [ ] Implementar el editor.
 
@@ -248,6 +250,14 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-07 — Guardado de paletas en el navegador.
+  El constructor persiste el borrador (color + armonía) en cada cambio y
+  permite guardar paletas con nombre, aplicarlas y eliminarlas desde la
+  misma pantalla. La lista muestra una tira con los colores de cada paleta y
+  marca la que coincide con el estado actual. Todo vive en localStorage
+  (`paletasGuardadas.ts`); "Borrar datos guardados" también las elimina y la
+  pantalla se recarga por evento. 100% de cobertura en la lógica nueva.
 
 2026-12-07 — La armonía analógica pasa a cuatro colores (-60°, -30°, +30°,
   +60°). Dos vecinos más, en pasos de 30°, para que la paleta analógica tenga

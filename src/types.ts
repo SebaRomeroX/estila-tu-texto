@@ -172,6 +172,17 @@ export interface Hsv {
 /** Armonías que el constructor puede generar a partir de un color base. */
 export type Armonia = 'complementario' | 'triadico' | 'analogico'
 
+/** Color base y armonía que el usuario está editando en este momento. */
+export interface PaletaActual {
+  color: string
+  armonia: Armonia
+}
+
+/** Paleta guardada con nombre en este navegador. */
+export interface PaletaGuardada extends PaletaActual {
+  nombre: string
+}
+
 export type NivelContraste = 'AAA' | 'AA' | 'AA (texto grande)' | 'Insuficiente'
 
 export interface ResultadoContraste {

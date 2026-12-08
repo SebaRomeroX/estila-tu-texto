@@ -32,14 +32,22 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Armonía: 'Harmony',
   Triádico: 'Triadic',
   Analógico: 'Analogous',
+  'Mis paletas': 'My palettes',
+  'Guardar paleta actual': 'Save current palette',
+  'Mi paleta': 'My palette',
+  Guardar: 'Save',
+  'Eliminar paleta {nombre}': 'Delete palette {nombre}',
+  'Paleta «{nombre}» guardada': 'Palette "{nombre}" saved',
+  'Paleta «{nombre}» aplicada': 'Palette "{nombre}" applied',
+  'Paleta «{nombre}» eliminada': 'Palette "{nombre}" deleted',
   'Matiz {matiz}°, saturación {saturacion}%':
     'Hue {matiz}°, saturation {saturacion}%',
   'Hecho con ❤ por': 'Made with ❤ by',
-  'Guardado local: tu texto y estilos se quedan en este navegador (localStorage); en un equipo compartido, quienes tengan acceso podrán verlos.':
-    'Local storage: your text and styles stay in this browser (localStorage); on a shared computer, anyone with access can see them.',
+  'Guardado local: tu texto, estilos y paletas se quedan en este navegador (localStorage); en un equipo compartido, quienes tengan acceso podrán verlos.':
+    'Local storage: your text, styles and palettes stay in this browser (localStorage); on a shared computer, anyone with access can see them.',
   'Borrar datos guardados': 'Delete saved data',
-  'Se borrarán tu texto y estilos guardados en este navegador. ¿Continuar?':
-    'Your saved text and styles will be deleted from this browser. Continue?',
+  'Se borrarán tu texto, estilos y paletas guardados en este navegador. ¿Continuar?':
+    'Your saved text, styles and palettes will be deleted from this browser. Continue?',
   'Datos guardados borrados': 'Saved data deleted',
 
   Configuracion: 'Settings',

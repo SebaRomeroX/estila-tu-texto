@@ -98,7 +98,7 @@ const App = () => {
   function borrarDatosGuardados() {
     const confirmado = window.confirm(
       t(
-        'Se borrarán tu texto y estilos guardados en este navegador. ¿Continuar?',
+        'Se borrarán tu texto, estilos y paletas guardados en este navegador. ¿Continuar?',
       ),
     )
     if (!confirmado) return
@@ -153,7 +153,7 @@ const App = () => {
           <p className='nota-privacidad'>
             <span aria-hidden='true'>🔒 </span>
             {t(
-              'Guardado local: tu texto y estilos se quedan en este navegador (localStorage); en un equipo compartido, quienes tengan acceso podrán verlos.',
+              'Guardado local: tu texto, estilos y paletas se quedan en este navegador (localStorage); en un equipo compartido, quienes tengan acceso podrán verlos.',
             )}{' '}
             <button
               type='button'

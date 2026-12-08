@@ -1,0 +1,135 @@
+import { parseHex } from './contraste'
+import {
+  CLAVE_PALETA_ACTUAL,
+  CLAVE_PALETAS,
+  cargarCrudo,
+  guardarObjeto,
+} from './persistencia'
+import type { Armonia, PaletaActual, PaletaGuardada } from '../types'
+
+// tope defensivo: un storage manipulado no puede inflar la UI sin límite
+export const MAX_PALETAS = 50
+
+export const ARMONIAS: ReadonlyArray<Armonia> = [
+  'complementario',
+  'triadico',
+  'analogico',
+]
+
+export const PALETA_POR_DEFECTO: Readonly<PaletaActual> = {
+  color: '#ff0000',
+  armonia: 'complementario',
+}
+
+function esArmonia(valor: unknown): valor is Armonia {
+  return ARMONIAS.includes(valor as Armonia)
+}
+
+/**
+ * Acepta #rgb y #rrggbb (con o sin #) y devuelve la forma canónica
+ * `#rrggbb`; null si no es hexadecimal.
+ */
+function normalizarColor(valor: unknown): string | null {
+  if (typeof valor !== 'string') return null
+
+  const rgb = parseHex(valor)
+  if (!rgb) return null
+
+  const hex = [rgb.r, rgb.g, rgb.b]
+    .map((canal) => canal.toString(16).padStart(2, '0'))
+    .join('')
+
+  return `#${hex}`
+}
+
+/**
+ * Sanea una entrada desconocida a PaletaGuardada, o null si no es válida.
+ */
+function sanearPaleta(entrada: unknown): PaletaGuardada | null {
+  if (typeof entrada !== 'object' || entrada === null) return null
+
+  const objeto = entrada as Record<string, unknown>
+  if (typeof objeto.nombre !== 'string') return null
+
+  const nombre = objeto.nombre.trim()
+  const color = normalizarColor(objeto.color)
+  if (!nombre || !color || !esArmonia(objeto.armonia)) return null
+
+  return { nombre, color, armonia: objeto.armonia }
+}
+
+/**
+ * Lee las paletas guardadas en este navegador. Nunca lanza: JSON roto,
+ * storage bloqueado o entradas con forma inválida caen a una lista vacía.
+ */
+export function cargarPaletas(): PaletaGuardada[] {
+  const crudo = cargarCrudo(CLAVE_PALETAS)
+  if (!Array.isArray(crudo)) return []
+
+  const lista: PaletaGuardada[] = []
+  for (const entrada of crudo) {
+    const paleta = sanearPaleta(entrada)
+    if (paleta) lista.push(paleta)
+  }
+
+  return lista.slice(-MAX_PALETAS)
+}
+
+export function guardarPaletas(paletas: PaletaGuardada[]): void {
+  guardarObjeto(CLAVE_PALETAS, paletas)
+}
+
+/**
+ * Agrega o reemplaza (mismo nombre, sin distinguir mayúsculas) y devuelve una
+ * lista nueva. El color se normaliza y una entrada inválida no modifica nada.
+ */
+export function agregarPaleta(
+  paletas: PaletaGuardada[],
+  nombre: string,
+  color: string,
+  armonia: Armonia,
+): PaletaGuardada[] {
+  const limpio = nombre.trim()
+  const colorLimpio = normalizarColor(color)
+  if (!limpio || !colorLimpio) return paletas
+
+  const sinRepetido = paletas.filter(
+    (paleta) => paleta.nombre.toLowerCase() !== limpio.toLowerCase(),
+  )
+
+  return [
+    ...sinRepetido,
+    { nombre: limpio, color: colorLimpio, armonia },
+  ].slice(-MAX_PALETAS)
+}
+
+export function quitarPaleta(
+  paletas: PaletaGuardada[],
+  nombre: string,
+): PaletaGuardada[] {
+  return paletas.filter((paleta) => paleta.nombre !== nombre)
+}
+
+/**
+ * Estado de edición actual (color base + armonía). Si el storage está vacío o
+ * tiene valores inválidos, cae a los defaults campo por campo.
+ */
+export function cargarPaletaActual(): PaletaActual {
+  const crudo = cargarCrudo(CLAVE_PALETA_ACTUAL)
+  if (typeof crudo !== 'object' || crudo === null) {
+    return { ...PALETA_POR_DEFECTO }
+  }
+
+  const objeto = crudo as Record<string, unknown>
+
+  return {
+    color: normalizarColor(objeto.color) ?? PALETA_POR_DEFECTO.color,
+    armonia: esArmonia(objeto.armonia)
+      ? objeto.armonia
+      : PALETA_POR_DEFECTO.armonia,
+  }
+}
+
+export function guardarPaletaActual(paleta: PaletaActual): void {
+  guardarObjeto(CLAVE_PALETA_ACTUAL, paleta)
+}

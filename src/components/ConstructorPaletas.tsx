@@ -1,22 +1,25 @@
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { coloresArmonia } from '../lib/color'
+import { EVENTO_DATOS_BORRADOS } from '../lib/persistencia'
+import {
+  ARMONIAS,
+  agregarPaleta,
+  cargarPaletaActual,
+  cargarPaletas,
+  guardarPaletaActual,
+  guardarPaletas,
+  quitarPaleta,
+} from '../lib/paletasGuardadas'
 import { RuedaColor } from './RuedaColor'
-import type { Armonia } from '../types'
-
-const COLOR_INICIAL = '#ff0000'
+import type { Armonia, PaletaActual, PaletaGuardada } from '../types'
 
 const NOMBRES: Readonly<Record<Armonia, string>> = {
   complementario: 'Complementario',
   triadico: 'Triádico',
   analogico: 'Analógico',
 }
-
-const ARMONIAS: ReadonlyArray<Armonia> = [
-  'complementario',
-  'triadico',
-  'analogico',
-]
 
 interface MuestraProps {
   etiqueta: string
@@ -38,17 +41,73 @@ const Muestra = ({ etiqueta, color }: MuestraProps) => (
 )
 
 /**
- * Pantalla del constructor de paletas. Por ahora permite elegir el color base
- * con el disco y genera los colores de la armonía elegida; la paleta completa
- * se construye sobre este estado.
+ * Pantalla del constructor de paletas: color base con el disco, armonía,
+ * colores generados y paletas guardadas en este navegador.
  */
 export const ConstructorPaletas = () => {
   const { t } = useContext(IdiomaContext)
-  const [color, setColor] = useState(COLOR_INICIAL)
-  const [armonia, setArmonia] = useState<Armonia>('complementario')
+  const [paleta, setPaleta] = useState<PaletaActual>(cargarPaletaActual)
+  const [paletas, setPaletas] = useState(cargarPaletas)
+  // null = el usuario no tocó el nombre: se muestra el sugerido, que sigue
+  // cambiando con la paleta actual. Al escribir, su valor manda.
+  const [nombreNuevo, setNombreNuevo] = useState<string | null>(null)
+  const [mensaje, setMensaje] = useState('')
 
+  const { color, armonia } = paleta
   const generados = coloresArmonia(color, armonia)
-  const nombre = t(NOMBRES[armonia])
+  const nombreArmonia = t(NOMBRES[armonia])
+  const numeroPaleta = paletas.length + 1
+  const valorNombre =
+    nombreNuevo ?? `${numeroPaleta}. ${color.toUpperCase()} · ${nombreArmonia}`
+
+  // el borrador se guarda solo: recargar la página no pierde la selección
+  useEffect(() => {
+    guardarPaletaActual(paleta)
+  }, [paleta])
+
+  // "Borrar datos guardados" también limpia las paletas: recargar del storage
+  useEffect(() => {
+    function recargar() {
+      setPaletas(cargarPaletas())
+      setPaleta(cargarPaletaActual())
+      setNombreNuevo(null)
+    }
+
+    window.addEventListener(EVENTO_DATOS_BORRADOS, recargar)
+    return () => window.removeEventListener(EVENTO_DATOS_BORRADOS, recargar)
+  }, [])
+
+  function cambiarColor(color: string) {
+    setPaleta((prev) => ({ ...prev, color }))
+  }
+
+  function cambiarArmonia(armonia: Armonia) {
+    setPaleta((prev) => ({ ...prev, armonia }))
+  }
+
+  function guardarPaleta(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const nombre = valorNombre.trim()
+    if (!nombre) return
+
+    const nuevas = agregarPaleta(paletas, nombre, color, armonia)
+    guardarPaletas(nuevas)
+    setPaletas(nuevas)
+    setNombreNuevo(null)
+    setMensaje(t('Paleta «{nombre}» guardada', { nombre }))
+  }
+
+  function aplicarPaleta(guardada: PaletaGuardada) {
+    setPaleta({ color: guardada.color, armonia: guardada.armonia })
+    setMensaje(t('Paleta «{nombre}» aplicada', { nombre: guardada.nombre }))
+  }
+
+  function eliminarPaleta(nombre: string) {
+    const nuevas = quitarPaleta(paletas, nombre)
+    guardarPaletas(nuevas)
+    setPaletas(nuevas)
+    setMensaje(t('Paleta «{nombre}» eliminada', { nombre }))
+  }
 
   return (
     <section className='seccion'>
@@ -57,13 +116,13 @@ export const ConstructorPaletas = () => {
         {t('Elegí un color base para empezar tu paleta.')}
       </p>
       <div className='constructor-paletas'>
-        <RuedaColor color={color} onCambiarColor={setColor} />
+        <RuedaColor color={color} onCambiarColor={cambiarColor} />
         <div className='colores-paleta'>
           <label className='armonia-selector'>
             <span>{t('Armonía')}</span>
             <select
               value={armonia}
-              onChange={(e) => setArmonia(e.target.value as Armonia)}
+              onChange={(e) => cambiarArmonia(e.target.value as Armonia)}
             >
               {ARMONIAS.map((opcion) => (
                 <option key={opcion} value={opcion}>
@@ -77,12 +136,82 @@ export const ConstructorPaletas = () => {
             <Muestra
               key={`${generado}-${indice}`}
               etiqueta={
-                generados.length > 1 ? `${nombre} ${indice + 1}` : nombre
+                generados.length > 1
+                  ? `${nombreArmonia} ${indice + 1}`
+                  : nombreArmonia
               }
               color={generado}
             />
           ))}
         </div>
+      </div>
+
+      <div className='paletas-guardadas'>
+        <h3>
+          {t('Mis paletas')}
+          {paletas.length > 0 && (
+            <span className='mis-temas-cuenta'> ({paletas.length})</span>
+          )}
+        </h3>
+        <form className='guardar-tema guardar-paleta' onSubmit={guardarPaleta}>
+          <label>
+            <span>{t('Guardar paleta actual')}</span>
+            <input
+              type='text'
+              value={valorNombre}
+              maxLength={64}
+              placeholder={t('Mi paleta')}
+              onChange={(e) => setNombreNuevo(e.target.value)}
+              onFocus={(e) => e.currentTarget.select()}
+              onClick={(e) => e.currentTarget.select()}
+            />
+          </label>
+          <button type='submit' className='guardar-paleta-boton'>
+            {t('Guardar')}
+          </button>
+          <span className='sr-only' role='status' aria-live='polite'>
+            {mensaje}
+          </span>
+        </form>
+        {paletas.length > 0 && (
+          <ul className='lista-paletas'>
+            {paletas.map((guardada) => (
+              <li key={guardada.nombre} className='paleta-guardada'>
+                <button
+                  type='button'
+                  className='paleta-aplicar'
+                  aria-pressed={
+                    guardada.color === color && guardada.armonia === armonia
+                  }
+                  onClick={() => aplicarPaleta(guardada)}
+                >
+                  <span className='paleta-muestras' aria-hidden='true'>
+                    {[
+                      guardada.color,
+                      ...coloresArmonia(guardada.color, guardada.armonia),
+                    ].map((muestra, indice) => (
+                      <span
+                        key={`${muestra}-${indice}`}
+                        style={{ backgroundColor: muestra }}
+                      />
+                    ))}
+                  </span>
+                  <span>{guardada.nombre}</span>
+                </button>
+                <button
+                  type='button'
+                  className='paleta-borrar'
+                  aria-label={t('Eliminar paleta {nombre}', {
+                    nombre: guardada.nombre,
+                  })}
+                  onClick={() => eliminarPaleta(guardada.nombre)}
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   )
