@@ -35,16 +35,18 @@ async function abrirSeccion(page, nombre) {
  * @param {string} valor
  */
 async function cambiarColor(page, etiqueta, valor) {
-  await page.getByLabel(etiqueta).evaluate((elemento, color) => {
-    const input = /** @type {HTMLInputElement} */ (elemento)
-    const descriptor = Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      'value',
-    )
-    descriptor?.set?.call(input, color)
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    input.dispatchEvent(new Event('change', { bubbles: true }))
-  }, valor)
+  await page
+    .getByLabel(etiqueta, { exact: true })
+    .evaluate((elemento, color) => {
+      const input = /** @type {HTMLInputElement} */ (elemento)
+      const descriptor = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )
+      descriptor?.set?.call(input, color)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }, valor)
 }
 
 /**
@@ -142,7 +144,7 @@ test('todos los controles comparten tipografía, alto y radio', async ({
     page.getByLabel('Guardar tema actual'),
     page.getByLabel('Fuente', { exact: true }),
     page.getByLabel('Tamaño (rem)'),
-    page.getByLabel('Color letra'),
+    page.getByLabel('Color letra', { exact: true }),
     page.getByRole('button', { name: 'Descargar imagen' }),
     page.getByRole('button', { name: /Descargar \.html/ }),
     page.getByRole('button', { name: 'Compartir' }),
@@ -191,6 +193,32 @@ test('el preview y el snippet comparten variables y estado', async ({
   expect(codigo).toContain('background: #ffffff;')
   expect(codigo).toContain(
     'background-image: linear-gradient(135deg, #F0F8FF, #2D5AAD);',
+  )
+})
+
+test('usa y crea paletas propias desde los campos de color', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  const preview = page.locator('article.visualizador').first()
+
+  await abrirSeccion(page, 'Bloque')
+  await cambiarColor(page, 'Color letra', '#123456')
+
+  // el campo ofrece crear una paleta a partir del color elegido
+  await page
+    .getByRole('button', { name: 'Crear paleta nueva con #123456' })
+    .click()
+
+  // la paleta nueva suma su complementario a los colores disponibles
+  await page
+    .getByRole('button', { name: 'Usar #563412 en Color fondo' })
+    .click()
+
+  await expect(preview).toHaveCSS('color', 'rgb(18, 52, 86)')
+  await expect(preview).toHaveCSS('background-color', 'rgb(86, 52, 18)')
+  await expect(page.getByLabel('Color fondo', { exact: true })).toHaveValue(
+    '#563412',
   )
 })
 

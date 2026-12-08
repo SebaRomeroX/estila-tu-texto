@@ -1,7 +1,20 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { ConstructorPaletas } from './ConstructorPaletas'
+import { IdiomaProvider } from '../context/IdiomaProvider'
+import { PaletasProvider } from '../context/PaletasProvider'
 import { CLAVE_PALETAS, EVENTO_DATOS_BORRADOS } from '../lib/persistencia'
+
+// la pantalla lee y escribe el estado compartido de paletas
+function renderConstructor() {
+  return render(
+    <IdiomaProvider>
+      <PaletasProvider>
+        <ConstructorPaletas />
+      </PaletasProvider>
+    </IdiomaProvider>,
+  )
+}
 
 function colorDe(etiqueta) {
   const texto = screen
@@ -30,14 +43,14 @@ beforeEach(() => {
 
 describe('ConstructorPaletas', () => {
   it('muestra el color seleccionado y su complementario', () => {
-    render(<ConstructorPaletas />)
+    renderConstructor()
 
     expect(colorDe('Seleccionado')).toBe('#FF0000')
     expect(colorDe('Complementario')).toBe('#00FFFF')
   })
 
   it('actualiza ambos colores al elegir otro matiz', () => {
-    render(<ConstructorPaletas />)
+    renderConstructor()
     const rueda = screen.getByRole('slider', { name: 'Color base' })
 
     fireEvent.keyDown(rueda, { key: 'ArrowRight' })
@@ -47,7 +60,7 @@ describe('ConstructorPaletas', () => {
   })
 
   it('genera colores triádicos y analógicos', () => {
-    render(<ConstructorPaletas />)
+    renderConstructor()
 
     elegirArmonia('triadico')
 
@@ -63,7 +76,7 @@ describe('ConstructorPaletas', () => {
   })
 
   it('guarda, aplica y elimina una paleta', () => {
-    render(<ConstructorPaletas />)
+    renderConstructor()
     elegirArmonia('triadico')
 
     guardarConNombre('Fuego')
@@ -91,19 +104,19 @@ describe('ConstructorPaletas', () => {
   })
 
   it('recuerda el borrador y las paletas al volver a montar', () => {
-    const primera = render(<ConstructorPaletas />)
+    const primera = renderConstructor()
     elegirArmonia('analogico')
     guardarConNombre('Cielo')
     primera.unmount()
 
-    render(<ConstructorPaletas />)
+    renderConstructor()
 
     expect(screen.getByLabelText('Armonía')).toHaveValue('analogico')
     expect(screen.getByRole('button', { name: 'Cielo' })).toBeInTheDocument()
   })
 
   it('limpia paletas y borrador cuando se borran los datos guardados', () => {
-    render(<ConstructorPaletas />)
+    renderConstructor()
     elegirArmonia('triadico')
     guardarConNombre('Fuego')
 

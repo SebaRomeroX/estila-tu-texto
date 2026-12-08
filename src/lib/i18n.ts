@@ -40,6 +40,12 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Paleta «{nombre}» guardada': 'Palette "{nombre}" saved',
   'Paleta «{nombre}» aplicada': 'Palette "{nombre}" applied',
   'Paleta «{nombre}» eliminada': 'Palette "{nombre}" deleted',
+  'Paleta «{nombre}» creada': 'Palette "{nombre}" created',
+  'Esa paleta ya está guardada': 'That palette is already saved',
+  'Colores de tus paletas': 'Colors from your palettes',
+  'Usar {color} en {campo}': 'Use {color} for {campo}',
+  'Crear paleta nueva con {color}': 'Create a new palette from {color}',
+  'Crear paleta nueva': 'Create new palette',
   'Matiz {matiz}°, saturación {saturacion}%':
     'Hue {matiz}°, saturation {saturacion}%',
   'Hecho con ❤ por': 'Made with ❤ by',

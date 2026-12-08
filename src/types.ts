@@ -183,6 +183,22 @@ export interface PaletaGuardada extends PaletaActual {
   nombre: string
 }
 
+/** Estado compartido del constructor de paletas entre ambas pantallas. */
+export interface ContextoPaletas {
+  paletaActual: PaletaActual
+  paletas: PaletaGuardada[]
+  /** colores de la paleta activa + las guardadas, sin repetir */
+  coloresDisponibles: string[]
+  cambiarColor: (color: string) => void
+  cambiarArmonia: (armonia: Armonia) => void
+  /** guarda la paleta activa; devuelve el nombre o null si está vacío */
+  guardarActual: (nombre: string) => string | null
+  /** crea una paleta a partir de un color; null si ya existe o es inválido */
+  crearDesdeColor: (color: string) => string | null
+  aplicar: (paleta: PaletaGuardada) => void
+  eliminar: (nombre: string) => void
+}
+
 export type NivelContraste = 'AAA' | 'AA' | 'AA (texto grande)' | 'Insuficiente'
 
 export interface ResultadoContraste {

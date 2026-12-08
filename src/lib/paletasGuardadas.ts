@@ -21,6 +21,12 @@ export const PALETA_POR_DEFECTO: Readonly<PaletaActual> = {
   armonia: 'complementario',
 }
 
+export const NOMBRES_ARMONIA: Readonly<Record<Armonia, string>> = {
+  complementario: 'Complementario',
+  triadico: 'Triádico',
+  analogico: 'Analógico',
+}
+
 function esArmonia(valor: unknown): valor is Armonia {
   return ARMONIAS.includes(valor as Armonia)
 }

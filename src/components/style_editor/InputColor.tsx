@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import { EstilosContext } from '../../context/estilosContext'
 import { IdiomaContext } from '../../context/idiomaContext'
+import { ColoresPropios } from './ColoresPropios'
 import type { ParametrosInput } from '../../types'
 
 export const InputColor = ({ elemento }: ParametrosInput) => {
@@ -25,6 +26,11 @@ export const InputColor = ({ elemento }: ParametrosInput) => {
         type='color'
         onChange={(e) => actualizarEstilos(campo, e.target.value)}
         value={valorObtenido}
+      />
+      <ColoresPropios
+        etiqueta={t(label)}
+        colorActual={valorObtenido}
+        alElegir={(color) => actualizarEstilos(campo, color)}
       />
     </div>
   )

@@ -165,6 +165,9 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
         elegibles con un selector; el color seleccionado queda siempre visible.
     [x] Guardado local: borrador del color/armonía actual y paletas con
         nombre (guardar, aplicar y eliminar desde la lista).
+    [x] Usar y crear paletas desde los campos de color del editor de texto:
+        muestra la paleta activa y las guardadas (sin repetir, tope 12) y
+        crea una paleta a partir del color de cada campo.
     [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
     [ ] Implementar el editor.
 
@@ -250,6 +253,18 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-08 — Los colores de las paletas se usan en el editor de texto.
+  El estado de paletas se elevó a `PaletasProvider` en la raíz para que el
+  editor y el constructor compartan borrador y paletas guardadas sin lecturas
+  duplicadas de localStorage. Cada campo de color suma una fila con los
+  colores de la paleta activa y las guardadas (sin repetir, tope 12) y un
+  botón `+` que crea una paleta desde el color del campo con la armonía
+  activa; no se duplica un color+armonía existente. Los botones tienen nombre
+  accesible, el color aplicado se marca con anillo (`aria-pressed`) y el
+  estado se anuncia con `role="status"`. La lista vive en
+  `src/lib/coloresPaleta.ts` con 100% de cobertura; un e2e cubre crear y usar
+  un color propio.
 
 2026-12-07 — Guardado de paletas en el navegador.
   El constructor persiste el borrador (color + armonía) en cada cambio y

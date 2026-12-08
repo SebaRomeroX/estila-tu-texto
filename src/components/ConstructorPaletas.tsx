@@ -1,25 +1,11 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useState } from 'react'
 import type { FormEvent } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
+import { PaletasContext } from '../context/paletasContext'
 import { coloresArmonia } from '../lib/color'
-import { EVENTO_DATOS_BORRADOS } from '../lib/persistencia'
-import {
-  ARMONIAS,
-  agregarPaleta,
-  cargarPaletaActual,
-  cargarPaletas,
-  guardarPaletaActual,
-  guardarPaletas,
-  quitarPaleta,
-} from '../lib/paletasGuardadas'
+import { ARMONIAS, NOMBRES_ARMONIA } from '../lib/paletasGuardadas'
 import { RuedaColor } from './RuedaColor'
-import type { Armonia, PaletaActual, PaletaGuardada } from '../types'
-
-const NOMBRES: Readonly<Record<Armonia, string>> = {
-  complementario: 'Complementario',
-  triadico: 'Triádico',
-  analogico: 'Analógico',
-}
+import type { Armonia, PaletaGuardada } from '../types'
 
 interface MuestraProps {
   etiqueta: string
@@ -46,8 +32,15 @@ const Muestra = ({ etiqueta, color }: MuestraProps) => (
  */
 export const ConstructorPaletas = () => {
   const { t } = useContext(IdiomaContext)
-  const [paleta, setPaleta] = useState<PaletaActual>(cargarPaletaActual)
-  const [paletas, setPaletas] = useState(cargarPaletas)
+  const {
+    paletaActual: paleta,
+    paletas,
+    cambiarColor,
+    cambiarArmonia,
+    guardarActual,
+    aplicar,
+    eliminar,
+  } = useContext(PaletasContext)
   // null = el usuario no tocó el nombre: se muestra el sugerido, que sigue
   // cambiando con la paleta actual. Al escribir, su valor manda.
   const [nombreNuevo, setNombreNuevo] = useState<string | null>(null)
@@ -55,57 +48,27 @@ export const ConstructorPaletas = () => {
 
   const { color, armonia } = paleta
   const generados = coloresArmonia(color, armonia)
-  const nombreArmonia = t(NOMBRES[armonia])
+  const nombreArmonia = t(NOMBRES_ARMONIA[armonia])
   const numeroPaleta = paletas.length + 1
   const valorNombre =
     nombreNuevo ?? `${numeroPaleta}. ${color.toUpperCase()} · ${nombreArmonia}`
 
-  // el borrador se guarda solo: recargar la página no pierde la selección
-  useEffect(() => {
-    guardarPaletaActual(paleta)
-  }, [paleta])
-
-  // "Borrar datos guardados" también limpia las paletas: recargar del storage
-  useEffect(() => {
-    function recargar() {
-      setPaletas(cargarPaletas())
-      setPaleta(cargarPaletaActual())
-      setNombreNuevo(null)
-    }
-
-    window.addEventListener(EVENTO_DATOS_BORRADOS, recargar)
-    return () => window.removeEventListener(EVENTO_DATOS_BORRADOS, recargar)
-  }, [])
-
-  function cambiarColor(color: string) {
-    setPaleta((prev) => ({ ...prev, color }))
-  }
-
-  function cambiarArmonia(armonia: Armonia) {
-    setPaleta((prev) => ({ ...prev, armonia }))
-  }
-
   function guardarPaleta(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const nombre = valorNombre.trim()
+    const nombre = guardarActual(valorNombre)
     if (!nombre) return
 
-    const nuevas = agregarPaleta(paletas, nombre, color, armonia)
-    guardarPaletas(nuevas)
-    setPaletas(nuevas)
     setNombreNuevo(null)
     setMensaje(t('Paleta «{nombre}» guardada', { nombre }))
   }
 
   function aplicarPaleta(guardada: PaletaGuardada) {
-    setPaleta({ color: guardada.color, armonia: guardada.armonia })
+    aplicar(guardada)
     setMensaje(t('Paleta «{nombre}» aplicada', { nombre: guardada.nombre }))
   }
 
   function eliminarPaleta(nombre: string) {
-    const nuevas = quitarPaleta(paletas, nombre)
-    guardarPaletas(nuevas)
-    setPaletas(nuevas)
+    eliminar(nombre)
     setMensaje(t('Paleta «{nombre}» eliminada', { nombre }))
   }
 
@@ -126,7 +89,7 @@ export const ConstructorPaletas = () => {
             >
               {ARMONIAS.map((opcion) => (
                 <option key={opcion} value={opcion}>
-                  {t(NOMBRES[opcion])}
+                  {t(NOMBRES_ARMONIA[opcion])}
                 </option>
               ))}
             </select>
