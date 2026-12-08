@@ -39,7 +39,9 @@ describe('ConstructorPaletas', () => {
 
     fireEvent.change(selector, { target: { value: 'analogico' } })
 
-    expect(colorDe('Analógico 1')).toBe('#FF0080')
-    expect(colorDe('Analógico 2')).toBe('#FF8000')
+    expect(colorDe('Analógico 1')).toBe('#FF00FF')
+    expect(colorDe('Analógico 2')).toBe('#FF0080')
+    expect(colorDe('Analógico 3')).toBe('#FF8000')
+    expect(colorDe('Analógico 4')).toBe('#FFFF00')
   })
 })

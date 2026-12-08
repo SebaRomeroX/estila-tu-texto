@@ -77,10 +77,12 @@ describe('coloresArmonia', () => {
     ])
   })
 
-  it('genera los dos colores analógicos a -30° y +30°', () => {
+  it('genera cuatro colores analógicos cada 30°', () => {
     expect(coloresArmonia('#ff0000', 'analogico')).toEqual([
+      '#ff00ff',
       '#ff0080',
       '#ff8000',
+      '#ffff00',
     ])
   })
 

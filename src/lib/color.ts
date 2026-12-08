@@ -129,12 +129,12 @@ export function posicionARueda(
  * Desplazamientos de matiz de cada armonía, en grados.
  * - complementario: el opuesto en la rueda.
  * - triádico: dos tercios a cada lado (120° y 240°).
- * - analógico: vecinos cercanos (-30° y +30°).
+ * - analógico: vecinos cada 30° (-60°, -30°, +30° y +60°).
  */
 const DESPLAZAMIENTOS: Readonly<Record<Armonia, readonly number[]>> = {
   complementario: [180],
   triadico: [120, 240],
-  analogico: [-30, 30],
+  analogico: [-60, -30, 30, 60],
 }
 
 /**

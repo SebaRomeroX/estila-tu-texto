@@ -161,8 +161,8 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
     [x] Disco de color (espectro HSV) con selección por puntero y teclado,
         marcador y valor hex visible.
     [x] Muestras de color seleccionado y complementario (matiz +180°).
-    [x] Armonías triádica (120°/240°) y analógica (±30°) elegibles con un
-        selector; el color seleccionado queda siempre visible.
+    [x] Armonías triádica (120°/240°) y analógica (-60°, -30°, +30° y +60°)
+        elegibles con un selector; el color seleccionado queda siempre visible.
     [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
     [ ] Implementar el editor.
 
@@ -248,6 +248,10 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-07 — La armonía analógica pasa a cuatro colores (-60°, -30°, +30°,
+  +60°). Dos vecinos más, en pasos de 30°, para que la paleta analógica tenga
+  más rango sin salir de la zona cercana del círculo.
 
 2026-12-07 — Armonías triádica y analógica.
   El constructor suma un selector de armonía: complementario (+180°),
