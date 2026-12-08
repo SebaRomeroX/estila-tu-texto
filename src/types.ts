@@ -169,6 +169,9 @@ export interface Hsv {
   v: number
 }
 
+/** Armonías que el constructor puede generar a partir de un color base. */
+export type Armonia = 'complementario' | 'triadico' | 'analogico'
+
 export type NivelContraste = 'AAA' | 'AA' | 'AA (texto grande)' | 'Insuficiente'
 
 export interface ResultadoContraste {

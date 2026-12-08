@@ -6,7 +6,7 @@
 // centro blanco (saturación 0) y borde puro (saturación 1).
 
 import { parseHex } from './contraste'
-import type { Hsv } from '../types'
+import type { Armonia, Hsv } from '../types'
 
 /** Lleva un matiz al rango [0, 360). */
 function normalizarMatiz(matiz: number): number {
@@ -126,14 +126,28 @@ export function posicionARueda(
 }
 
 /**
- * Color complementario: mismo HSV con el matiz girado 180°. Un color inválido
- * se devuelve tal cual (la UI siempre le pasa un hex válido).
+ * Desplazamientos de matiz de cada armonía, en grados.
+ * - complementario: el opuesto en la rueda.
+ * - triádico: dos tercios a cada lado (120° y 240°).
+ * - analógico: vecinos cercanos (-30° y +30°).
  */
-export function colorComplementario(color: string): string {
-  const hsv = hexAHsv(color)
-  if (!hsv) return color
+const DESPLAZAMIENTOS: Readonly<Record<Armonia, readonly number[]>> = {
+  complementario: [180],
+  triadico: [120, 240],
+  analogico: [-30, 30],
+}
 
-  return hsvAHex({ ...hsv, h: hsv.h + 180 })
+/**
+ * Colores de una armonía a partir del color base. Devuelve un arreglo vacío si
+ * el color no es hexadecimal (la UI siempre le pasa uno válido).
+ */
+export function coloresArmonia(color: string, armonia: Armonia): string[] {
+  const hsv = hexAHsv(color)
+  if (!hsv) return []
+
+  return DESPLAZAMIENTOS[armonia].map((grados) =>
+    hsvAHex({ ...hsv, h: hsv.h + grados }),
+  )
 }
 
 /**

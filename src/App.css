@@ -507,6 +507,7 @@ textarea:focus-visible {
 }
 
 .idioma-selector select,
+.armonia-selector select,
 .inputs-configuracion input:not([type='checkbox']):not([type='color']),
 .inputs-configuracion select,
 .guardar-tema input,
@@ -1109,6 +1110,16 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 1em;
+}
+
+.armonia-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.armonia-selector select {
+  width: 100%;
 }
 
 /* cada color de la paleta: muestra, nombre y hex */

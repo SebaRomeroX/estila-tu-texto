@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  colorComplementario,
+  coloresArmonia,
   hexAHsv,
   hsvAHex,
   posicionARueda,
@@ -62,20 +62,37 @@ describe('hexAHsv', () => {
   })
 })
 
-describe('colorComplementario', () => {
-  it('gira el matiz 180° conservando saturación y valor', () => {
-    expect(colorComplementario('#ff0000')).toBe('#00ffff')
-    expect(colorComplementario('#00ffff')).toBe('#ff0000')
-    expect(colorComplementario('#ff8000')).toBe('#007fff')
-    expect(colorComplementario('#f00')).toBe('#00ffff')
+describe('coloresArmonia', () => {
+  it('genera el complementario girando el matiz 180°', () => {
+    expect(coloresArmonia('#ff0000', 'complementario')).toEqual(['#00ffff'])
+    expect(coloresArmonia('#00ffff', 'complementario')).toEqual(['#ff0000'])
+    expect(coloresArmonia('#ff8000', 'complementario')).toEqual(['#007fff'])
+    expect(coloresArmonia('#f00', 'complementario')).toEqual(['#00ffff'])
   })
 
-  it('deja igual un gris (sin matiz)', () => {
-    expect(colorComplementario('#808080')).toBe('#808080')
+  it('genera los dos colores triádicos a 120° y 240°', () => {
+    expect(coloresArmonia('#ff0000', 'triadico')).toEqual([
+      '#00ff00',
+      '#0000ff',
+    ])
   })
 
-  it('devuelve el valor original si el color no es válido', () => {
-    expect(colorComplementario('azul')).toBe('azul')
+  it('genera los dos colores analógicos a -30° y +30°', () => {
+    expect(coloresArmonia('#ff0000', 'analogico')).toEqual([
+      '#ff0080',
+      '#ff8000',
+    ])
+  })
+
+  it('conserva saturación y valor del color base', () => {
+    expect(coloresArmonia('#808080', 'triadico')).toEqual([
+      '#808080',
+      '#808080',
+    ])
+  })
+
+  it('devuelve un arreglo vacío si el color no es válido', () => {
+    expect(coloresArmonia('azul', 'complementario')).toEqual([])
   })
 })
 

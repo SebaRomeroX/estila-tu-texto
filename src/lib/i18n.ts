@@ -29,6 +29,9 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Color base': 'Base color',
   Seleccionado: 'Selected',
   Complementario: 'Complementary',
+  Armonía: 'Harmony',
+  Triádico: 'Triadic',
+  Analógico: 'Analogous',
   'Matiz {matiz}°, saturación {saturacion}%':
     'Hue {matiz}°, saturation {saturacion}%',
   'Hecho con ❤ por': 'Made with ❤ by',

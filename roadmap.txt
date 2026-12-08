@@ -161,6 +161,8 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
     [x] Disco de color (espectro HSV) con selección por puntero y teclado,
         marcador y valor hex visible.
     [x] Muestras de color seleccionado y complementario (matiz +180°).
+    [x] Armonías triádica (120°/240°) y analógica (±30°) elegibles con un
+        selector; el color seleccionado queda siempre visible.
     [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
     [ ] Implementar el editor.
 
@@ -246,6 +248,13 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-07 — Armonías triádica y analógica.
+  El constructor suma un selector de armonía: complementario (+180°),
+  triádico (+120° y +240°) y analógico (-30° y +30°). El color seleccionado
+  queda siempre visible y los generados se listan debajo con su nombre y hex.
+  La lógica vive en `coloresArmonia` (`src/lib/color.ts`), reemplazando a
+  `colorComplementario`, y se actualiza al instante con el disco.
 
 2026-12-07 — Colores seleccionado y complementario en la paleta.
   La pantalla muestra dos tarjetas (muestra + hex): el color elegido en el
