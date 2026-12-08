@@ -8,7 +8,7 @@
 
 **Experimenta con estilos de texto y obtén el código listo para usar.** Una herramienta visual para diseñar tipografía sin escribir CSS manualmente.
 
-**Pantallas:** `Estilar texto` (disponible) y `Constructor de paletas` (en preparación), accesibles desde la barra lateral.
+**Pantallas:** `Estilar texto` y `Constructor de paletas` (con salida CSS lista para copiar), accesibles desde la barra lateral.
 
 ### 🎯 ¿Qué hace?
 

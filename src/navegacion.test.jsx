@@ -4,12 +4,15 @@ import userEvent from '@testing-library/user-event'
 import App from './App'
 import { EstilosProvider } from './context/EstilosProvider'
 import { IdiomaProvider } from './context/IdiomaProvider'
+import { PaletasProvider } from './context/PaletasProvider'
 
 async function renderApp() {
   const app = render(
     <IdiomaProvider>
       <EstilosProvider>
-        <App />
+        <PaletasProvider>
+          <App />
+        </PaletasProvider>
       </EstilosProvider>
     </IdiomaProvider>,
   )
@@ -88,5 +91,24 @@ describe('barra lateral', () => {
     expect(
       screen.getByRole('button', { name: 'Palette Builder' }),
     ).toBeInTheDocument()
+  })
+
+  it('muestra el CSS de la paleta y lo actualiza con el disco', async () => {
+    const user = userEvent.setup()
+    const app = await renderApp()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Constructor de paletas' }),
+    )
+
+    await screen.findByRole('heading', { name: 'Código de la paleta' })
+    const codigo = app.container.querySelector('pre')
+    expect(codigo?.textContent).toContain('--color-base: #FF0000;')
+
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Color base' }), {
+      key: 'ArrowRight',
+    })
+
+    expect(codigo?.textContent).toContain('--color-base: #FF0800;')
   })
 })

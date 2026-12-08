@@ -11,6 +11,7 @@ import axe from 'axe-core'
 import App from './App'
 import { EstilosProvider } from './context/EstilosProvider'
 import { IdiomaProvider } from './context/IdiomaProvider'
+import { PaletasProvider } from './context/PaletasProvider'
 import { codificarEstado, decodificarEstado } from './lib/compartir'
 import { descargarImagen } from './lib/descargarImagen'
 import { ESTILOS_POR_DEFECTO } from './lib/estilos'
@@ -38,7 +39,9 @@ async function renderApp() {
   app = render(
     <IdiomaProvider>
       <EstilosProvider>
-        <App />
+        <PaletasProvider>
+          <App />
+        </PaletasProvider>
       </EstilosProvider>
     </IdiomaProvider>,
   )

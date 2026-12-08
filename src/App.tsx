@@ -31,6 +31,12 @@ const SalidaCodigo = lazy(() =>
   })),
 )
 
+const SalidaPaleta = lazy(() =>
+  import('./components/SalidaPaleta').then((modulo) => ({
+    default: modulo.SalidaPaleta,
+  })),
+)
+
 const App = () => {
   const { aplicarEstilos, limpiarHistorial } = useContext(EstilosContext)
   const { idioma, t } = useContext(IdiomaContext)
@@ -136,7 +142,18 @@ const App = () => {
               </Suspense>
             </>
           ) : (
-            <ConstructorPaletas />
+            <>
+              <ConstructorPaletas />
+              <Suspense
+                fallback={
+                  <p className='salida-codigo cargando-codigo' role='status'>
+                    {t('Cargando código…')}
+                  </p>
+                }
+              >
+                <SalidaPaleta />
+              </Suspense>
+            </>
           )}
         </main>
         <footer className='footer'>

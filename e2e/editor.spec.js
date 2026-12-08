@@ -222,6 +222,30 @@ test('usa y crea paletas propias desde los campos de color', async ({
   )
 })
 
+test('la paleta genera variables CSS actualizadas con el disco', async ({
+  page,
+}) => {
+  await abrirApp(page)
+
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const salida = page.locator('article.salida-codigo')
+  await expect(
+    salida.getByRole('heading', { name: 'Código de la paleta' }),
+  ).toBeVisible()
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #00FFFF;',
+  )
+
+  await page.getByRole('slider', { name: 'Color base' }).press('ArrowRight')
+
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0800;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #00F7FF;',
+  )
+})
+
 test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {
   await abrirApp(page)
 

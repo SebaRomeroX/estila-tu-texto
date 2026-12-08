@@ -46,6 +46,9 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Usar {color} en {campo}': 'Use {color} for {campo}',
   'Crear paleta nueva con {color}': 'Create a new palette from {color}',
   'Crear paleta nueva': 'Create new palette',
+  'Código de la paleta': 'Palette code',
+  'Descargar .css': 'Download .css',
+  'Armonía: {armonia}': 'Harmony: {armonia}',
   'Matiz {matiz}°, saturación {saturacion}%':
     'Hue {matiz}°, saturation {saturacion}%',
   'Hecho con ❤ por': 'Made with ❤ by',

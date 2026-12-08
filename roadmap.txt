@@ -168,6 +168,8 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
     [x] Usar y crear paletas desde los campos de color del editor de texto:
         muestra la paleta activa y las guardadas (sin repetir, tope 12) y
         crea una paleta a partir del color de cada campo.
+    [x] Salida de código de la paleta activa: variables CSS con visor,
+        copiar y descargar `.css`, actualizadas con el disco.
     [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
     [ ] Implementar el editor.
 
@@ -253,6 +255,15 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-08 — Salida CSS de la paleta.
+  La pantalla suma el mismo visor de código del editor: variables `:root`
+  para el color base y los generados por la armonía (`--color-base`,
+  `--color-complementario`, `--color-triada-N` y `--color-analogico-N`).
+  Se actualiza en vivo con el disco, se copia con feedback y se descarga como
+  `.css`. El generador vive en `src/lib/generatePaleta.ts`; el resaltado
+  acepta CSS puro y la descarga comparte el helper de archivos. 100% de
+  cobertura en `src/lib` y un e2e cubre la actualización en vivo.
 
 2026-12-08 — Los colores de las paletas se usan en el editor de texto.
   El estado de paletas se elevó a `PaletasProvider` en la raíz para que el
