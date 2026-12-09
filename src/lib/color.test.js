@@ -91,6 +91,7 @@ describe('coloresArmonia', () => {
       '#808080',
       '#808080',
     ])
+    expect(coloresArmonia('#800000', 'complementario')).toEqual(['#008080'])
   })
 
   it('devuelve un arreglo vacío si el color no es válido', () => {

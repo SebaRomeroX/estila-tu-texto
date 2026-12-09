@@ -1,5 +1,10 @@
-import { useContext, useRef } from 'react'
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
+import { useContext, useEffect, useRef } from 'react'
+import type {
+  ChangeEvent,
+  CSSProperties,
+  KeyboardEvent,
+  PointerEvent,
+} from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { hexAHsv, hsvAHex, posicionARueda, ruedaAPosicion } from '../lib/color'
 import type { Hsv } from '../types'
@@ -13,16 +18,32 @@ interface Props {
 const HSV_POR_DEFECTO: Hsv = { h: 0, s: 1, v: 1 }
 
 /**
- * Disco de color: ángulo = matiz, radio = saturación. Se puede elegir con
- * puntero (click o arrastre) o con el teclado cuando tiene el foco.
+ * Disco de color: ángulo = matiz, radio = saturación. El brillo se elige con
+ * un control aparte, así que el disco siempre muestra los matices vivos.
+ * Se puede elegir con puntero (click o arrastre) o con el teclado.
  */
 export const RuedaColor = ({ color, onCambiarColor }: Props) => {
   const { t } = useContext(IdiomaContext)
   const arrastrando = useRef(false)
 
-  const hsv = hexAHsv(color) ?? HSV_POR_DEFECTO
-  const marcador = ruedaAPosicion(hsv.h, hsv.s, 100, 100)
-  const matiz = Math.round(hsv.h) % 360
+  const actual = hexAHsv(color) ?? HSV_POR_DEFECTO
+  // con brillo 0 el hex no guarda matiz ni saturación: se conserva el último
+  // valor visible para que volver a subir el brillo no caiga en gris
+  const ultimo = useRef<Hsv>(actual.v > 0 ? actual : HSV_POR_DEFECTO)
+  useEffect(() => {
+    if (actual.v > 0) ultimo.current = actual
+  }, [actual])
+
+  const visible = actual.v > 0 ? actual : { ...ultimo.current, v: actual.v }
+  const brillo = Math.round(actual.v * 100)
+  const colorPuro = hsvAHex({ ...visible, v: 1 })
+
+  const marcador = ruedaAPosicion(visible.h, visible.s, 100, 100)
+  const matiz = Math.round(visible.h) % 360
+
+  // al elegir sobre el disco se conserva el brillo; si el color es negro, el
+  // click en el disco enciende el matiz elegido a pleno brillo
+  const brilloBase = actual.v === 0 ? 1 : actual.v
 
   function elegirDesdePunto(
     clientX: number,
@@ -36,7 +57,7 @@ export const RuedaColor = ({ color, onCambiarColor }: Props) => {
       caja.width,
       caja.height,
     )
-    onCambiarColor(hsvAHex(elegido))
+    onCambiarColor(hsvAHex({ ...elegido, v: brilloBase }))
   }
 
   function alPresionarPuntero(evento: PointerEvent<HTMLDivElement>) {
@@ -60,26 +81,26 @@ export const RuedaColor = ({ color, onCambiarColor }: Props) => {
   // teclado: izquierda/derecha mueven el matiz, arriba/abajo la saturación
   function alPresionarTecla(evento: KeyboardEvent<HTMLDivElement>) {
     const paso = evento.shiftKey ? 10 : 2
-    let siguiente = hsv
+    let siguiente: Hsv = { ...visible, v: brilloBase }
 
     switch (evento.key) {
       case 'ArrowLeft':
-        siguiente = { ...hsv, h: hsv.h - paso }
+        siguiente = { ...siguiente, h: siguiente.h - paso }
         break
       case 'ArrowRight':
-        siguiente = { ...hsv, h: hsv.h + paso }
+        siguiente = { ...siguiente, h: siguiente.h + paso }
         break
       case 'ArrowDown':
-        siguiente = { ...hsv, s: Math.max(0, hsv.s - paso / 100) }
+        siguiente = { ...siguiente, s: Math.max(0, siguiente.s - paso / 100) }
         break
       case 'ArrowUp':
-        siguiente = { ...hsv, s: Math.min(1, hsv.s + paso / 100) }
+        siguiente = { ...siguiente, s: Math.min(1, siguiente.s + paso / 100) }
         break
       case 'Home':
-        siguiente = { ...hsv, h: 0 }
+        siguiente = { ...siguiente, h: 0 }
         break
       case 'End':
-        siguiente = { ...hsv, h: 359 }
+        siguiente = { ...siguiente, h: 359 }
         break
       default:
         return
@@ -89,36 +110,66 @@ export const RuedaColor = ({ color, onCambiarColor }: Props) => {
     onCambiarColor(hsvAHex(siguiente))
   }
 
+  function alCambiarBrillo(evento: ChangeEvent<HTMLInputElement>) {
+    onCambiarColor(
+      hsvAHex({ ...visible, v: Number(evento.target.value) / 100 }),
+    )
+  }
+
   return (
-    <div
-      className='rueda-color'
-      role='slider'
-      tabIndex={0}
-      aria-label={t('Color base')}
-      aria-valuemin={0}
-      aria-valuemax={359}
-      aria-valuenow={matiz}
-      aria-valuetext={t('Matiz {matiz}°, saturación {saturacion}%', {
-        matiz,
-        saturacion: Math.round(hsv.s * 100),
-      })}
-      onKeyDown={alPresionarTecla}
-      onPointerDown={alPresionarPuntero}
-      onPointerMove={alMoverPuntero}
-      onPointerUp={alSoltarPuntero}
-      onPointerCancel={alSoltarPuntero}
-    >
-      <span
-        className='rueda-color-marcador'
-        aria-hidden='true'
-        style={
-          {
-            left: `${marcador.x}%`,
-            top: `${marcador.y}%`,
-            backgroundColor: color,
-          } satisfies CSSProperties
-        }
-      />
+    <div className='rueda-color-grupo'>
+      <div
+        className='rueda-color'
+        role='slider'
+        tabIndex={0}
+        aria-label={t('Color base')}
+        aria-valuemin={0}
+        aria-valuemax={359}
+        aria-valuenow={matiz}
+        aria-valuetext={t('Matiz {matiz}°, saturación {saturacion}%', {
+          matiz,
+          saturacion: Math.round(visible.s * 100),
+        })}
+        onKeyDown={alPresionarTecla}
+        onPointerDown={alPresionarPuntero}
+        onPointerMove={alMoverPuntero}
+        onPointerUp={alSoltarPuntero}
+        onPointerCancel={alSoltarPuntero}
+      >
+        <span
+          className='rueda-color-marcador'
+          aria-hidden='true'
+          style={
+            {
+              left: `${marcador.x}%`,
+              top: `${marcador.y}%`,
+              backgroundColor: color,
+            } satisfies CSSProperties
+          }
+        />
+      </div>
+
+      <div className='brillo-color'>
+        <div className='brillo-color-fila'>
+          <label htmlFor='color-brillo'>{t('Brillo')}</label>
+          <span className='brillo-color-valor' aria-hidden='true'>
+            {brillo}%
+          </span>
+        </div>
+        <input
+          id='color-brillo'
+          type='range'
+          min={0}
+          max={100}
+          step={1}
+          value={brillo}
+          aria-valuetext={t('Brillo {valor}%', { valor: brillo })}
+          style={{
+            background: `linear-gradient(90deg, #000, ${colorPuro})`,
+          }}
+          onChange={alCambiarBrillo}
+        />
+      </div>
     </div>
   )
 }

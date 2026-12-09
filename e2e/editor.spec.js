@@ -246,6 +246,24 @@ test('la paleta genera variables CSS actualizadas con el disco', async ({
   )
 })
 
+test('el brillo permite oscurecer la paleta', async ({ page }) => {
+  await abrirApp(page)
+
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const salida = page.locator('article.salida-codigo')
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+
+  const brillo = page.getByLabel('Brillo')
+  expect(await brillo.inputValue()).toBe('100')
+  await brillo.fill('50')
+
+  await expect(salida.locator('pre')).toContainText('--color-base: #800000;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #008080;',
+  )
+})
+
 test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {
   await abrirApp(page)
 

@@ -6,7 +6,12 @@ import { RuedaColor } from './RuedaColor'
 /** Envuelve la rueda para probar el estado controlado (color + aria). */
 function RuedaDePrueba({ inicial = '#ff0000' }) {
   const [color, setColor] = useState(inicial)
-  return <RuedaColor color={color} onCambiarColor={setColor} />
+  return (
+    <>
+      <RuedaColor color={color} onCambiarColor={setColor} />
+      <span data-testid='color-actual'>{color}</span>
+    </>
+  )
 }
 
 function montarRueda(inicial = '#ff0000') {
@@ -115,5 +120,54 @@ describe('RuedaColor', () => {
     const rueda = montarRueda('#808080')
 
     expect(rueda).toHaveAttribute('aria-valuetext', 'Matiz 0°, saturación 0%')
+  })
+
+  it('oscurece el color con el control de brillo', () => {
+    montarRueda()
+    const brillo = screen.getByLabelText('Brillo')
+
+    expect(brillo).toHaveValue('100')
+    expect(brillo).toHaveAttribute('aria-valuetext', 'Brillo 100%')
+
+    fireEvent.change(brillo, { target: { value: '50' } })
+
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#800000')
+    expect(brillo).toHaveValue('50')
+    expect(brillo).toHaveAttribute('aria-valuetext', 'Brillo 50%')
+  })
+
+  it('conserva el brillo al elegir un matiz en el disco', () => {
+    const rueda = montarRueda()
+
+    fireEvent.change(screen.getByLabelText('Brillo'), {
+      target: { value: '50' },
+    })
+    // borde derecho: matiz 90° a mitad de brillo
+    fireEvent.pointerDown(rueda, { clientX: 100, clientY: 50 })
+
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#408000')
+  })
+
+  it('recupera el matiz al volver a subir el brillo desde negro', () => {
+    montarRueda()
+    const brillo = screen.getByLabelText('Brillo')
+
+    fireEvent.change(brillo, { target: { value: '0' } })
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#000000')
+
+    fireEvent.change(brillo, { target: { value: '50' } })
+
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#800000')
+  })
+
+  it('enciende el matiz al tocar el disco si el color es negro', () => {
+    const rueda = montarRueda()
+
+    fireEvent.change(screen.getByLabelText('Brillo'), {
+      target: { value: '0' },
+    })
+    fireEvent.pointerDown(rueda, { clientX: 100, clientY: 50 })
+
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#80ff00')
   })
 })

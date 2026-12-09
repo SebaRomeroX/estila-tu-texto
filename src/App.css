@@ -1101,15 +1101,24 @@ textarea:focus-visible {
   margin-top: 1.5em;
 }
 
+/* disco + brillo en una columna: el disco conserva el tamaño y el control de
+   brillo ocupa el mismo ancho */
+.rueda-color-grupo {
+  --tamano-rueda: 17rem;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1em;
+  width: var(--tamano-rueda);
+  max-width: 100%;
+}
+
 /* disco: matices alrededor (conic) y saturación del centro al borde (radial).
    El blanco del radial coincide con HSV valor 1, así que el color bajo el
    puntero es el mismo que muestra el marcador. */
 .rueda-color {
-  --tamano-rueda: 17rem;
   position: relative;
-  flex: none;
-  width: var(--tamano-rueda);
-  max-width: 100%;
+  width: 100%;
   aspect-ratio: 1;
   border: 1px solid var(--color-borde);
   border-radius: 50%;
@@ -1146,6 +1155,70 @@ textarea:focus-visible {
     0 1px 4px rgba(0, 0, 0, 0.6);
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+
+/* brillo: negro a la izquierda, color puro actual a la derecha */
+.brillo-color {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.brillo-color-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4em;
+}
+
+.brillo-color-valor {
+  font-size: 0.8em;
+  opacity: 0.7;
+  font-family: var(--fuente-mono);
+  white-space: nowrap;
+}
+
+.brillo-color input[type='range'] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 0.9rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.brillo-color input[type='range']::-webkit-slider-runnable-track,
+.brillo-color input[type='range']::-moz-range-track {
+  background: transparent;
+}
+
+.brillo-color input[type='range']::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background-color: var(--color-superficie);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+  appearance: none;
+}
+
+.brillo-color input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background-color: var(--color-superficie);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+
+.brillo-color input[type='range']:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
 }
 
 .colores-paleta {
@@ -1358,7 +1431,7 @@ textarea:focus-visible {
     padding: 20px 16px;
   }
 
-  .rueda-color {
+  .rueda-color-grupo {
     --tamano-rueda: 14rem;
   }
 

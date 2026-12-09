@@ -170,6 +170,8 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
         crea una paleta a partir del color de cada campo.
     [x] Salida de código de la paleta activa: variables CSS con visor,
         copiar y descargar `.css`, actualizadas con el disco.
+    [x] Brillo independiente del disco (valor HSV 0–100) para crear colores
+        oscuros; la armonía conserva el brillo elegido.
     [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
     [ ] Implementar el editor.
 
@@ -255,6 +257,15 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-09 — Brillo en el disco de color.
+  El disco solo recorría matiz y saturación con el valor fijo en 1, así que no
+  se podían elegir colores oscuros. Se sumó un control de brillo (0–100)
+  debajo del disco: al elegir matiz o saturación se conserva el brillo actual
+  y las armonías lo heredan. Si el brillo llega a 0 se recuerda el último
+  matiz/saturación para que volver a subir no caiga en gris. El formato
+  guardado no cambia (el hex ya incluye el brillo). Tests de componente y e2e;
+  sin dependencias nuevas.
 
 2026-12-08 — Salida CSS de la paleta.
   La pantalla suma el mismo visor de código del editor: variables `:root`
