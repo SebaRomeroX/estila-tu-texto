@@ -1,11 +1,8 @@
-// Colores que el editor de texto puede reutilizar: los de la paleta activa y
-// los de las paletas guardadas, sin repetir y con un tope para no poblar la
-// UI sin límite.
+// Colores que el editor de texto puede reutilizar: los de la paleta
+// seleccionada, sin repetir.
 
 import { coloresArmonia, hexAHsv, hsvAHex } from './color'
-import type { PaletaActual, PaletaGuardada } from '../types'
-
-export const MAX_COLORES_PROPIO = 12
+import type { PaletaActual } from '../types'
 
 /**
  * Aplica un brillo (0-1) a un color conservando su matiz y saturación. Si el
@@ -37,29 +34,19 @@ export function coloresDePaleta(paleta: PaletaActual): string[] {
 }
 
 /**
- * Lista para los selectores de color: la paleta activa primero y después las
- * guardadas de la más reciente a la más vieja. Se comparan sin distinguir
- * mayúsculas y se corta en `MAX_COLORES_PROPIO`.
+ * Lista para los selectores de color: los colores de la paleta seleccionada
+ * (base + armonía), comparados sin distinguir mayúsculas para no repetirlos.
  */
-export function coloresDisponibles(
-  actual: PaletaActual,
-  paletas: PaletaGuardada[],
-): string[] {
-  const candidatos = [...coloresDePaleta(actual)]
-  for (let indice = paletas.length - 1; indice >= 0; indice -= 1) {
-    candidatos.push(...coloresDePaleta(paletas[indice]))
-  }
-
+export function coloresDisponibles(actual: PaletaActual): string[] {
   const vistos = new Set<string>()
   const resultado: string[] = []
 
-  for (const color of candidatos) {
+  for (const color of coloresDePaleta(actual)) {
     const clave = color.toLowerCase()
     if (vistos.has(clave)) continue
 
     vistos.add(clave)
     resultado.push(color)
-    if (resultado.length === MAX_COLORES_PROPIO) break
   }
 
   return resultado

@@ -196,7 +196,7 @@ test('el preview y el snippet comparten variables y estado', async ({
   )
 })
 
-test('usa y crea paletas propias desde los campos de color', async ({
+test('usa los colores de la paleta seleccionada en los campos de color', async ({
   page,
 }) => {
   await abrirApp(page)
@@ -205,21 +205,21 @@ test('usa y crea paletas propias desde los campos de color', async ({
   await abrirSeccion(page, 'Bloque')
   await cambiarColor(page, 'Color letra', '#123456')
 
-  // el campo ofrece crear una paleta a partir del color elegido
+  // la paleta seleccionada por defecto aporta su complementario
   await page
-    .getByRole('button', { name: 'Crear paleta nueva con #123456' })
-    .click()
-
-  // la paleta nueva suma su complementario a los colores disponibles
-  await page
-    .getByRole('button', { name: 'Usar #563412 en Color fondo' })
+    .getByRole('button', { name: 'Usar #00FFFF en Color fondo' })
     .click()
 
   await expect(preview).toHaveCSS('color', 'rgb(18, 52, 86)')
-  await expect(preview).toHaveCSS('background-color', 'rgb(86, 52, 18)')
+  await expect(preview).toHaveCSS('background-color', 'rgb(0, 255, 255)')
   await expect(page.getByLabel('Color fondo', { exact: true })).toHaveValue(
-    '#563412',
+    '#00ffff',
   )
+
+  // ya no se crean paletas desde el campo: solo paleta + input de color
+  await expect(
+    page.getByRole('button', { name: /Crear paleta nueva/ }),
+  ).toHaveCount(0)
 })
 
 test('la paleta genera variables CSS actualizadas con el disco', async ({

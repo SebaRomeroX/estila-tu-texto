@@ -54,48 +54,28 @@ describe('ColoresPropios', () => {
     ).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('crea una paleta nueva a partir del color actual', () => {
+  it('no ofrece colores de las paletas guardadas ni crea paletas', () => {
+    localStorage.setItem(
+      CLAVE_PALETAS,
+      JSON.stringify([
+        { nombre: 'Magenta', color: '#00ff00', armonia: 'complementario' },
+      ]),
+    )
+
     renderConPaletas(
       <ColoresPropios
         etiqueta='Color letra'
-        colorActual='#abcdef'
+        colorActual='#ff0000'
         alElegir={() => {}}
       />,
     )
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Crear paleta nueva con #ABCDEF',
-      }),
-    )
-
-    const guardadas = JSON.parse(localStorage.getItem(CLAVE_PALETAS))
-    expect(guardadas).toHaveLength(1)
-    expect(guardadas[0]).toMatchObject({ color: '#abcdef' })
-    expect(screen.getByRole('status')).toHaveTextContent(
-      `Paleta «${guardadas[0].nombre}» creada`,
-    )
-  })
-
-  it('no duplica la paleta al crear el mismo color dos veces', () => {
-    renderConPaletas(
-      <ColoresPropios
-        etiqueta='Color letra'
-        colorActual='#abcdef'
-        alElegir={() => {}}
-      />,
-    )
-
-    const crear = screen.getByRole('button', {
-      name: 'Crear paleta nueva con #ABCDEF',
-    })
-    fireEvent.click(crear)
-    fireEvent.click(crear)
-
-    expect(JSON.parse(localStorage.getItem(CLAVE_PALETAS))).toHaveLength(1)
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Esa paleta ya está guardada',
-    )
+    expect(
+      screen.queryByRole('button', { name: 'Usar #FF00FF en Color letra' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /Crear paleta nueva/ }),
+    ).not.toBeInTheDocument()
   })
 })
 

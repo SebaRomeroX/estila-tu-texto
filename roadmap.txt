@@ -165,9 +165,9 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
         elegibles con un selector; el color seleccionado queda siempre visible.
     [x] Guardado local: borrador del color/armonía actual y paletas con
         nombre (guardar, aplicar y eliminar desde la lista).
-    [x] Usar y crear paletas desde los campos de color del editor de texto:
-        muestra la paleta activa y las guardadas (sin repetir, tope 12) y
-        crea una paleta a partir del color de cada campo.
+    [x] Usar los colores de la paleta seleccionada desde los campos de color
+        del editor de texto (sin repetir); el color libre se elige con el
+        input de color del propio campo.
     [x] Salida de código de la paleta activa: variables CSS con visor,
         copiar y descargar `.css`, actualizadas con el disco.
     [x] Brillo independiente del disco (valor HSV 0–100) para crear colores
@@ -259,6 +259,15 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-12 — Los campos de color ofrecen solo la paleta seleccionada.
+  Antes la fila de cada campo mezclaba la paleta activa con todas las
+  guardadas (tope 12) y sumaba un botón para crear una paleta desde el color
+  del campo. Ahora muestra únicamente los colores de la paleta seleccionada,
+  sin repetir, y el color libre sigue eligiéndose con el input de color del
+  campo. Se retiró `crearDesdeColor` del contexto, el tope
+  `MAX_COLORES_PROPIO` y el botón `+`; `coloresDisponibles` recibe solo la
+  paleta actual. Tests de lib y componente, y e2e actualizados.
 
 2026-12-11 — Brillo propio de cada color generado.
   El brillo del disco solo movía toda la armonía a la vez. Cada tarjeta de

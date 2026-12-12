@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useContext } from 'react'
 import { IdiomaContext } from '../../context/idiomaContext'
 import { PaletasContext } from '../../context/paletasContext'
 
@@ -10,29 +10,18 @@ interface Props {
 }
 
 /**
- * Fila de colores propios (paleta activa + paletas guardadas) para aplicar a
- * un campo del editor de texto, más un botón para crear una paleta nueva a
- * partir del color actual del campo.
+ * Fila con los colores de la paleta seleccionada para aplicarlos a un campo
+ * del editor de texto. El color libre se elige con el input del propio campo.
  */
 export const ColoresPropios = ({ etiqueta, colorActual, alElegir }: Props) => {
   const { t } = useContext(IdiomaContext)
-  const { coloresDisponibles, crearDesdeColor } = useContext(PaletasContext)
-  const [mensaje, setMensaje] = useState('')
-
-  function crearPaleta() {
-    const nombre = crearDesdeColor(colorActual)
-    setMensaje(
-      nombre
-        ? t('Paleta «{nombre}» creada', { nombre })
-        : t('Esa paleta ya está guardada'),
-    )
-  }
+  const { coloresDisponibles } = useContext(PaletasContext)
 
   return (
     <div
       className='colores-propios'
       role='group'
-      aria-label={t('Colores de tus paletas')}
+      aria-label={t('Colores de la paleta seleccionada')}
     >
       {coloresDisponibles.map((color) => (
         <button
@@ -49,20 +38,6 @@ export const ColoresPropios = ({ etiqueta, colorActual, alElegir }: Props) => {
           onClick={() => alElegir(color)}
         />
       ))}
-      <button
-        type='button'
-        className='color-propio-boton color-propio-crear'
-        aria-label={t('Crear paleta nueva con {color}', {
-          color: colorActual.toUpperCase(),
-        })}
-        title={t('Crear paleta nueva')}
-        onClick={crearPaleta}
-      >
-        +
-      </button>
-      <span className='sr-only' role='status' aria-live='polite'>
-        {mensaje}
-      </span>
     </div>
   )
 }

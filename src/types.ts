@@ -192,7 +192,7 @@ export interface PaletaGuardada extends PaletaActual {
 export interface ContextoPaletas {
   paletaActual: PaletaActual
   paletas: PaletaGuardada[]
-  /** colores de la paleta activa + las guardadas, sin repetir */
+  /** colores de la paleta seleccionada, sin repetir */
   coloresDisponibles: string[]
   cambiarColor: (color: string) => void
   cambiarArmonia: (armonia: Armonia) => void
@@ -200,8 +200,6 @@ export interface ContextoPaletas {
   cambiarBrilloGenerado: (indice: number, brillo: number) => void
   /** guarda la paleta activa; devuelve el nombre o null si está vacío */
   guardarActual: (nombre: string) => string | null
-  /** crea una paleta a partir de un color; null si ya existe o es inválido */
-  crearDesdeColor: (color: string) => string | null
   aplicar: (paleta: PaletaGuardada) => void
   eliminar: (nombre: string) => void
 }

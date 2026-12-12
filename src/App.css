@@ -493,20 +493,6 @@ textarea:focus-visible {
   outline-offset: 1px;
 }
 
-.color-propio-crear {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-  font-size: 0.95rem;
-  line-height: 1;
-}
-
-.color-propio-crear:hover {
-  background-color: var(--color-superficie-hover);
-}
-
 /* casilla "Color propio": fila, no columna como el resto de los labels */
 .campo-color label.campo-color-heredar {
   flex: 1 1 auto;
