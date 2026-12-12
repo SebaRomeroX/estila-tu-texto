@@ -90,6 +90,21 @@ describe('ConstructorPaletas', () => {
     expect(screen.getByLabelText('Brillo de Triádico 2').value).toBe('100')
   })
 
+  it('mantiene el input montado mientras se arrastra el brillo', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+    const brillo = screen.getByLabelText('Brillo de Triádico 1')
+
+    // un arrastre real envía varios cambios sobre el mismo nodo
+    fireEvent.change(brillo, { target: { value: '70' } })
+    fireEvent.change(brillo, { target: { value: '40' } })
+    fireEvent.change(brillo, { target: { value: '20' } })
+
+    expect(screen.getByLabelText('Brillo de Triádico 1')).toBe(brillo)
+    expect(brillo.value).toBe('20')
+    expect(colorDe('Triádico 1')).toBe('#003300')
+  })
+
   it('olvida los brillos propios al cambiar de armonía', () => {
     renderConstructor()
     elegirArmonia('triadico')

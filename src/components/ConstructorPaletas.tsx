@@ -141,7 +141,9 @@ export const ConstructorPaletas = () => {
           <Muestra etiqueta={t('Seleccionado')} color={color} />
           {generados.map((generado, indice) => (
             <Muestra
-              key={`${generado}-${indice}`}
+              // clave estable: si incluyera el color, cada cambio de brillo
+              // remontaría el input y se cortaría el arrastre
+              key={`${armonia}-${indice}`}
               etiqueta={
                 generados.length > 1
                   ? `${nombreArmonia} ${indice + 1}`
