@@ -23,6 +23,17 @@ describe('generatePaleta', () => {
     expect(codigo).toContain('--color-triada-2: #0000FF;')
   })
 
+  it('usa los brillos propios de cada color generado', () => {
+    const codigo = generatePaleta({
+      color: '#ff0000',
+      armonia: 'triadico',
+      brillos: [0.5],
+    })
+
+    expect(codigo).toContain('--color-triada-1: #008000;')
+    expect(codigo).toContain('--color-triada-2: #0000FF;')
+  })
+
   it('genera las cuatro variables analógicas', () => {
     const codigo = generatePaleta({
       color: '#ff0000',

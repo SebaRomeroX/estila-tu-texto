@@ -254,7 +254,7 @@ test('el brillo permite oscurecer la paleta', async ({ page }) => {
   const salida = page.locator('article.salida-codigo')
   await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
 
-  const brillo = page.getByLabel('Brillo')
+  const brillo = page.getByLabel('Brillo', { exact: true })
   expect(await brillo.inputValue()).toBe('100')
   await brillo.fill('50')
 
@@ -262,6 +262,30 @@ test('el brillo permite oscurecer la paleta', async ({ page }) => {
   await expect(salida.locator('pre')).toContainText(
     '--color-complementario: #008080;',
   )
+})
+
+test('cada color generado ajusta su brillo por separado', async ({ page }) => {
+  await abrirApp(page)
+
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await page.getByLabel('Armonía').selectOption('triadico')
+
+  const salida = page.locator('article.salida-codigo')
+  const primerColor = page.getByLabel('Brillo de Triádico 1')
+  expect(await primerColor.inputValue()).toBe('100')
+
+  await primerColor.fill('50')
+
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-triada-1: #008000;',
+  )
+  await expect(salida.locator('pre')).toContainText(
+    '--color-triada-2: #0000FF;',
+  )
+
+  // el segundo color conserva su propio brillo
+  expect(await page.getByLabel('Brillo de Triádico 2').inputValue()).toBe('100')
 })
 
 test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {

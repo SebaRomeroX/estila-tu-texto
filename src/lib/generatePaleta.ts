@@ -2,7 +2,7 @@
 // estilos. Los nombres de variable no se traducen (el código es estable); el
 // comentario con la armonía sí sigue el idioma de la interfaz.
 
-import { coloresArmonia } from './color'
+import { coloresGenerados } from './coloresPaleta'
 import { NOMBRES_ARMONIA } from './paletasGuardadas'
 import { traducir } from './i18n'
 import type { Armonia, Idioma, PaletaActual } from '../types'
@@ -26,7 +26,7 @@ export function generatePaleta(
   paleta: PaletaActual,
   idioma: Idioma = 'es',
 ): string {
-  const generados = coloresArmonia(paleta.color, paleta.armonia)
+  const generados = coloresGenerados(paleta)
   const armonia = traducir(idioma, NOMBRES_ARMONIA[paleta.armonia])
 
   return [

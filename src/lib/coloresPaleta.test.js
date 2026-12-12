@@ -1,9 +1,40 @@
 import { describe, expect, it } from 'vitest'
 import {
   MAX_COLORES_PROPIO,
+  colorConBrillo,
   coloresDePaleta,
   coloresDisponibles,
+  coloresGenerados,
 } from './coloresPaleta'
+
+describe('colorConBrillo', () => {
+  it('oscurece el color conservando matiz y saturación', () => {
+    expect(colorConBrillo('#00ffff', 0.5)).toBe('#008080')
+    expect(colorConBrillo('#ff0000', 0)).toBe('#000000')
+  })
+
+  it('deja el color intacto si no es hexadecimal', () => {
+    expect(colorConBrillo('azul', 0.5)).toBe('azul')
+  })
+})
+
+describe('coloresGenerados', () => {
+  it('aplica el brillo propio de cada color generado', () => {
+    expect(
+      coloresGenerados({
+        color: '#ff0000',
+        armonia: 'triadico',
+        brillos: [0.5, null],
+      }),
+    ).toEqual(['#008000', '#0000ff'])
+  })
+
+  it('hereda el brillo del base cuando no hay valor propio', () => {
+    expect(
+      coloresGenerados({ color: '#800000', armonia: 'analogico' }),
+    ).toEqual(['#800080', '#800040', '#804000', '#808000'])
+  })
+})
 
 describe('coloresDePaleta', () => {
   it('devuelve el color base primero y después su armonía', () => {
@@ -16,6 +47,16 @@ describe('coloresDePaleta', () => {
       '#00ff00',
       '#0000ff',
     ])
+  })
+
+  it('aplica los brillos propios sin tocar el color base', () => {
+    expect(
+      coloresDePaleta({
+        color: '#ff0000',
+        armonia: 'triadico',
+        brillos: [0.5],
+      }),
+    ).toEqual(['#ff0000', '#008000', '#0000ff'])
   })
 })
 

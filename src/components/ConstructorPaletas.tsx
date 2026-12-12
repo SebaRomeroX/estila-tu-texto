@@ -2,7 +2,8 @@ import { useContext, useState } from 'react'
 import type { FormEvent } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
-import { coloresArmonia } from '../lib/color'
+import { coloresArmonia, hexAHsv, hsvAHex } from '../lib/color'
+import { coloresDePaleta } from '../lib/coloresPaleta'
 import { ARMONIAS, NOMBRES_ARMONIA } from '../lib/paletasGuardadas'
 import { RuedaColor } from './RuedaColor'
 import type { Armonia, PaletaGuardada } from '../types'
@@ -10,21 +11,60 @@ import type { Armonia, PaletaGuardada } from '../types'
 interface MuestraProps {
   etiqueta: string
   color: string
+  /** color con el mismo matiz a pleno brillo; pinta el degradado del control */
+  colorPuro?: string
+  /** si se pasa, el color generado tiene brillo propio ajustable */
+  alCambiarBrillo?: (brillo: number) => void
 }
 
-const Muestra = ({ etiqueta, color }: MuestraProps) => (
-  <div className='color-tarjeta'>
-    <span
-      className='color-tarjeta-muestra'
-      aria-hidden='true'
-      style={{ backgroundColor: color }}
-    />
-    <span className='color-tarjeta-datos'>
-      <span className='color-tarjeta-etiqueta'>{etiqueta}</span>
-      <code>{color.toUpperCase()}</code>
-    </span>
-  </div>
-)
+const Muestra = ({
+  etiqueta,
+  color,
+  colorPuro,
+  alCambiarBrillo,
+}: MuestraProps) => {
+  const { t } = useContext(IdiomaContext)
+  const hsv = hexAHsv(color) ?? { h: 0, s: 1, v: 1 }
+  const brillo = Math.round(hsv.v * 100)
+  const degradado = colorPuro ?? hsvAHex({ ...hsv, v: 1 })
+
+  return (
+    <div className='color-tarjeta'>
+      <div className='color-tarjeta-fila'>
+        <span
+          className='color-tarjeta-muestra'
+          aria-hidden='true'
+          style={{ backgroundColor: color }}
+        />
+        <span className='color-tarjeta-datos'>
+          <span className='color-tarjeta-etiqueta'>{etiqueta}</span>
+          <code>{color.toUpperCase()}</code>
+        </span>
+      </div>
+      {alCambiarBrillo && (
+        <div className='color-tarjeta-brillo'>
+          <input
+            className='rango-brillo'
+            type='range'
+            min={0}
+            max={100}
+            step={1}
+            value={brillo}
+            aria-label={t('Brillo de {nombre}', { nombre: etiqueta })}
+            aria-valuetext={t('Brillo {valor}%', { valor: brillo })}
+            style={{
+              background: `linear-gradient(90deg, #000, ${degradado})`,
+            }}
+            onChange={(e) => alCambiarBrillo(Number(e.target.value) / 100)}
+          />
+          <span className='color-tarjeta-brillo-valor' aria-hidden='true'>
+            {brillo}%
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
 
 /**
  * Pantalla del constructor de paletas: color base con el disco, armonía,
@@ -37,6 +77,7 @@ export const ConstructorPaletas = () => {
     paletas,
     cambiarColor,
     cambiarArmonia,
+    cambiarBrilloGenerado,
     guardarActual,
     aplicar,
     eliminar,
@@ -47,7 +88,10 @@ export const ConstructorPaletas = () => {
   const [mensaje, setMensaje] = useState('')
 
   const { color, armonia } = paleta
-  const generados = coloresArmonia(color, armonia)
+  const coloresPaleta = coloresDePaleta(paleta)
+  const generados = coloresPaleta.slice(1)
+  const generadosPuros = coloresArmonia(color, armonia)
+  const firmaPaleta = coloresPaleta.join('|')
   const nombreArmonia = t(NOMBRES_ARMONIA[armonia])
   const numeroPaleta = paletas.length + 1
   const valorNombre =
@@ -104,6 +148,10 @@ export const ConstructorPaletas = () => {
                   : nombreArmonia
               }
               color={generado}
+              colorPuro={generadosPuros[indice]}
+              alCambiarBrillo={(brillo) =>
+                cambiarBrilloGenerado(indice, brillo)
+              }
             />
           ))}
         </div>
@@ -144,15 +192,12 @@ export const ConstructorPaletas = () => {
                   type='button'
                   className='paleta-aplicar'
                   aria-pressed={
-                    guardada.color === color && guardada.armonia === armonia
+                    coloresDePaleta(guardada).join('|') === firmaPaleta
                   }
                   onClick={() => aplicarPaleta(guardada)}
                 >
                   <span className='paleta-muestras' aria-hidden='true'>
-                    {[
-                      guardada.color,
-                      ...coloresArmonia(guardada.color, guardada.armonia),
-                    ].map((muestra, indice) => (
+                    {coloresDePaleta(guardada).map((muestra, indice) => (
                       <span
                         key={`${muestra}-${indice}`}
                         style={{ backgroundColor: muestra }}

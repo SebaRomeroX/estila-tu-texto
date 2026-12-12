@@ -75,6 +75,57 @@ describe('ConstructorPaletas', () => {
     expect(colorDe('Analógico 4')).toBe('#FFFF00')
   })
 
+  it('ajusta el brillo de cada color generado por separado', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+
+    fireEvent.change(screen.getByLabelText('Brillo de Triádico 1'), {
+      target: { value: '50' },
+    })
+
+    expect(screen.getByLabelText('Brillo de Triádico 1').value).toBe('50')
+    expect(colorDe('Triádico 1')).toBe('#008000')
+    expect(colorDe('Triádico 2')).toBe('#0000FF')
+    expect(colorDe('Seleccionado')).toBe('#FF0000')
+    expect(screen.getByLabelText('Brillo de Triádico 2').value).toBe('100')
+  })
+
+  it('olvida los brillos propios al cambiar de armonía', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+
+    fireEvent.change(screen.getByLabelText('Brillo de Triádico 1'), {
+      target: { value: '50' },
+    })
+    elegirArmonia('analogico')
+    elegirArmonia('triadico')
+
+    expect(colorDe('Triádico 1')).toBe('#00FF00')
+    expect(screen.getByLabelText('Brillo de Triádico 1').value).toBe('100')
+  })
+
+  it('guarda y recupera los brillos propios con la paleta', () => {
+    const primera = renderConstructor()
+    elegirArmonia('triadico')
+
+    fireEvent.change(screen.getByLabelText('Brillo de Triádico 2'), {
+      target: { value: '25' },
+    })
+    guardarConNombre('Fuego')
+    primera.unmount()
+
+    renderConstructor()
+
+    expect(colorDe('Triádico 2')).toBe('#000040')
+    expect(screen.getByLabelText('Brillo de Triádico 2').value).toBe('25')
+
+    elegirArmonia('analogico')
+    fireEvent.click(screen.getByRole('button', { name: 'Fuego' }))
+
+    expect(colorDe('Triádico 2')).toBe('#000040')
+    expect(screen.getByLabelText('Brillo de Triádico 2').value).toBe('25')
+  })
+
   it('guarda, aplica y elimina una paleta', () => {
     renderConstructor()
     elegirArmonia('triadico')

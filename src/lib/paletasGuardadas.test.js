@@ -47,6 +47,43 @@ describe('cargarPaletas', () => {
     ])
   })
 
+  it('lee y sanea los brillos propios de los colores generados', () => {
+    localStorage.setItem(
+      CLAVE_PALETAS,
+      JSON.stringify([
+        {
+          nombre: 'Fuego',
+          color: '#ff0000',
+          armonia: 'triadico',
+          brillos: [1.4, -0.5, 'x', Number.POSITIVE_INFINITY, 0.3],
+        },
+        {
+          nombre: 'Cielo',
+          color: '#00aaff',
+          armonia: 'complementario',
+          brillos: [null, null],
+        },
+        {
+          nombre: 'Sin lista',
+          color: '#00ff00',
+          armonia: 'complementario',
+          brillos: 'no es lista',
+        },
+      ]),
+    )
+
+    expect(cargarPaletas()).toEqual([
+      {
+        nombre: 'Fuego',
+        color: '#ff0000',
+        armonia: 'triadico',
+        brillos: [1, 0, null, null],
+      },
+      { nombre: 'Cielo', color: '#00aaff', armonia: 'complementario' },
+      { nombre: 'Sin lista', color: '#00ff00', armonia: 'complementario' },
+    ])
+  })
+
   it('descarta entradas con forma inválida', () => {
     localStorage.setItem(
       CLAVE_PALETAS,
@@ -112,6 +149,31 @@ describe('agregarPaleta', () => {
     expect(previas).toEqual([PALETA])
   })
 
+  it('guarda los brillos propios saneados y descarta listas sin valores', () => {
+    expect(
+      agregarPaleta([], 'Fuego', '#ff0000', 'triadico', [0.5, null, 2, -1]),
+    ).toEqual([
+      {
+        nombre: 'Fuego',
+        color: '#ff0000',
+        armonia: 'triadico',
+        brillos: [0.5, null, 1, 0],
+      },
+    ])
+
+    expect(
+      agregarPaleta([], 'Cielo', '#00aaff', 'complementario', [null, null]),
+    ).toEqual([
+      { nombre: 'Cielo', color: '#00aaff', armonia: 'complementario' },
+    ])
+
+    expect(
+      agregarPaleta([], 'Cielo', '#00aaff', 'complementario', ['x']),
+    ).toEqual([
+      { nombre: 'Cielo', color: '#00aaff', armonia: 'complementario' },
+    ])
+  })
+
   it('no modifica nada con nombre vacío o color inválido', () => {
     const previas = [PALETA]
 
@@ -164,6 +226,35 @@ describe('cargarPaletaActual', () => {
       JSON.stringify({ color: '#0af', armonia: 'analogico' }),
     )
 
+    expect(cargarPaletaActual()).toEqual({
+      color: '#00aaff',
+      armonia: 'analogico',
+    })
+  })
+
+  it('lee los brillos propios del borrador y descarta los inválidos', () => {
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({
+        color: '#0af',
+        armonia: 'analogico',
+        brillos: [0.25, null, 3],
+      }),
+    )
+    expect(cargarPaletaActual()).toEqual({
+      color: '#00aaff',
+      armonia: 'analogico',
+      brillos: [0.25, null, 1],
+    })
+
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({
+        color: '#0af',
+        armonia: 'analogico',
+        brillos: [null, null],
+      }),
+    )
     expect(cargarPaletaActual()).toEqual({
       color: '#00aaff',
       armonia: 'analogico',

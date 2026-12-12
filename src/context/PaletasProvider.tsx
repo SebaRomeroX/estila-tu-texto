@@ -50,7 +50,19 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
   }
 
   function cambiarArmonia(armonia: Armonia) {
-    setPaletaActual((prev) => ({ ...prev, armonia }))
+    // al cambiar de armonía cambian la cantidad y el sentido de los colores:
+    // los brillos propios anteriores ya no aplican
+    setPaletaActual((prev) => ({ color: prev.color, armonia }))
+  }
+
+  function cambiarBrilloGenerado(indice: number, brillo: number) {
+    setPaletaActual((prev) => {
+      const brillos = [...(prev.brillos ?? [])]
+      while (brillos.length < indice) brillos.push(null)
+      brillos[indice] = Math.min(1, Math.max(0, brillo))
+
+      return { ...prev, brillos }
+    })
   }
 
   function guardarActual(nombre: string): string | null {
@@ -62,6 +74,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
       limpio,
       paletaActual.color,
       paletaActual.armonia,
+      paletaActual.brillos,
     )
     guardarPaletas(nuevas)
     setPaletas(nuevas)
@@ -108,7 +121,11 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
   }
 
   function aplicar(paleta: PaletaGuardada) {
-    setPaletaActual({ color: paleta.color, armonia: paleta.armonia })
+    setPaletaActual({
+      color: paleta.color,
+      armonia: paleta.armonia,
+      ...(paleta.brillos ? { brillos: [...paleta.brillos] } : {}),
+    })
   }
 
   function eliminar(nombre: string) {
@@ -125,6 +142,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
         coloresDisponibles: coloresDisponibles(paletaActual, paletas),
         cambiarColor,
         cambiarArmonia,
+        cambiarBrilloGenerado,
         guardarActual,
         crearDesdeColor,
         aplicar,

@@ -158,6 +158,7 @@ export const RuedaColor = ({ color, onCambiarColor }: Props) => {
         </div>
         <input
           id='color-brillo'
+          className='rango-brillo'
           type='range'
           min={0}
           max={100}

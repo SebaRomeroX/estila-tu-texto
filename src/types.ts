@@ -176,6 +176,11 @@ export type Armonia = 'complementario' | 'triadico' | 'analogico'
 export interface PaletaActual {
   color: string
   armonia: Armonia
+  /**
+   * Brillo (0-1) propio de cada color generado, en el orden de la armonía.
+   * `null` o ausente = hereda el brillo del color base.
+   */
+  brillos?: Array<number | null>
 }
 
 /** Paleta guardada con nombre en este navegador. */
@@ -191,6 +196,8 @@ export interface ContextoPaletas {
   coloresDisponibles: string[]
   cambiarColor: (color: string) => void
   cambiarArmonia: (armonia: Armonia) => void
+  /** brillo 0-1 de un color generado; null/ausente hereda el del base */
+  cambiarBrilloGenerado: (indice: number, brillo: number) => void
   /** guarda la paleta activa; devuelve el nombre o null si está vacío */
   guardarActual: (nombre: string) => string | null
   /** crea una paleta a partir de un color; null si ya existe o es inválido */

@@ -172,6 +172,8 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
         copiar y descargar `.css`, actualizadas con el disco.
     [x] Brillo independiente del disco (valor HSV 0–100) para crear colores
         oscuros; la armonía conserva el brillo elegido.
+    [x] Brillo propio de cada color generado (0–100), persistido con la paleta
+        y reflejado en los colores reutilizables y en el CSS de salida.
     [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
     [ ] Implementar el editor.
 
@@ -257,6 +259,17 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-11 — Brillo propio de cada color generado.
+  El brillo del disco solo movía toda la armonía a la vez. Cada tarjeta de
+  color generado suma ahora su propio control (0–100): el valor se guarda como
+  override en `PaletaActual.brillos` (null = hereda el brillo del base), por lo
+  que se mantiene al cambiar el matiz y se persiste con el borrador y con las
+  paletas guardadas. Cambiar de armonía descarta los overrides porque cambian
+  la cantidad y el sentido de los colores. Los colores reutilizables del editor
+  y el CSS de salida aplican esos brillos; el saneado de localStorage los
+  normaliza y descarta listas sin valores. Tests de lib, componente y e2e;
+  100% de cobertura en `src/lib`.
 
 2026-12-09 — Brillo en el disco de color.
   El disco solo recorría matiz y saturación con el valor fijo en 1, así que no

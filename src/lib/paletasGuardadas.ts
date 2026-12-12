@@ -49,6 +49,25 @@ function normalizarColor(valor: unknown): string | null {
 }
 
 /**
+ * Sanea los brillos propios de los colores generados: números entre 0 y 1,
+ * `null` para los que heredan el brillo del base. Una lista sin ningún valor
+ * propio se descarta para no ensuciar el estado guardado.
+ */
+function sanearBrillos(valor: unknown): Array<number | null> | undefined {
+  if (!Array.isArray(valor)) return undefined
+
+  const brillos = valor
+    .slice(0, 4)
+    .map((entrada) =>
+      typeof entrada === 'number' && Number.isFinite(entrada)
+        ? Math.min(1, Math.max(0, entrada))
+        : null,
+    )
+
+  return brillos.some((brillo) => brillo !== null) ? brillos : undefined
+}
+
+/**
  * Sanea una entrada desconocida a PaletaGuardada, o null si no es válida.
  */
 function sanearPaleta(entrada: unknown): PaletaGuardada | null {
@@ -61,7 +80,14 @@ function sanearPaleta(entrada: unknown): PaletaGuardada | null {
   const color = normalizarColor(objeto.color)
   if (!nombre || !color || !esArmonia(objeto.armonia)) return null
 
-  return { nombre, color, armonia: objeto.armonia }
+  const brillos = sanearBrillos(objeto.brillos)
+
+  return {
+    nombre,
+    color,
+    armonia: objeto.armonia,
+    ...(brillos ? { brillos } : {}),
+  }
 }
 
 /**
@@ -94,18 +120,25 @@ export function agregarPaleta(
   nombre: string,
   color: string,
   armonia: Armonia,
+  brillos?: Array<number | null>,
 ): PaletaGuardada[] {
   const limpio = nombre.trim()
   const colorLimpio = normalizarColor(color)
   if (!limpio || !colorLimpio) return paletas
 
+  const brillosLimpios = sanearBrillos(brillos)
   const sinRepetido = paletas.filter(
     (paleta) => paleta.nombre.toLowerCase() !== limpio.toLowerCase(),
   )
 
   return [
     ...sinRepetido,
-    { nombre: limpio, color: colorLimpio, armonia },
+    {
+      nombre: limpio,
+      color: colorLimpio,
+      armonia,
+      ...(brillosLimpios ? { brillos: brillosLimpios } : {}),
+    },
   ].slice(-MAX_PALETAS)
 }
 
@@ -127,12 +160,14 @@ export function cargarPaletaActual(): PaletaActual {
   }
 
   const objeto = crudo as Record<string, unknown>
+  const brillos = sanearBrillos(objeto.brillos)
 
   return {
     color: normalizarColor(objeto.color) ?? PALETA_POR_DEFECTO.color,
     armonia: esArmonia(objeto.armonia)
       ? objeto.armonia
       : PALETA_POR_DEFECTO.armonia,
+    ...(brillos ? { brillos } : {}),
   }
 }
 
