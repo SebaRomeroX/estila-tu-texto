@@ -4,6 +4,7 @@ import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
 import { coloresArmonia, hexAHsv, hsvAHex } from '../lib/color'
 import { coloresDePaleta } from '../lib/coloresPaleta'
+import { ContrastePaleta } from './ContrastePaleta'
 import {
   ARMONIAS,
   NOMBRES_ARMONIA,
@@ -273,6 +274,8 @@ export const ConstructorPaletas = () => {
           ))}
         </div>
       </div>
+
+      <ContrastePaleta />
 
       <div className='paletas-guardadas'>
         <h3>

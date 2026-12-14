@@ -208,7 +208,7 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
         que texto+estilos: aplicar al abrir y limpiar el hash.
     [ ] Vista previa de la paleta aplicada y descarga PNG; hoy solo hay
         tarjetas de color y salida CSS.
-    [ ] Chequeo de contraste WCAG entre los colores de la paleta, con matriz
+    [x] Chequeo de contraste WCAG entre los colores de la paleta, con matriz
         de pares y avisos; reutilizar `lib/contraste`.
     [x] Edición manual del hex del color base, con el mismo input nativo que
         usa el editor de texto.
@@ -314,6 +314,15 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-14 — Contraste WCAG de la paleta.
+  Debajo de los colores aparece una matriz que cruza cada color como texto
+  con cada color como fondo, usando `evaluarContraste` y el umbral AA
+  (4.5:1). Las celdas que no alcanzan AA se marcan con fondo y peso, la
+  diagonal se muestra pero no se cuenta (un color sobre sí mismo no es un
+  par real), y un resumen lista los pares bajos o celebra que todos pasen.
+  Los colores repetidos no se comparan entre sí. `lib/contrastePaleta`
+  concentra matriz y avisos. Tests de lib y componente.
 
 2026-12-14 — Compartir una paleta por URL.
   La salida CSS suma "Compartir paleta": arma un enlace con el borrador

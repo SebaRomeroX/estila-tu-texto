@@ -232,6 +232,13 @@ export interface ResultadoContraste {
   nivel: NivelContraste
 }
 
+/** Par de colores de una paleta que no alcanza el contraste mínimo. */
+export interface ParContraste {
+  texto: string
+  fondo: string
+  resultado: ResultadoContraste
+}
+
 export interface Opcion {
   nombre: string
   contenido: string | number

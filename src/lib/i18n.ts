@@ -61,6 +61,20 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Saturación: 'Saturation',
   'Saturación {valor}%': 'Saturation {valor}%',
   'Saturación de {nombre}': 'Saturation of {nombre}',
+  'Contraste de la paleta': 'Palette contrast',
+  'Ratio entre cada color como texto y como fondo. AA exige 4.5:1.':
+    'Ratio of each color as text on each color as background. AA requires 4.5:1.',
+  'Matriz de contraste de la paleta': 'Palette contrast matrix',
+  'Texto / fondo': 'Text / background',
+  Base: 'Base',
+  '{texto} sobre {fondo}: {ratio}:1, {nivel}':
+    '{texto} on {fondo}: {ratio}:1, {nivel}',
+  'Todos los pares alcanzan AA (4.5:1).':
+    'Every pair reaches AA (4.5:1).',
+  '{cantidad} pares no alcanzan AA (4.5:1).':
+    '{cantidad} pairs do not reach AA (4.5:1).',
+  '1 par no alcanza AA (4.5:1).':
+    '1 pair does not reach AA (4.5:1).',
   'Matiz {matiz}°, saturación {saturacion}%':
     'Hue {matiz}°, saturation {saturacion}%',
   'Hecho con ❤ por': 'Made with ❤ by',
