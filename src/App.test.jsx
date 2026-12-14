@@ -1028,6 +1028,25 @@ describe('deshacer y rehacer', () => {
     expect(preview.style.color).toBe('rgb(18, 52, 86)')
   })
 
+  it('deshace solo el historial de la pantalla activa', () => {
+    fireEvent.change(screen.getByLabelText('Color letra'), {
+      target: { value: '#123456' },
+    })
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Constructor de paletas' }),
+    )
+    fireEvent.change(screen.getByLabelText('Armonía'), {
+      target: { value: 'triadico' },
+    })
+
+    fireEvent.keyDown(window, { key: 'z', ctrlKey: true })
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+
+    // el estilo de texto de la otra pantalla no se tocó
+    fireEvent.click(screen.getByRole('button', { name: 'Estilar texto' }))
+    expect(preview.style.color).toBe('rgb(18, 52, 86)')
+  })
+
   it('"Borrar datos guardados" reinicia deshacer y rehacer', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     fireEvent.change(screen.getByLabelText('Color letra'), {

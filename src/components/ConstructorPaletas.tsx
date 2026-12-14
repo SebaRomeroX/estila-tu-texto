@@ -139,6 +139,10 @@ export const ConstructorPaletas = () => {
     guardarActual,
     aplicar,
     eliminar,
+    puedeDeshacer,
+    puedeRehacer,
+    deshacer,
+    rehacer,
   } = useContext(PaletasContext)
   // null = el usuario no tocó el nombre: se muestra el sugerido, que sigue
   // cambiando con la paleta actual. Al escribir, su valor manda.
@@ -220,6 +224,14 @@ export const ConstructorPaletas = () => {
           onClick={() => aplicar(PALETA_POR_DEFECTO)}
         >
           {t('Restablecer paleta')} <span aria-hidden='true'>↺</span>
+        </button>
+      </div>
+      <div className='deshacer-rehacer paleta-deshacer'>
+        <button type='button' onClick={deshacer} disabled={!puedeDeshacer}>
+          <span aria-hidden='true'>↶</span> {t('Deshacer')}
+        </button>
+        <button type='button' onClick={rehacer} disabled={!puedeRehacer}>
+          <span aria-hidden='true'>↷</span> {t('Rehacer')}
         </button>
       </div>
       <div className='constructor-paletas'>

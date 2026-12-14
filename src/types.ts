@@ -217,6 +217,12 @@ export interface ContextoPaletas {
   /** reemplaza el borrador (presets, paletas guardadas o reset) */
   aplicar: (paleta: PaletaActual) => void
   eliminar: (nombre: string) => void
+  puedeDeshacer: boolean
+  puedeRehacer: boolean
+  deshacer: () => void
+  rehacer: () => void
+  /** deja solo el estado actual en el historial */
+  limpiarHistorial: () => void
 }
 
 export type NivelContraste = 'AAA' | 'AA' | 'AA (texto grande)' | 'Insuficiente'

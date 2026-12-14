@@ -6,6 +6,7 @@ import { StyleEditor } from './components/style_editor/StyleEditor'
 import { Visualizador } from './components/Visualizador'
 import { EstilosContext } from './context/estilosContext'
 import { IdiomaContext } from './context/idiomaContext'
+import { PaletasContext } from './context/paletasContext'
 import { ESTILOS_POR_DEFECTO } from './lib/estilos'
 import { decodificarEstado, limpiarHashCompartido } from './lib/compartir'
 import {
@@ -39,6 +40,14 @@ const SalidaPaleta = lazy(() =>
 
 const App = () => {
   const { aplicarEstilos, limpiarHistorial } = useContext(EstilosContext)
+  const {
+    deshacer: deshacerEstilos,
+    rehacer: rehacerEstilos,
+  } = useContext(EstilosContext)
+  const {
+    deshacer: deshacerPaleta,
+    rehacer: rehacerPaleta,
+  } = useContext(PaletasContext)
   const { idioma, t } = useContext(IdiomaContext)
   const [pantalla, setPantalla] = useState<Pantalla>('texto')
   const [mensajeBorrado, setMensajeBorrado] = useState('')
@@ -62,6 +71,44 @@ const App = () => {
   useEffect(() => {
     limpiarHashCompartido()
   }, [])
+
+  // atajos: Ctrl/Cmd+Z deshace; Ctrl/Cmd+Shift+Z o Ctrl+Y rehace. Cada
+  // pantalla opera su propio historial y los campos editables conservan el
+  // undo nativo del navegador.
+  useEffect(() => {
+    function alPresionar(e: KeyboardEvent) {
+      const objetivo = e.target
+      if (
+        objetivo instanceof HTMLElement &&
+        (objetivo.isContentEditable ||
+          /^(input|textarea|select)$/i.test(objetivo.tagName))
+      ) {
+        return
+      }
+
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+
+      const deshacer = pantalla === 'paleta' ? deshacerPaleta : deshacerEstilos
+      const rehacer = pantalla === 'paleta' ? rehacerPaleta : rehacerEstilos
+      const tecla = e.key.toLowerCase()
+      if (tecla === 'z' && !e.shiftKey) {
+        e.preventDefault()
+        deshacer()
+      } else if ((tecla === 'z' && e.shiftKey) || tecla === 'y') {
+        e.preventDefault()
+        rehacer()
+      }
+    }
+
+    window.addEventListener('keydown', alPresionar)
+    return () => window.removeEventListener('keydown', alPresionar)
+  }, [
+    pantalla,
+    deshacerEstilos,
+    rehacerEstilos,
+    deshacerPaleta,
+    rehacerPaleta,
+  ])
 
   // el texto se guarda en cada edición; el aviso de privacidad está en el
   // footer (se guarda solo en este navegador, no se envía a ningún lado)

@@ -17,6 +17,11 @@ const CONTEXTO_POR_DEFECTO: ContextoPaletas = {
   guardarActual: () => null,
   aplicar: () => {},
   eliminar: () => {},
+  puedeDeshacer: false,
+  puedeRehacer: false,
+  deshacer: () => {},
+  rehacer: () => {},
+  limpiarHistorial: () => {},
 }
 
 export const PaletasContext = createContext(CONTEXTO_POR_DEFECTO)

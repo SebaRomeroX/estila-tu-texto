@@ -1090,6 +1090,12 @@ textarea:focus-visible {
   max-width: 14em;
 }
 
+/* deshacer/rehacer del borrador: reutiliza la fila del editor, sin sangría */
+.paleta-deshacer {
+  margin-top: 0.8em;
+  padding: 0;
+}
+
 .constructor-paletas {
   display: flex;
   flex-wrap: wrap;

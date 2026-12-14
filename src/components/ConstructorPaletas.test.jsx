@@ -239,6 +239,55 @@ describe('ConstructorPaletas', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('deshace y rehace los cambios del borrador', () => {
+    renderConstructor()
+    const deshacer = screen.getByRole('button', { name: 'Deshacer' })
+    const rehacer = screen.getByRole('button', { name: 'Rehacer' })
+
+    expect(deshacer).toBeDisabled()
+    expect(rehacer).toBeDisabled()
+
+    elegirArmonia('triadico')
+    expect(deshacer).toBeEnabled()
+
+    fireEvent.click(deshacer)
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+    expect(rehacer).toBeEnabled()
+
+    fireEvent.click(rehacer)
+    expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
+  })
+
+  it('funde un arrastre de brillo en una sola entrada del historial', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+
+    const brillo = screen.getByLabelText('Brillo de Triádico 1')
+    fireEvent.change(brillo, { target: { value: '70' } })
+    fireEvent.change(brillo, { target: { value: '40' } })
+    fireEvent.change(brillo, { target: { value: '20' } })
+
+    // el undo vuelve al valor anterior a la ráfaga, no a un paso intermedio
+    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(screen.getByLabelText('Brillo de Triádico 1')).toHaveValue('100')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+  })
+
+  it('descarta el futuro al cambiar después de deshacer', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+    elegirArmonia('analogico')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
+
+    elegirArmonia('complementario')
+
+    expect(screen.getByRole('button', { name: 'Rehacer' })).toBeDisabled()
+  })
+
   it('guarda, aplica y elimina una paleta', () => {
     renderConstructor()
     elegirArmonia('triadico')

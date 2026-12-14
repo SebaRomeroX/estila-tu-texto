@@ -201,7 +201,7 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
 
     [x] Presets de paleta curados + opción "Personalizado" + restablecer la
         paleta por defecto.
-    [ ] Deshacer/rehacer del borrador (disco, armonía, brillos y
+    [x] Deshacer/rehacer del borrador (disco, armonía, brillos y
         saturaciones) con historial de sesión y coalescencia al arrastrar,
         como en `EstilosProvider`.
     [ ] Compartir una paleta por enlace (hash de la URL) con el mismo criterio
@@ -314,6 +314,16 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-14 — Deshacer y rehacer del borrador de paleta.
+  `PaletasProvider` conserva un historial de sesión (tope 50) de color,
+  armonía, brillos y saturaciones. Los cambios seguidos sobre el mismo slider
+  se funden en una entrada (ventana de 700 ms) para que un arrastre no llene
+  el historial; aplicar un preset, una paleta guardada o el reset crea un paso
+  propio. Los atajos Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z y Ctrl+Y se movieron al
+  `App` para que operen solo el historial de la pantalla activa e ignoren los
+  campos editables; así deshacer en paletas no toca los estilos de texto.
+  Tests de componente y de integración.
 
 2026-12-14 — Guardado solo cuando hay cambios.
   El botón "Guardar" queda deshabilitado mientras el borrador coincida con la
