@@ -149,16 +149,16 @@ export function quitarPaleta(
 }
 
 /**
- * Estado de edición actual (color base + armonía). Si el storage está vacío o
- * tiene valores inválidos, cae a los defaults campo por campo.
+ * Sanea el borrador activo (color base, armonía y ajustes). Acepta datos de
+ * localStorage o de un enlace compartido y nunca lanza: un valor inválido cae
+ * al default campo por campo.
  */
-export function cargarPaletaActual(): PaletaActual {
-  const crudo = cargarCrudo(CLAVE_PALETA_ACTUAL)
-  if (typeof crudo !== 'object' || crudo === null) {
+export function sanearPaletaActual(entrada: unknown): PaletaActual {
+  if (typeof entrada !== 'object' || entrada === null) {
     return { ...PALETA_POR_DEFECTO }
   }
 
-  const objeto = crudo as Record<string, unknown>
+  const objeto = entrada as Record<string, unknown>
   const brillos = sanearAjustes(objeto.brillos)
   const saturaciones = sanearAjustes(objeto.saturaciones)
 
@@ -170,6 +170,14 @@ export function cargarPaletaActual(): PaletaActual {
     ...(brillos ? { brillos } : {}),
     ...(saturaciones ? { saturaciones } : {}),
   }
+}
+
+/**
+ * Estado de edición actual (color base + armonía). Si el storage está vacío o
+ * tiene valores inválidos, cae a los defaults campo por campo.
+ */
+export function cargarPaletaActual(): PaletaActual {
+  return sanearPaletaActual(cargarCrudo(CLAVE_PALETA_ACTUAL))
 }
 
 export function guardarPaletaActual(paleta: PaletaActual): void {

@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { SalidaPaleta } from './SalidaPaleta'
+import { decodificarPaleta } from '../lib/compartir'
 import { descargarCss } from '../lib/descargar'
 import { generatePaleta } from '../lib/generatePaleta'
+import { PALETA_POR_DEFECTO } from '../lib/paletasGuardadas'
 
 vi.mock('../lib/descargar', () => ({ descargarCss: vi.fn() }))
 
@@ -43,5 +45,16 @@ describe('SalidaPaleta', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Descargar .css' }))
 
     expect(descargarCss).toHaveBeenCalledWith(CODIGO)
+  })
+
+  it('comparte la paleta con un enlace que la reproduce', async () => {
+    render(<SalidaPaleta />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartir paleta' }))
+
+    await screen.findByText('Enlace de la paleta copiado al portapapeles')
+    const enlace = navigator.clipboard.writeText.mock.calls[0][0]
+
+    expect(decodificarPaleta(new URL(enlace).hash)).toEqual(PALETA_POR_DEFECTO)
   })
 })

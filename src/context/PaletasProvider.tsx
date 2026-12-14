@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { PaletasContext } from './paletasContext'
 import { coloresDisponibles } from '../lib/coloresPaleta'
+import { decodificarPaleta } from '../lib/compartir'
 import { EVENTO_DATOS_BORRADOS } from '../lib/persistencia'
 import {
   agregarPaleta,
@@ -47,8 +48,11 @@ function conAjusteEn(
 }
 
 function paletaInicial(): EstadoHistorial {
+  // init lazy: una paleta compartida gana; si no hay, el borrador guardado
   return {
-    entradas: [cargarPaletaActual()],
+    entradas: [
+      decodificarPaleta(window.location.hash) ?? cargarPaletaActual(),
+    ],
     indice: 0,
     coalescencia: { campo: null, momento: 0 },
   }

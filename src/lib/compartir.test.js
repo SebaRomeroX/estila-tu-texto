@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   codificarEstado,
+  codificarPaleta,
   crearEnlace,
+  crearEnlacePaleta,
   decodificarEstado,
+  decodificarPaleta,
   limpiarHashCompartido,
 } from './compartir'
 import { ESTILOS_POR_DEFECTO } from './estilos'
 import { contenidoDesdeTexto, textoPlano } from './formato'
+import { PALETA_POR_DEFECTO } from './paletasGuardadas'
 import { TEXTO_POR_DEFECTO } from './texto'
 
 const TEXTO = {
@@ -163,6 +167,58 @@ describe('crearEnlace', () => {
   })
 })
 
+describe('paletas compartidas', () => {
+  const PALETA = {
+    color: '#123456',
+    armonia: 'analogico',
+    brillos: [null, 0.5],
+    saturaciones: [0.25, null],
+  }
+
+  it('hace roundtrip con armonía y ajustes por color', () => {
+    expect(decodificarPaleta(`#p=${codificarPaleta(PALETA)}`)).toEqual(PALETA)
+  })
+
+  it('acepta el hash sin # y sanea una paleta parcial', () => {
+    expect(decodificarPaleta(`p=${codificarPaleta(PALETA)}`)).not.toBeNull()
+
+    const payload = aBase64(
+      JSON.stringify({
+        v: 1,
+        paleta: { color: '#0f0', armonia: 'otra', brillos: [0.5, 'x', 2] },
+      }),
+    )
+
+    expect(decodificarPaleta(`#p=${payload}`)).toEqual({
+      color: '#00ff00',
+      armonia: PALETA_POR_DEFECTO.armonia,
+      brillos: [0.5, null, 1],
+    })
+  })
+
+  it('devuelve null sin enlace, roto, con otra versión o sin objeto', () => {
+    expect(decodificarPaleta('')).toBeNull()
+    expect(decodificarPaleta('#seccion')).toBeNull()
+    expect(decodificarPaleta('#p=%%%')).toBeNull()
+    expect(decodificarPaleta(`#p=${aBase64('no es json')}`)).toBeNull()
+    expect(decodificarPaleta(`#p=${aBase64('null')}`)).toBeNull()
+    expect(decodificarPaleta(`#p=${aBase64('{"v":9}')}`)).toBeNull()
+  })
+
+  it('arma la URL de la paleta conservando path y query', () => {
+    const enlace = crearEnlacePaleta(
+      PALETA,
+      'https://ejemplo.test/app?x=1#viejo',
+    )
+    const url = new URL(enlace)
+
+    expect(url.pathname).toBe('/app')
+    expect(url.search).toBe('?x=1')
+    expect(url.hash.startsWith('#p=')).toBe(true)
+    expect(decodificarPaleta(url.hash)).toEqual(PALETA)
+  })
+})
+
 describe('limpiarHashCompartido', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/')
@@ -170,6 +226,17 @@ describe('limpiarHashCompartido', () => {
 
   it('quita el estado compartido válido', () => {
     window.location.hash = `s=${codificarEstado(TEXTO, ESTILOS)}`
+
+    limpiarHashCompartido()
+
+    expect(window.location.hash).toBe('')
+  })
+
+  it('quita también una paleta compartida', () => {
+    window.location.hash = `p=${codificarPaleta({
+      color: '#ff0000',
+      armonia: 'complementario',
+    })}`
 
     limpiarHashCompartido()
 

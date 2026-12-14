@@ -139,6 +139,9 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'CSS copiado al portapapeles': 'CSS copied to clipboard',
   'Error al copiar el CSS': 'Could not copy the CSS',
   'Enlace copiado al portapapeles': 'Link copied to clipboard',
+  'Compartir paleta': 'Share palette',
+  'Enlace de la paleta copiado al portapapeles':
+    'Palette link copied to clipboard',
   'No se pudo copiar el enlace': 'Could not copy the link',
 
   'Espacio elementos': 'Element spacing',

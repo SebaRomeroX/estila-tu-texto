@@ -204,7 +204,7 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
     [x] Deshacer/rehacer del borrador (disco, armonía, brillos y
         saturaciones) con historial de sesión y coalescencia al arrastrar,
         como en `EstilosProvider`.
-    [ ] Compartir una paleta por enlace (hash de la URL) con el mismo criterio
+    [x] Compartir una paleta por enlace (hash de la URL) con el mismo criterio
         que texto+estilos: aplicar al abrir y limpiar el hash.
     [ ] Vista previa de la paleta aplicada y descarga PNG; hoy solo hay
         tarjetas de color y salida CSS.
@@ -314,6 +314,15 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-14 — Compartir una paleta por URL.
+  La salida CSS suma "Compartir paleta": arma un enlace con el borrador
+  completo (color, armonía, brillos y saturaciones) en el parámetro `p` del
+  hash, separado del `s` de texto. Al abrir, la paleta compartida gana sobre el
+  borrador guardado y el hash se limpia una sola vez. `decodificarPaleta`
+  sanea el payload con `sanearPaletaActual`; `limpiarHashCompartido` reconoce
+  ambos parámetros y sigue respetando anclas comunes. Tests de lib,
+  componente e integración.
 
 2026-12-14 — Deshacer y rehacer del borrador de paleta.
   `PaletasProvider` conserva un historial de sesión (tope 50) de color,
