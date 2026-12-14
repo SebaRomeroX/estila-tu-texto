@@ -35,16 +35,18 @@ async function abrirSeccion(page, nombre) {
  * @param {string} valor
  */
 async function cambiarColor(page, etiqueta, valor) {
-  await page.getByLabel(etiqueta).evaluate((elemento, color) => {
-    const input = /** @type {HTMLInputElement} */ (elemento)
-    const descriptor = Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      'value',
-    )
-    descriptor?.set?.call(input, color)
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    input.dispatchEvent(new Event('change', { bubbles: true }))
-  }, valor)
+  await page
+    .getByLabel(etiqueta, { exact: true })
+    .evaluate((elemento, color) => {
+      const input = /** @type {HTMLInputElement} */ (elemento)
+      const descriptor = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )
+      descriptor?.set?.call(input, color)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }, valor)
 }
 
 /**
@@ -142,7 +144,7 @@ test('todos los controles comparten tipografía, alto y radio', async ({
     page.getByLabel('Guardar tema actual'),
     page.getByLabel('Fuente', { exact: true }),
     page.getByLabel('Tamaño (rem)'),
-    page.getByLabel('Color letra'),
+    page.getByLabel('Color letra', { exact: true }),
     page.getByRole('button', { name: 'Descargar imagen' }),
     page.getByRole('button', { name: /Descargar \.html/ }),
     page.getByRole('button', { name: 'Compartir' }),
@@ -192,6 +194,174 @@ test('el preview y el snippet comparten variables y estado', async ({
   expect(codigo).toContain(
     'background-image: linear-gradient(135deg, #F0F8FF, #2D5AAD);',
   )
+})
+
+test('usa los colores de la paleta seleccionada en los campos de color', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  const preview = page.locator('article.visualizador').first()
+
+  await abrirSeccion(page, 'Bloque')
+  await cambiarColor(page, 'Color letra', '#123456')
+
+  // la paleta seleccionada por defecto aporta su complementario
+  await page
+    .getByRole('button', { name: 'Usar #00FFFF en Color fondo' })
+    .click()
+
+  await expect(preview).toHaveCSS('color', 'rgb(18, 52, 86)')
+  await expect(preview).toHaveCSS('background-color', 'rgb(0, 255, 255)')
+  await expect(page.getByLabel('Color fondo', { exact: true })).toHaveValue(
+    '#00ffff',
+  )
+
+  // ya no se crean paletas desde el campo: solo paleta + input de color
+  await expect(
+    page.getByRole('button', { name: /Crear paleta nueva/ }),
+  ).toHaveCount(0)
+})
+
+test('la paleta genera variables CSS actualizadas con el disco', async ({
+  page,
+}) => {
+  await abrirApp(page)
+
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const salida = page.locator('article.salida-codigo')
+  await expect(
+    salida.getByRole('heading', { name: 'Código de la paleta' }),
+  ).toBeVisible()
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #00FFFF;',
+  )
+
+  await page.getByRole('slider', { name: 'Color base' }).press('ArrowRight')
+
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0800;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #00F7FF;',
+  )
+})
+
+test('el brillo permite oscurecer la paleta', async ({ page }) => {
+  await abrirApp(page)
+
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const salida = page.locator('article.salida-codigo')
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+
+  const brillo = page.getByLabel('Brillo', { exact: true })
+  expect(await brillo.inputValue()).toBe('100')
+  await brillo.fill('50')
+
+  await expect(salida.locator('pre')).toContainText('--color-base: #800000;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #008080;',
+  )
+})
+
+test('cada color generado ajusta su brillo por separado', async ({ page }) => {
+  await abrirApp(page)
+
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await page.getByLabel('Armonía').selectOption('triadico')
+
+  const salida = page.locator('article.salida-codigo')
+  const primerColor = page.getByLabel('Brillo de Triádico 1')
+  expect(await primerColor.inputValue()).toBe('100')
+
+  await primerColor.fill('50')
+
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-triada-1: #008000;',
+  )
+  await expect(salida.locator('pre')).toContainText(
+    '--color-triada-2: #0000FF;',
+  )
+
+  // el segundo color conserva su propio brillo
+  expect(await page.getByLabel('Brillo de Triádico 2').inputValue()).toBe('100')
+})
+
+test('cada color generado ajusta su saturación por separado', async ({
+  page,
+}) => {
+  await abrirApp(page)
+
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await page.getByLabel('Armonía').selectOption('triadico')
+
+  const salida = page.locator('article.salida-codigo')
+  const primerColor = page.getByLabel('Saturación de Triádico 1')
+  expect(await primerColor.inputValue()).toBe('100')
+
+  await primerColor.fill('0')
+
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-triada-1: #FFFFFF;',
+  )
+  await expect(salida.locator('pre')).toContainText(
+    '--color-triada-2: #0000FF;',
+  )
+  expect(await page.getByLabel('Saturación de Triádico 2').inputValue()).toBe(
+    '100',
+  )
+})
+
+test('los presets, el hex y el historial actualizan la paleta', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const salida = page.locator('article.salida-codigo')
+  const guardar = page.getByRole('button', { name: 'Guardar' })
+  await expect(guardar).toBeDisabled()
+
+  await page.getByLabel('Paleta:').selectOption('oceano')
+  await expect(salida.locator('pre')).toContainText('--color-base: #0A6CFF;')
+  await expect(guardar).toBeEnabled()
+
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+
+  await page.getByLabel('Color base hexadecimal').fill('#00FF00')
+  await page.getByLabel('Color base hexadecimal').press('Enter')
+  await expect(salida.locator('pre')).toContainText('--color-base: #00FF00;')
+})
+
+test('la matriz avisa los pares que no alcanzan AA', async ({ page }) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  await expect(
+    page.getByRole('table', { name: 'Matriz de contraste de la paleta' }),
+  ).toBeVisible()
+  await expect(page.getByText('1 par no alcanza AA (4.5:1).')).toBeVisible()
+})
+
+test('la paleta aplicada se descarga como PNG', async ({ page }) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const esperaDescarga = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Descargar imagen' }).click()
+  const download = await esperaDescarga
+  const stream = await download.createReadStream()
+
+  /** @type {Buffer[]} */
+  const trozos = []
+  for await (const trozo of stream) trozos.push(trozo)
+  const png = Buffer.concat(trozos)
+
+  expect(download.suggestedFilename()).toBe('estila-tu-paleta.png')
+  expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
 })
 
 test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {

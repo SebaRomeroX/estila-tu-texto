@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { descargarHtml } from './descargar'
+import { descargarCss, descargarHtml } from './descargar'
 
 /** @type {HTMLAnchorElement | null} */
 let enlaceClickeado = null
@@ -58,5 +58,24 @@ describe('descargarHtml', () => {
     descargarHtml('x', 'mi-texto.html')
 
     expect(enlaceClickeado?.download).toBe('mi-texto.html')
+  })
+})
+
+describe('descargarCss', () => {
+  it('descarga una hoja de estilos con su tipo MIME', async () => {
+    descargarCss(':root { --color-base: #FF0000; }')
+
+    const blob = /** @type {Blob} */ (
+      vi.mocked(URL.createObjectURL).mock.calls[0][0]
+    )
+    expect(blob.type).toBe('text/css;charset=utf-8')
+    expect(await blob.text()).toBe(':root { --color-base: #FF0000; }')
+    expect(enlaceClickeado?.download).toBe('estila-tu-texto.css')
+  })
+
+  it('acepta un nombre de archivo distinto', () => {
+    descargarCss('x', 'mi-paleta.css')
+
+    expect(enlaceClickeado?.download).toBe('mi-paleta.css')
   })
 })

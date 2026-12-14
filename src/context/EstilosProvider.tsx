@@ -135,35 +135,6 @@ export function EstilosProvider({ children }: ParametrosEstilosProvider) {
     }))
   }
 
-  // atajos: Ctrl/Cmd+Z deshace; Ctrl/Cmd+Shift+Z o Ctrl+Y rehace. Se ignoran
-  // dentro de campos editables para no pisar el undo nativo del texto.
-  useEffect(() => {
-    function alPresionar(e: KeyboardEvent) {
-      const objetivo = e.target
-      if (
-        objetivo instanceof HTMLElement &&
-        (objetivo.isContentEditable ||
-          /^(input|textarea|select)$/i.test(objetivo.tagName))
-      ) {
-        return
-      }
-
-      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
-
-      const tecla = e.key.toLowerCase()
-      if (tecla === 'z' && !e.shiftKey) {
-        e.preventDefault()
-        deshacer()
-      } else if ((tecla === 'z' && e.shiftKey) || tecla === 'y') {
-        e.preventDefault()
-        rehacer()
-      }
-    }
-
-    window.addEventListener('keydown', alPresionar)
-    return () => window.removeEventListener('keydown', alPresionar)
-  }, [deshacer, rehacer])
-
   return (
     <EstilosContext.Provider
       value={{

@@ -4,6 +4,8 @@
 export const CLAVE_ESTILOS = 'estila-tu-texto:estilos'
 export const CLAVE_TEXTO = 'estila-tu-texto:texto'
 export const CLAVE_PRESETS = 'estila-tu-texto:presets'
+export const CLAVE_PALETAS = 'estila-tu-texto:paletas'
+export const CLAVE_PALETA_ACTUAL = 'estila-tu-texto:paleta-actual'
 
 // evento para que la UI recargue lo que dependa del storage tras un borrado
 export const EVENTO_DATOS_BORRADOS = 'estila-tu-texto:datos-borrados'
@@ -82,15 +84,17 @@ export function guardarObjeto(clave: string, valor: unknown): void {
 }
 
 /**
- * Borra los datos persistidos (texto, estilos y temas propios). Lo usa el
+ * Borra los datos persistidos (texto, estilos, temas y paletas). Lo usa el
  * botón "Borrar datos guardados"; igual que el resto, nunca lanza. Avisa por
- * evento para que la UI recargue lo que tenga en memoria (temas propios).
+ * evento para que la UI recargue lo que tenga en memoria (temas y paletas).
  */
 export function borrarDatos(): void {
   try {
     localStorage.removeItem(CLAVE_ESTILOS)
     localStorage.removeItem(CLAVE_TEXTO)
     localStorage.removeItem(CLAVE_PRESETS)
+    localStorage.removeItem(CLAVE_PALETAS)
+    localStorage.removeItem(CLAVE_PALETA_ACTUAL)
   } catch {
     // storage bloqueado: no hay nada que borrar
   }

@@ -1,0 +1,347 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { ConstructorPaletas } from './ConstructorPaletas'
+import { IdiomaProvider } from '../context/IdiomaProvider'
+import { PaletasProvider } from '../context/PaletasProvider'
+import { CLAVE_PALETAS, EVENTO_DATOS_BORRADOS } from '../lib/persistencia'
+
+// la pantalla lee y escribe el estado compartido de paletas
+function renderConstructor() {
+  return render(
+    <IdiomaProvider>
+      <PaletasProvider>
+        <ConstructorPaletas />
+      </PaletasProvider>
+    </IdiomaProvider>,
+  )
+}
+
+function colorDe(etiqueta) {
+  const texto = screen
+    .getAllByText(etiqueta)
+    .find((elemento) => elemento.tagName === 'SPAN')
+  const codigo = texto?.parentElement?.querySelector('code')
+  return codigo?.textContent
+}
+
+function elegirArmonia(valor) {
+  fireEvent.change(screen.getByLabelText('Armonía'), {
+    target: { value: valor },
+  })
+}
+
+function guardarConNombre(nombre) {
+  fireEvent.change(screen.getByLabelText('Guardar paleta actual'), {
+    target: { value: nombre },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+}
+
+beforeEach(() => {
+  localStorage.clear()
+})
+
+describe('ConstructorPaletas', () => {
+  it('muestra el color seleccionado y su complementario', () => {
+    renderConstructor()
+
+    expect(colorDe('Seleccionado')).toBe('#FF0000')
+    expect(colorDe('Complementario')).toBe('#00FFFF')
+  })
+
+  it('actualiza ambos colores al elegir otro matiz', () => {
+    renderConstructor()
+    const rueda = screen.getByRole('slider', { name: 'Color base' })
+
+    fireEvent.keyDown(rueda, { key: 'ArrowRight' })
+
+    expect(colorDe('Seleccionado')).toBe('#FF0800')
+    expect(colorDe('Complementario')).toBe('#00F7FF')
+  })
+
+  it('genera colores triádicos y analógicos', () => {
+    renderConstructor()
+
+    elegirArmonia('triadico')
+
+    expect(colorDe('Triádico 1')).toBe('#00FF00')
+    expect(colorDe('Triádico 2')).toBe('#0000FF')
+
+    elegirArmonia('analogico')
+
+    expect(colorDe('Analógico 1')).toBe('#FF00FF')
+    expect(colorDe('Analógico 2')).toBe('#FF0080')
+    expect(colorDe('Analógico 3')).toBe('#FF8000')
+    expect(colorDe('Analógico 4')).toBe('#FFFF00')
+  })
+
+  it('ajusta el brillo de cada color generado por separado', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+
+    fireEvent.change(screen.getByLabelText('Brillo de Triádico 1'), {
+      target: { value: '50' },
+    })
+
+    expect(screen.getByLabelText('Brillo de Triádico 1').value).toBe('50')
+    expect(colorDe('Triádico 1')).toBe('#008000')
+    expect(colorDe('Triádico 2')).toBe('#0000FF')
+    expect(colorDe('Seleccionado')).toBe('#FF0000')
+    expect(screen.getByLabelText('Brillo de Triádico 2').value).toBe('100')
+  })
+
+  it('mantiene el input montado mientras se arrastra el brillo', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+    const brillo = screen.getByLabelText('Brillo de Triádico 1')
+
+    // un arrastre real envía varios cambios sobre el mismo nodo
+    fireEvent.change(brillo, { target: { value: '70' } })
+    fireEvent.change(brillo, { target: { value: '40' } })
+    fireEvent.change(brillo, { target: { value: '20' } })
+
+    expect(screen.getByLabelText('Brillo de Triádico 1')).toBe(brillo)
+    expect(brillo.value).toBe('20')
+    expect(colorDe('Triádico 1')).toBe('#003300')
+  })
+
+  it('ajusta la saturación de cada color generado por separado', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+
+    fireEvent.change(screen.getByLabelText('Saturación de Triádico 1'), {
+      target: { value: '0' },
+    })
+
+    expect(screen.getByLabelText('Saturación de Triádico 1').value).toBe('0')
+    expect(colorDe('Triádico 1')).toBe('#FFFFFF')
+    expect(colorDe('Triádico 2')).toBe('#0000FF')
+    expect(colorDe('Seleccionado')).toBe('#FF0000')
+    expect(screen.getByLabelText('Saturación de Triádico 2').value).toBe('100')
+  })
+
+  it('combina los ajustes propios de un color generado', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+
+    fireEvent.change(screen.getByLabelText('Saturación de Triádico 1'), {
+      target: { value: '0' },
+    })
+    fireEvent.change(screen.getByLabelText('Brillo de Triádico 1'), {
+      target: { value: '50' },
+    })
+
+    expect(colorDe('Triádico 1')).toBe('#808080')
+    expect(screen.getByLabelText('Saturación de Triádico 1').value).toBe('0')
+    expect(screen.getByLabelText('Brillo de Triádico 1').value).toBe('50')
+  })
+
+  it('olvida los ajustes propios al cambiar de armonía', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+
+    fireEvent.change(screen.getByLabelText('Brillo de Triádico 1'), {
+      target: { value: '50' },
+    })
+    fireEvent.change(screen.getByLabelText('Saturación de Triádico 1'), {
+      target: { value: '20' },
+    })
+    elegirArmonia('analogico')
+    elegirArmonia('triadico')
+
+    expect(colorDe('Triádico 1')).toBe('#00FF00')
+    expect(screen.getByLabelText('Brillo de Triádico 1').value).toBe('100')
+    expect(screen.getByLabelText('Saturación de Triádico 1').value).toBe('100')
+  })
+
+  it('guarda y recupera los ajustes propios con la paleta', () => {
+    const primera = renderConstructor()
+    elegirArmonia('triadico')
+
+    fireEvent.change(screen.getByLabelText('Brillo de Triádico 2'), {
+      target: { value: '25' },
+    })
+    fireEvent.change(screen.getByLabelText('Saturación de Triádico 2'), {
+      target: { value: '50' },
+    })
+    guardarConNombre('Fuego')
+    primera.unmount()
+
+    renderConstructor()
+
+    expect(colorDe('Triádico 2')).toBe('#202040')
+    expect(screen.getByLabelText('Brillo de Triádico 2').value).toBe('25')
+    expect(screen.getByLabelText('Saturación de Triádico 2').value).toBe('50')
+
+    elegirArmonia('analogico')
+    fireEvent.click(screen.getByRole('button', { name: 'Fuego' }))
+
+    expect(colorDe('Triádico 2')).toBe('#202040')
+    expect(screen.getByLabelText('Brillo de Triádico 2').value).toBe('25')
+    expect(screen.getByLabelText('Saturación de Triádico 2').value).toBe('50')
+  })
+
+  it('aplica presets curados y restablece la paleta por defecto', () => {
+    renderConstructor()
+    const selector = screen.getByLabelText('Paleta:')
+    expect(selector).toHaveValue('clasico')
+
+    fireEvent.change(selector, { target: { value: 'oceano' } })
+
+    expect(selector).toHaveValue('oceano')
+    expect(colorDe('Seleccionado')).toBe('#0A6CFF')
+    expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Restablecer paleta' }))
+
+    expect(selector).toHaveValue('clasico')
+    expect(colorDe('Seleccionado')).toBe('#FF0000')
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+  })
+
+  it('deshabilita guardar mientras no haya cambios', () => {
+    renderConstructor()
+    const boton = screen.getByRole('button', { name: 'Guardar' })
+
+    expect(boton).toBeDisabled()
+
+    elegirArmonia('triadico')
+    expect(boton).toBeEnabled()
+
+    guardarConNombre('Fuego')
+    expect(boton).toBeDisabled()
+  })
+
+  it('avisa cuando el nombre reemplaza una paleta existente', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+    guardarConNombre('Fuego')
+
+    fireEvent.change(screen.getByLabelText('Color base hexadecimal'), {
+      target: { value: '#00ff00' },
+    })
+    fireEvent.blur(screen.getByLabelText('Color base hexadecimal'))
+    fireEvent.change(screen.getByLabelText('Guardar paleta actual'), {
+      target: { value: 'fuego' },
+    })
+
+    expect(
+      screen.getByText('Ya existe una paleta «fuego»; guardar la reemplaza.'),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    const guardadas = JSON.parse(localStorage.getItem(CLAVE_PALETAS))
+    expect(guardadas).toHaveLength(1)
+    expect(guardadas[0]).toMatchObject({ nombre: 'fuego', color: '#00ff00' })
+    expect(
+      screen.queryByText('Ya existe una paleta «fuego»; guardar la reemplaza.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('deshace y rehace los cambios del borrador', () => {
+    renderConstructor()
+    const deshacer = screen.getByRole('button', { name: 'Deshacer' })
+    const rehacer = screen.getByRole('button', { name: 'Rehacer' })
+
+    expect(deshacer).toBeDisabled()
+    expect(rehacer).toBeDisabled()
+
+    elegirArmonia('triadico')
+    expect(deshacer).toBeEnabled()
+
+    fireEvent.click(deshacer)
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+    expect(rehacer).toBeEnabled()
+
+    fireEvent.click(rehacer)
+    expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
+  })
+
+  it('funde un arrastre de brillo en una sola entrada del historial', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+
+    const brillo = screen.getByLabelText('Brillo de Triádico 1')
+    fireEvent.change(brillo, { target: { value: '70' } })
+    fireEvent.change(brillo, { target: { value: '40' } })
+    fireEvent.change(brillo, { target: { value: '20' } })
+
+    // el undo vuelve al valor anterior a la ráfaga, no a un paso intermedio
+    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(screen.getByLabelText('Brillo de Triádico 1')).toHaveValue('100')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+  })
+
+  it('descarta el futuro al cambiar después de deshacer', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+    elegirArmonia('analogico')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
+
+    elegirArmonia('complementario')
+
+    expect(screen.getByRole('button', { name: 'Rehacer' })).toBeDisabled()
+  })
+
+  it('guarda, aplica y elimina una paleta', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+
+    guardarConNombre('Fuego')
+
+    const guardada = screen.getByRole('button', { name: 'Fuego' })
+    expect(guardada).toHaveAttribute('aria-pressed', 'true')
+    expect(JSON.parse(localStorage.getItem(CLAVE_PALETAS))).toHaveLength(1)
+
+    elegirArmonia('analogico')
+    expect(guardada).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(guardada)
+
+    expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
+    expect(colorDe('Triádico 1')).toBe('#00FF00')
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Eliminar paleta Fuego' }),
+    )
+
+    expect(
+      screen.queryByRole('button', { name: 'Fuego' }),
+    ).not.toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(CLAVE_PALETAS))).toEqual([])
+  })
+
+  it('recuerda el borrador y las paletas al volver a montar', () => {
+    const primera = renderConstructor()
+    elegirArmonia('analogico')
+    guardarConNombre('Cielo')
+    primera.unmount()
+
+    renderConstructor()
+
+    expect(screen.getByLabelText('Armonía')).toHaveValue('analogico')
+    expect(screen.getByRole('button', { name: 'Cielo' })).toBeInTheDocument()
+  })
+
+  it('limpia paletas y borrador cuando se borran los datos guardados', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+    guardarConNombre('Fuego')
+
+    act(() => {
+      localStorage.clear()
+      window.dispatchEvent(new Event(EVENTO_DATOS_BORRADOS))
+    })
+
+    expect(
+      screen.queryByRole('button', { name: 'Fuego' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+    expect(colorDe('Seleccionado')).toBe('#FF0000')
+  })
+})

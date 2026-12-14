@@ -21,12 +21,77 @@ export const IDIOMAS: ReadonlyArray<IdiomaDisponible> = Object.freeze([
 
 const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Idioma: 'Language',
+  Pantallas: 'Screens',
+  'Estilar texto': 'Text Styling',
+  'Constructor de paletas': 'Palette Builder',
+  'Elegí un color base para empezar tu paleta.':
+    'Pick a base color to start your palette.',
+  'Paleta:': 'Palette:',
+  'Restablecer paleta': 'Reset palette',
+  Océano: 'Ocean',
+  Bosque: 'Forest',
+  Atardecer: 'Sunset',
+  Monocromo: 'Monochrome',
+  'Color base': 'Base color',
+  'Elegir color base': 'Pick base color',
+  'Color base hexadecimal': 'Base color hex',
+  Seleccionado: 'Selected',
+  Complementario: 'Complementary',
+  Armonía: 'Harmony',
+  Triádico: 'Triadic',
+  Analógico: 'Analogous',
+  'Mis paletas': 'My palettes',
+  'Guardar paleta actual': 'Save current palette',
+  'Ya existe una paleta «{nombre}»; guardar la reemplaza.':
+    'A palette "{nombre}" already exists; saving will replace it.',
+  'Mi paleta': 'My palette',
+  Guardar: 'Save',
+  'Eliminar paleta {nombre}': 'Delete palette {nombre}',
+  'Paleta «{nombre}» guardada': 'Palette "{nombre}" saved',
+  'Paleta «{nombre}» aplicada': 'Palette "{nombre}" applied',
+  'Paleta «{nombre}» eliminada': 'Palette "{nombre}" deleted',
+  'Colores de la paleta seleccionada': 'Colors from the selected palette',
+  'Usar {color} en {campo}': 'Use {color} for {campo}',
+  'Código de la paleta': 'Palette code',
+  'Vista previa de la paleta': 'Palette preview',
+  'Vista previa de la paleta aplicada': 'Preview of the applied palette',
+  'Tu paleta en contexto': 'Your palette in context',
+  'Así se ven los colores de tu paleta en una interfaz real.':
+    'This is how your palette colors look in a real interface.',
+  Marca: 'Brand',
+  Ejemplo: 'Example',
+  Tarjeta: 'Card',
+  'Superficie con el segundo color de la paleta.':
+    'Surface using the second palette color.',
+  'Botón de ejemplo': 'Sample button',
+  'Descargar .css': 'Download .css',
+  'Armonía: {armonia}': 'Harmony: {armonia}',
+  Brillo: 'Brightness',
+  'Brillo {valor}%': 'Brightness {valor}%',
+  'Brillo de {nombre}': 'Brightness of {nombre}',
+  Saturación: 'Saturation',
+  'Saturación {valor}%': 'Saturation {valor}%',
+  'Saturación de {nombre}': 'Saturation of {nombre}',
+  'Contraste de la paleta': 'Palette contrast',
+  'Ratio entre cada color como texto y como fondo. AA exige 4.5:1.':
+    'Ratio of each color as text on each color as background. AA requires 4.5:1.',
+  'Matriz de contraste de la paleta': 'Palette contrast matrix',
+  'Texto / fondo': 'Text / background',
+  Base: 'Base',
+  '{texto} sobre {fondo}: {ratio}:1, {nivel}':
+    '{texto} on {fondo}: {ratio}:1, {nivel}',
+  'Todos los pares alcanzan AA (4.5:1).': 'Every pair reaches AA (4.5:1).',
+  '{cantidad} pares no alcanzan AA (4.5:1).':
+    '{cantidad} pairs do not reach AA (4.5:1).',
+  '1 par no alcanza AA (4.5:1).': '1 pair does not reach AA (4.5:1).',
+  'Matiz {matiz}°, saturación {saturacion}%':
+    'Hue {matiz}°, saturation {saturacion}%',
   'Hecho con ❤ por': 'Made with ❤ by',
-  'Guardado local: tu texto y estilos se quedan en este navegador (localStorage); en un equipo compartido, quienes tengan acceso podrán verlos.':
-    'Local storage: your text and styles stay in this browser (localStorage); on a shared computer, anyone with access can see them.',
+  'Guardado local: tu texto, estilos y paletas se quedan en este navegador (localStorage); en un equipo compartido, quienes tengan acceso podrán verlos.':
+    'Local storage: your text, styles and palettes stay in this browser (localStorage); on a shared computer, anyone with access can see them.',
   'Borrar datos guardados': 'Delete saved data',
-  'Se borrarán tu texto y estilos guardados en este navegador. ¿Continuar?':
-    'Your saved text and styles will be deleted from this browser. Continue?',
+  'Se borrarán tu texto, estilos y paletas guardados en este navegador. ¿Continuar?':
+    'Your saved text, styles and palettes will be deleted from this browser. Continue?',
   'Datos guardados borrados': 'Saved data deleted',
 
   Configuracion: 'Settings',
@@ -97,6 +162,9 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'CSS copiado al portapapeles': 'CSS copied to clipboard',
   'Error al copiar el CSS': 'Could not copy the CSS',
   'Enlace copiado al portapapeles': 'Link copied to clipboard',
+  'Compartir paleta': 'Share palette',
+  'Enlace de la paleta copiado al portapapeles':
+    'Palette link copied to clipboard',
   'No se pudo copiar el enlace': 'Could not copy the link',
 
   'Espacio elementos': 'Element spacing',

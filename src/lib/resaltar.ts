@@ -104,9 +104,17 @@ function tokenizarCss(linea: string): Token[] {
 }
 
 /**
- * Divide el snippet en líneas de tokens listos para pintar.
+ * Divide el snippet en líneas de tokens listos para pintar. Con `lenguaje`
+ * `css` se salta la detección de HTML (la salida de paletas es CSS puro).
  */
-export function resaltarCodigo(codigo: string): Token[][] {
+export function resaltarCodigo(
+  codigo: string,
+  lenguaje: 'html' | 'css' = 'html',
+): Token[][] {
+  if (lenguaje === 'css') {
+    return codigo.split('\n').map((linea) => tokenizarCss(linea))
+  }
+
   const lineas: Token[][] = []
   let enEstilo = false
 

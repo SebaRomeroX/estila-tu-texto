@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import { EstilosContext } from '../../context/estilosContext'
 import { IdiomaContext } from '../../context/idiomaContext'
+import { ColoresPropios } from './ColoresPropios'
 import type { CampoEstilo } from '../../types'
 
 interface ParametrosInputColorPropio {
@@ -52,6 +53,11 @@ export const InputColorPropio = ({
           <span>{t(etiquetaPropio)}</span>
         </label>
       </div>
+      <ColoresPropios
+        etiqueta={t(etiqueta)}
+        colorActual={propio ? valor : estilos.color}
+        alElegir={(color) => actualizarEstilos(campo, color)}
+      />
     </div>
   )
 }

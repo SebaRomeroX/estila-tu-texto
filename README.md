@@ -8,6 +8,8 @@
 
 **Experimenta con estilos de texto y obtén el código listo para usar.** Una herramienta visual para diseñar tipografía sin escribir CSS manualmente.
 
+**Pantallas:** `Estilar texto` y `Constructor de paletas` (color, armonías, contraste, código CSS y PNG), accesibles desde la barra lateral.
+
 ### 🎯 ¿Qué hace?
 
 1. Escribe o pega un texto (o usa el de presentación)
@@ -100,6 +102,17 @@ _Tema Editorial con degradado de texto, tal como se ve en el editor._
 
 Fácil de extender: ¿nuevo estilo? solo crea su input y añádelo al estado
 
+### 🎨 **Constructor de Paletas**
+
+- ✅ **Disco de color HSV** con selección por puntero y teclado, y hex editable a mano
+- ✅ **Armonías** complementaria, triádica y analógica, con brillo y saturación por color
+- ✅ **Presets** (Clásico, Océano, Bosque, Atardecer, Monocromo) y reset
+- ✅ **Paletas propias** guardadas en este navegador, con aviso antes de reemplazar
+- ✅ **Deshacer y rehacer** con `Ctrl/Cmd+Z` y `Ctrl/Cmd+Shift+Z`, con coalescencia al arrastrar
+- ✅ **Compartir por URL** y **salida CSS** lista para copiar o descargar
+- ✅ **Contraste WCAG** entre los colores de la paleta, con matriz de pares y avisos
+- ✅ **Vista previa aplicada** con descarga PNG
+
 ### 🚀 Instalación Local
 
 ```bash
@@ -115,9 +128,9 @@ Los tests de navegador usan Playwright con Chromium: la primera vez ejecutá `np
 
 ### 🧪 Calidad
 
-- **308 tests** unitarios y de integración con Vitest y Testing Library.
-- **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, formato por tramos, persistencia y compartir por URL.
-- **14 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables y consistencia de los controles.
+- **451 tests** unitarios y de integración con Vitest y Testing Library.
+- **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, formato por tramos, persistencia, compartir por URL, presets y paletas.
+- **22 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables, controles, historial de paleta, matriz de contraste y descarga de la vista previa.
 - **TypeScript estricto** (`strict:true`) en el código de producción, con `noUnusedLocals` y `noUnusedParameters`; el typecheck valida solo `.ts/.tsx`.
 - **Build con code splitting:** React en un chunk cacheable y el snippet/resaltado en un chunk diferido.
 - **CI** con formato, lint, typecheck, cobertura, build y e2e en cada push.

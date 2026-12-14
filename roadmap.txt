@@ -1,0 +1,497 @@
+================================================================================
+ESTILA TU TEXTO — ROADMAP, DEVLOG Y GUÍAS DE TRABAJO
+================================================================================
+
+Este archivo es la memoria viva del proyecto. Acá viven:
+  - Las reglas con las que se trabaja (guías).
+  - Las decisiones de diseño y su porqué (para no re-discutirlas).
+  - El roadmap por bundles de features.
+  - El devlog: qué se hizo y cuándo.
+
+Regla de oro: si una decisión no está acá, todavía no es una decisión.
+Si algo cambia, se edita el archivo en el mismo commit que el cambio.
+
+Última actualización: 2026-12-14
+Rama de trabajo: dev
+Versión pública: 0.1.0 (main)
+
+--------------------------------------------------------------------------------
+0. VISIÓN Y DIRECCIÓN
+--------------------------------------------------------------------------------
+
+La meta del proyecto no es "estilar texto", sino poder estilar CUALQUIER
+elemento o componente de una app. El texto fue el primer caso de uso y ya
+está resuelto en la versión 0.1.0.
+
+Evolución:
+  1. Texto (hecho) — tipografía, formato, bloque y efectos, con snippet
+     listo para usar.
+  2. Paletas de color (en curso) — constructor de paletas para la app.
+  3. Más adelante — otros elementos/componentes, reutilizando la misma base
+     (modelo de estilos, preview, snippet y exportaciones).
+
+Implicancia de diseño: lo que se construya para la paleta debe pensarse como
+pieza de un sistema de estilos mayor, no como una pantalla aislada. La
+arquitectura (un estado, lógica pura, tres salidas) tiene que seguir
+sosteniendo esa expansión.
+
+--------------------------------------------------------------------------------
+1. GUÍAS DE TRABAJO (NO NEGOCIABLES)
+--------------------------------------------------------------------------------
+
+1.1 MÍNIMAS DEPENDENCIAS
+  - Antes de agregar una dependencia, escribir en este archivo (sección 4)
+    por qué no se puede resolver con plataforma + código propio.
+  - Regla práctica: si pesa más de lo que ahorra, no entra. Preferimos 20
+    líneas propias a un paquete que arrastra un árbol entero.
+  - Dependencias de producción hoy: react, react-dom, html-to-image.
+    Cualquier cuarta dependencia requiere justificación explícita.
+  - Dev-dependencies: solo herramientas de calidad (vite, vitest, playwright,
+    eslint, prettier, typescript, testing-library). Nada de utilidades
+    "por comodidad".
+  - Actualizar una dependencia es un commit propio (`chore(deps): ...`), con
+    el gate de calidad en verde.
+
+1.2 DISEÑO LIMPIO
+  - Lógica pura en `src/lib/**`, sin React y sin DOM cuando se pueda.
+    Los componentes orquestan; la lógica se testea sola.
+  - Un solo estado de estilos (contexto) como fuente de verdad. El preview,
+    el snippet y la imagen salen del mismo modelo: no se duplica el cálculo.
+  - Agregar una propiedad CSS debe costar lo mínimo: tipo en `types.ts`,
+    valor por defecto en `estilos.ts` y su input. Si cuesta más, replantear.
+  - TypeScript estricto en producción; tests en JS.
+  - Nombres y UI en español, código sin abreviaturas crípticas.
+  - Sin backend mientras el producto no lo necesite: URL, persistencia y
+    exportaciones resuelven todo del lado del cliente.
+  - Accesibilidad y contraste no son "extra": si un cambio rompe WCAG o
+    `prefers-reduced-motion`, no entra.
+  - Cada feature respeta las tres salidas: preview, snippet descargable y
+    PNG. Lo que no se puede replicar en el snippet, no se muestra.
+
+1.3 COMMITS
+  - Conventional Commits en español, en minúsculas, con scope entre paréntesis:
+      feat(texto): formato por tramos con barra flotante
+      fix(ui): unificar tipografía y controles
+      refactor(estilos): quitar la opción de fondo transparente
+      docs: plan al día y features fuera de alcance
+      chore(deps): actualizar vitest
+      test(e2e): regresión visual del preview
+  - Tipos permitidos: feat, fix, refactor, style, perf, test, docs, chore,
+    ci, build.
+  - Un commit = un cambio coherente. No mezclar feature + refactor + formato.
+  - El mensaje explica el qué; el cuerpo (si hace falta) explica el porqué.
+  - Antes de commitear: `npm run lint`, `npm run typecheck` y `npm test`.
+  - Nunca commitear `node_modules`, `dist`, `coverage`, `test-results` ni
+    artefactos de Playwright (ya están en `.gitignore`).
+
+1.4 FLUJO DE RAMAS Y MERGE A MAIN
+  - `main` es lo publicado. Solo recibe bundles completos y verificados.
+  - `dev` es la rama de integración. Todo el trabajo nuevo entra acá.
+  - Ramas cortas opcionales por feature, saliendo de `dev`
+    (`feat/nombre-corto`), y vuelven a `dev` por merge o rebase.
+  - Un bundle se mergea a `main` SOLO cuando está completo:
+      [ ] Todas las features del bundle implementadas y probadas a mano.
+      [ ] `npm run format:check`
+      [ ] `npm run lint`
+      [ ] `npm run typecheck`
+      [ ] `npm test` (y cobertura de `src/lib/**` al 100%)
+      [ ] `npm run build`
+      [ ] `npm run test:e2e`
+      [ ] README actualizado si cambió el comportamiento visible.
+      [ ] `roadmap.txt` actualizado con el devlog y las decisiones.
+      [ ] Versión decidida (hoy 0.1.0) y demo verificada tras el deploy.
+  - El merge a `main` se hace con `--no-ff` para que quede el bundle como
+    unidad visible en el historial, y se etiqueta si corresponde.
+  - Nada de commits directos a `main`, salvo un hotfix urgente (y entonces
+    se documenta en el devlog).
+
+1.5 CALIDAD
+  - Cobertura 100% en `src/lib/**`. Si una rama no se puede cubrir, se
+    justifica en el test o se simplifica el código.
+  - Los e2e cubren lo que jsdom no puede: CSS computado, contraste real,
+    layout y exportaciones.
+  - Un bug arreglado deja un test que lo hubiera detectado.
+
+--------------------------------------------------------------------------------
+2. ESTADO ACTUAL
+--------------------------------------------------------------------------------
+
+Arquitectura:
+  - React 19 + Vite, sin router ni state manager externo.
+  - Estado único de estilos (`EstilosProvider`) y de paletas
+    (`PaletasProvider`) en contexto; idioma aparte (`IdiomaProvider`);
+    persistencia en localStorage.
+  - `src/lib/` concentra estilos, color, contraste, snippet, formato por
+    tramos, presets, paletas, compartir por URL, exportación e i18n, todo con
+    tests.
+  - Salidas desde el mismo modelo: en texto, preview, código (con resaltado y
+    números de línea) y PNG; en paletas, preview de colores y CSS.
+
+Calidad al día de hoy:
+  - TypeScript estricto en producción.
+  - 451 tests de Vitest + 22 e2e de Playwright.
+  - 100% de cobertura en `src/lib/**`.
+  - CI con formato, lint, typecheck, cobertura, build y e2e.
+
+Deuda conocida / a vigilar:
+  - `improvementPlan.txt` es histórico: ya cumplió su función. Las ideas
+    vigentes viven en la sección 3 de este archivo.
+  - El estado sigue siendo plano; si crece el número de propiedades por
+    elemento, evaluar agrupar por target (título/subtítulo/cuerpo) antes de
+    pensar en Zustand.
+
+--------------------------------------------------------------------------------
+3. ROADMAP POR BUNDLES
+--------------------------------------------------------------------------------
+
+Un bundle es un conjunto de features que se mergea junto a `main` cuando
+está completo. Nada de features sueltas en `main`.
+
+BUNDLE 0 — Casa ordenada (cerrado)
+  [x] Crear rama `dev`.
+  [x] Crear `roadmap.txt` (este archivo).
+  [x] Definir el próximo bundle: constructor de paletas de color.
+
+BUNDLE 1 — Constructor de paletas de color (PARIDAD COMPLETA, PENDIENTE DE MERGE)
+  Objetivo: pasar de estilar texto a estilar cualquier elemento/componente,
+  empezando por una paleta de color reutilizable en una app.
+
+  Progreso:
+    [x] Barra lateral con las pantallas `Estilar texto` y `Constructor de
+        paletas`, con estado activo accesible (`aria-current`) y traducción.
+    [x] Pantalla base del constructor de paletas (placeholder).
+    [x] Disco de color (espectro HSV) con selección por puntero y teclado,
+        marcador y valor hex visible.
+    [x] Muestras de color seleccionado y complementario (matiz +180°).
+    [x] Armonías triádica (120°/240°) y analógica (-60°, -30°, +30° y +60°)
+        elegibles con un selector; el color seleccionado queda siempre visible.
+    [x] Guardado local: borrador del color/armonía actual y paletas con
+        nombre (guardar, aplicar y eliminar desde la lista).
+    [x] Usar los colores de la paleta seleccionada desde los campos de color
+        del editor de texto (sin repetir); el color libre se elige con el
+        input de color del propio campo.
+    [x] Salida de código de la paleta activa: variables CSS con visor,
+        copiar y descargar `.css`, actualizadas con el disco.
+    [x] Brillo independiente del disco (valor HSV 0–100) para crear colores
+        oscuros; la armonía conserva el brillo elegido.
+    [x] Brillos y saturaciones propios de cada color generado (0–100),
+        persistidos con la paleta y reflejados en los colores reutilizables y
+        en el CSS de salida.
+    [x] Paridad con `Estilar texto`: presets y reset, deshacer/rehacer,
+        compartir por URL, vista previa con PNG, contraste WCAG, hex manual y
+        guardado condicionado.
+
+  Alcance definido y completado: la paridad con el editor de texto era el
+  recorte del editor de paletas para este bundle. Las preguntas de alcance
+  quedaron resueltas con esas siete features (ver la lista de brecha abajo);
+  roles semánticos, escalas y exportaciones extra siguen como propuestas que
+  requieren aprobación.
+
+  Criterios de aceptación: cumplidos. Gate completo (formato, lint,
+  typecheck, 451 tests, 100% de cobertura en `src/lib` y 22 e2e) antes del
+  commit de cada feature.
+
+  Brecha con `Estilar texto` (paridad completada):
+    Las siete features que faltaban respecto del editor de texto ya están
+    implementadas. La lista queda como registro del recorte aplicado.
+
+    [x] Presets de paleta curados + opción "Personalizado" + restablecer la
+        paleta por defecto.
+    [x] Deshacer/rehacer del borrador (disco, armonía, brillos y
+        saturaciones) con historial de sesión y coalescencia al arrastrar,
+        como en `EstilosProvider`.
+    [x] Compartir una paleta por enlace (hash de la URL) con el mismo criterio
+        que texto+estilos: aplicar al abrir y limpiar el hash.
+    [x] Vista previa de la paleta aplicada y descarga PNG.
+    [x] Chequeo de contraste WCAG entre los colores de la paleta, con matriz
+        de pares y avisos; reutilizar `lib/contraste`.
+    [x] Edición manual del hex del color base, con el mismo input nativo que
+        usa el editor de texto.
+    [x] Guardado con estado "sin cambios" (botón deshabilitado) y aviso al
+        reemplazar una paleta existente por nombre, como en los temas.
+
+  Propuestas nuevas para paletas (no vienen de texto; requieren aprobación):
+    Prioridad alta (más valor de sistema):
+    - Roles semánticos: base, fondo, superficie, texto, acento y borde.
+      Asignarlos desde la paleta y exportarlos con nombres estables
+      (`--color-fondo`, `--color-texto`, ...); después, aplicarlos al editor
+      de texto en un clic.
+    - Escalas tonales por color (tints/shades tipo 50–900) para design
+      systems, derivadas del mismo HSV y con reglas de contraste.
+    - Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
+      filtros de armonía y contraste mínimo.
+    Prioridad media:
+    - Más armonías: split-complementaria, tétrada/cuadrada, monocromática y
+      pasos configurables (hoy son fijos).
+    - Importar/exportar: pegar listas de hex o variables CSS; exportar JSON
+      de tokens, SCSS y variante oscura; copiar cada color en HEX/RGB/HSL.
+    - Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
+      código) y comparador A/B de paletas.
+    - Extraer una paleta desde una imagen (canvas nativo, sin dependencia;
+      costo en UI y tests).
+    Prioridad baja (evaluar después):
+    - Simulación de daltonismo (protanopia, deuteranopia, tritanopia).
+    - Favoritos, búsqueda y orden manual cuando haya muchas paletas (hoy el
+      tope es 50 y la lista es cronológica).
+    - Actualizar una paleta guardada desde el borrador sin tener que
+      guardarla con otro nombre.
+
+  Regla para elegir el próximo paso: primero paridad con texto y roles
+  semánticos (lo que habilita estilar componentes), después adornos. Cada
+  propuesta debe mantener la lógica pura en `src/lib`, cobertura 100%, ES/EN,
+  persistencia local y salida CSS; si necesita backend o una dependencia
+  nueva, se discute aparte (sección 4).
+
+Candidatos para bundles posteriores (requieren aprobación explícita; ninguno
+está comprometido):
+  - Estilar otros elementos/componentes (botones, tarjetas, inputs) sobre la
+    misma base de paleta + estilos.
+  - Galería pública de temas (necesita backend, cuentas y moderación).
+  - Export a Tailwind (riesgo: duplica la fuente de verdad del CSS).
+  - Modo claro/oscuro del shell de la app (decisión de producto aparte).
+  - PWA / offline (complica el deploy, valor bajo hoy).
+  - Selector px/rem del tamaño (reintroduce ambigüedad de contexto).
+  - text-align: justify + hyphens (poco fiable sin diccionario).
+  - Neón (ya cubierto por el preset resplandor).
+  - Migrar tests a TypeScript (costo alto, valor bajo).
+
+Ideas descartadas por ahora (no volver a proponer sin motivo nuevo):
+  - Zustand mientras el estado siga siendo plano y simple.
+  - Plantillas de texto: el texto de presentación ya cumple ese rol.
+
+--------------------------------------------------------------------------------
+4. DECISIONES DE DISEÑO
+--------------------------------------------------------------------------------
+
+Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
+reescribe la historia. Si una decisión se revierte, se agrega otra entrada
+que la reemplaza.
+
+2026-12-07 — El producto apunta a estilar cualquier elemento/componente.
+  Motivo: el texto fue el primer caso de uso, no el límite del producto. La
+  base (modelo de estilos, lógica pura, preview, snippet, export) se diseña
+  para reutilizarse en otros elementos y en la paleta de color.
+
+2026-12-07 — El siguiente bundle es un constructor de paletas de color.
+  Motivo: la paleta es la capa que falta para estilar componentes completos;
+  define los colores sobre los que después se apoyan botones, tarjetas, etc.
+
+2026-12-07 — `main` solo recibe bundles completos; `dev` es integración.
+  Motivo: evitar features a medio hacer en lo publicado y mantener el
+  historial de `main` legible a nivel de bundle.
+
+2026-12-07 — Dependencias al mínimo, con justificación escrita.
+  Motivo: el valor del proyecto es la salida (HTML + CSS plano); cada
+  dependencia es riesgo de mantenimiento y peso de bundle.
+
+2026-12-07 — Lógica en `src/lib/**` y UI delgada.
+  Motivo: permite 100% de cobertura en lo que importa y hace que las tres
+  salidas (preview, snippet, PNG) compartan una sola verdad.
+
+2026-12-07 — Un solo estado de estilos en contexto, sin state manager.
+  Motivo: el modelo es plano y el costo de un store externo no se justifica
+  todavía. Se reevalúa si aparecen estados derivados complejos.
+
+2026-12-07 — Tests en JS, producción en TS estricto.
+  Motivo: el harness de tests ya estaba en JS; migrarlo no agrega cobertura
+  ni seguridad y sí mucho ruido.
+
+2026-12-07 — Snippet, persistencia, compartir y export son client-side.
+  Motivo: no hay backend que mantener, los datos no salen del navegador y
+  el deploy sigue siendo estático.
+
+2026-12-07 — `improvementPlan.txt` queda como archivo histórico.
+  Motivo: el plan ya se ejecutó; las ideas vigentes se mantienen acá para no
+  tener dos fuentes de verdad.
+
+--------------------------------------------------------------------------------
+5. DEVLOG
+--------------------------------------------------------------------------------
+
+Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-14 — Vista previa de la paleta aplicada y PNG.
+  La pantalla de paletas suma una muestra de interfaz que usa el color base
+  como fondo, el segundo color como superficie y el tercero como acento;
+  `rolesVistaPaleta` elige negro o blanco para cada texto según el contraste,
+  así que la muestra es legible con cualquier paleta. El botón "Descargar
+  imagen" reutiliza `descargarImagen` con fondo explícito y archivo
+  `estila-tu-paleta.png`, con estados de generación, éxito y error. Tests de
+  lib, componente y e2e.
+
+2026-12-14 — Contraste WCAG de la paleta.
+  Debajo de los colores aparece una matriz que cruza cada color como texto
+  con cada color como fondo, usando `evaluarContraste` y el umbral AA
+  (4.5:1). Las celdas que no alcanzan AA se marcan con fondo y peso, la
+  diagonal se muestra pero no se cuenta (un color sobre sí mismo no es un
+  par real), y un resumen lista los pares bajos o celebra que todos pasen.
+  Los colores repetidos no se comparan entre sí. `lib/contrastePaleta`
+  concentra matriz y avisos. Tests de lib y componente.
+
+2026-12-14 — Compartir una paleta por URL.
+  La salida CSS suma "Compartir paleta": arma un enlace con el borrador
+  completo (color, armonía, brillos y saturaciones) en el parámetro `p` del
+  hash, separado del `s` de texto. Al abrir, la paleta compartida gana sobre el
+  borrador guardado y el hash se limpia una sola vez. `decodificarPaleta`
+  sanea el payload con `sanearPaletaActual`; `limpiarHashCompartido` reconoce
+  ambos parámetros y sigue respetando anclas comunes. Tests de lib,
+  componente e integración.
+
+2026-12-14 — Deshacer y rehacer del borrador de paleta.
+  `PaletasProvider` conserva un historial de sesión (tope 50) de color,
+  armonía, brillos y saturaciones. Los cambios seguidos sobre el mismo slider
+  se funden en una entrada (ventana de 700 ms) para que un arrastre no llene
+  el historial; aplicar un preset, una paleta guardada o el reset crea un paso
+  propio. Los atajos Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z y Ctrl+Y se movieron al
+  `App` para que operen solo el historial de la pantalla activa e ignoren los
+  campos editables; así deshacer en paletas no toca los estilos de texto.
+  Tests de componente y de integración.
+
+2026-12-14 — Guardado solo cuando hay cambios.
+  El botón "Guardar" queda deshabilitado mientras el borrador coincida con la
+  última paleta guardada (o con los defaults) y avisa en línea cuando el
+  nombre escrito reemplaza una paleta existente, comparando sin distinguir
+  mayúsculas; guardar con ese nombre reemplaza, no duplica. La comparación
+  reutiliza `esMismaPaleta` para incluir color, armonía y ajustes por color.
+  Tests de componente.
+
+2026-12-14 — Edición manual del hex del color base.
+  Debajo del disco aparece el input nativo de color y un campo de texto con
+  el hex. El texto se edita libremente y se aplica al salir o con Enter; un
+  valor inválido se descarta y Escape restaura el vigente, así escribir un
+  hex parcial no mueve el disco a colores intermedios. `normalizarHex` en
+  `lib/color` centraliza la forma canónica y `paletasGuardadas` lo reutiliza
+  al sanear. Tests de lib y componente.
+
+2026-12-14 — Presets curados y restablecer la paleta.
+  El constructor suma un selector con paletas curadas (Clásico, Océano,
+  Bosque, Atardecer y Monocromo) y la opción "Personalizado", más un botón
+  para volver a la paleta por defecto. `presetsPaleta` compara color, armonía,
+  brillos y saturaciones para marcar el preset activo: en cuanto se ajusta un
+  color generado, la paleta pasa a personalizada. Los presets y el reset
+  reutilizan la misma acción `aplicar` que las paletas guardadas. Tests de lib
+  y componente; 100% de cobertura en `src/lib`.
+
+2026-12-13 — Saturación propia de cada color generado.
+  Cada tarjeta de la armonía suma un segundo slider de saturación (proximidad
+  al centro del disco, 0–100) junto al de brillo. Se guarda como
+  `PaletaActual.saturaciones` en paralelo a `brillos` (null = hereda la
+  saturación del base) y se persiste con el borrador y las paletas. La lógica
+  de `colorConBrillo` se generalizó a `colorConAjustes`, que aplica saturación
+  y brillo conservando el matiz; los colores reutilizables y el CSS ya lo
+  reflejan. Cambiar de armonía descarta ambos ajustes y el saneado de
+  localStorage comparte el mismo helper. Tests de lib, componente y e2e;
+  100% de cobertura en `src/lib`.
+
+2026-12-12 — Los campos de color ofrecen solo la paleta seleccionada.
+  Antes la fila de cada campo mezclaba la paleta activa con todas las
+  guardadas (tope 12) y sumaba un botón para crear una paleta desde el color
+  del campo. Ahora muestra únicamente los colores de la paleta seleccionada,
+  sin repetir, y el color libre sigue eligiéndose con el input de color del
+  campo. Se retiró `crearDesdeColor` del contexto, el tope
+  `MAX_COLORES_PROPIO` y el botón `+`; `coloresDisponibles` recibe solo la
+  paleta actual. Tests de lib y componente, y e2e actualizados.
+
+2026-12-11 — Brillo propio de cada color generado.
+  El brillo del disco solo movía toda la armonía a la vez. Cada tarjeta de
+  color generado suma ahora su propio control (0–100): el valor se guarda como
+  override en `PaletaActual.brillos` (null = hereda el brillo del base), por lo
+  que se mantiene al cambiar el matiz y se persiste con el borrador y con las
+  paletas guardadas. Cambiar de armonía descarta los overrides porque cambian
+  la cantidad y el sentido de los colores. Los colores reutilizables del editor
+  y el CSS de salida aplican esos brillos; el saneado de localStorage los
+  normaliza y descarta listas sin valores. Tests de lib, componente y e2e;
+  100% de cobertura en `src/lib`.
+
+2026-12-09 — Brillo en el disco de color.
+  El disco solo recorría matiz y saturación con el valor fijo en 1, así que no
+  se podían elegir colores oscuros. Se sumó un control de brillo (0–100)
+  debajo del disco: al elegir matiz o saturación se conserva el brillo actual
+  y las armonías lo heredan. Si el brillo llega a 0 se recuerda el último
+  matiz/saturación para que volver a subir no caiga en gris. El formato
+  guardado no cambia (el hex ya incluye el brillo). Tests de componente y e2e;
+  sin dependencias nuevas.
+
+2026-12-08 — Salida CSS de la paleta.
+  La pantalla suma el mismo visor de código del editor: variables `:root`
+  para el color base y los generados por la armonía (`--color-base`,
+  `--color-complementario`, `--color-triada-N` y `--color-analogico-N`).
+  Se actualiza en vivo con el disco, se copia con feedback y se descarga como
+  `.css`. El generador vive en `src/lib/generatePaleta.ts`; el resaltado
+  acepta CSS puro y la descarga comparte el helper de archivos. 100% de
+  cobertura en `src/lib` y un e2e cubre la actualización en vivo.
+
+2026-12-08 — Los colores de las paletas se usan en el editor de texto.
+  El estado de paletas se elevó a `PaletasProvider` en la raíz para que el
+  editor y el constructor compartan borrador y paletas guardadas sin lecturas
+  duplicadas de localStorage. Cada campo de color suma una fila con los
+  colores de la paleta activa y las guardadas (sin repetir, tope 12) y un
+  botón `+` que crea una paleta desde el color del campo con la armonía
+  activa; no se duplica un color+armonía existente. Los botones tienen nombre
+  accesible, el color aplicado se marca con anillo (`aria-pressed`) y el
+  estado se anuncia con `role="status"`. La lista vive en
+  `src/lib/coloresPaleta.ts` con 100% de cobertura; un e2e cubre crear y usar
+  un color propio.
+
+2026-12-07 — Guardado de paletas en el navegador.
+  El constructor persiste el borrador (color + armonía) en cada cambio y
+  permite guardar paletas con nombre, aplicarlas y eliminarlas desde la
+  misma pantalla. La lista muestra una tira con los colores de cada paleta y
+  marca la que coincide con el estado actual. Todo vive en localStorage
+  (`paletasGuardadas.ts`); "Borrar datos guardados" también las elimina y la
+  pantalla se recarga por evento. 100% de cobertura en la lógica nueva.
+
+2026-12-07 — La armonía analógica pasa a cuatro colores (-60°, -30°, +30°,
+  +60°). Dos vecinos más, en pasos de 30°, para que la paleta analógica tenga
+  más rango sin salir de la zona cercana del círculo.
+
+2026-12-07 — Armonías triádica y analógica.
+  El constructor suma un selector de armonía: complementario (+180°),
+  triádico (+120° y +240°) y analógico (-30° y +30°). El color seleccionado
+  queda siempre visible y los generados se listan debajo con su nombre y hex.
+  La lógica vive en `coloresArmonia` (`src/lib/color.ts`), reemplazando a
+  `colorComplementario`, y se actualiza al instante con el disco.
+
+2026-12-07 — Colores seleccionado y complementario en la paleta.
+  La pantalla muestra dos tarjetas (muestra + hex): el color elegido en el
+  disco y su complementario, calculado girando el matiz 180° sobre el mismo
+  HSV. La conversión vive en `colorComplementario` (`src/lib/color.ts`) y se
+  actualiza al instante con el puntero o el teclado.
+
+2026-12-07 — Disco de color en el constructor de paletas.
+  Espectro circular en CSS puro (`conic-gradient` de matices + `radial-gradient`
+  blanco para la saturación), sin canvas ni dependencias. El ángulo elige el
+  matiz y el radio la saturación; se puede arrastrar o usar teclado (flechas,
+  Shift, Home/End) y el marcador muestra el color actual. La conversión
+  HSV/hex vive en `src/lib/color.ts` con 100% de cobertura. El color base se
+  queda en el estado local de la pantalla hasta definir el modelo de paleta.
+
+2026-12-07 — La marca y el idioma viven en la barra lateral.
+  Se quita el header azul con "Estila tu Texto" que aparecía en todas las
+  pantallas. La marca pasa a la barra lateral como `h1` y el selector de
+  idioma baja al pie de la barra; en mobile la barra se acomoda en dos filas.
+  Cada pantalla usa sus propios títulos de sección. Tests, build y e2e en
+  verde.
+
+2026-12-07 — Barra lateral y pantalla base del constructor de paletas.
+  La app pasa a tener navegación por pantallas: `Estilar texto` (la actual) y
+  `Constructor de paletas`, que por ahora es un placeholder. Sin router: el
+  estado de pantalla vive en `App` y las pantallas se montan en la misma
+  página. Los textos se sumaron al i18n. Tests de navegación en
+  `src/navegacion.test.jsx`.
+
+2026-12-07 — Dirección de producto: de estilar texto a estilar cualquier
+  elemento; próximo bundle, constructor de paletas. Solo documentación, sin
+  código. Alcance de la paleta pendiente de definición.
+
+2026-12-07 — Nace `roadmap.txt` y la rama `dev`.
+  Se crea la rama `dev` desde `main` y este documento pasa a ser la fuente
+  única de guías, decisiones, roadmap y devlog. Sin cambios de código.
+
+2026-12-01 — Último estado en `main` (v0.1.0).
+  Configuración de texto dividida en tipografía y formato; formato por tramos
+  con barra flotante y cita en bloque; tipografía y controles unificados;
+  texto de presentación bilingüe; secciones plegables. 308 tests unitarios y
+  14 e2e en verde.
+
+================================================================================

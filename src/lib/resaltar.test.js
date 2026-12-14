@@ -76,4 +76,19 @@ describe('resaltarCodigo', () => {
       { tipo: 'texto', texto: 'texto suelto' },
     ])
   })
+
+  it('con lenguaje CSS resalta sin necesidad de etiquetas style', () => {
+    const lineas = resaltarCodigo(
+      '/* paleta */\n:root {\n  --color-base: #FF0000;\n}',
+      'css',
+    )
+
+    expect(
+      lineas[2].some(
+        (token) => token.tipo === 'propiedad' && token.texto === '--color-base',
+      ),
+    ).toBe(true)
+    expect(buscar(lineas[1], 'selector').texto).toBe(':root')
+    expect(lineas[0]).toEqual([{ tipo: 'texto', texto: '/* paleta */' }])
+  })
 })

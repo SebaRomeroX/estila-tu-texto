@@ -11,7 +11,12 @@ import axe from 'axe-core'
 import App from './App'
 import { EstilosProvider } from './context/EstilosProvider'
 import { IdiomaProvider } from './context/IdiomaProvider'
-import { codificarEstado, decodificarEstado } from './lib/compartir'
+import { PaletasProvider } from './context/PaletasProvider'
+import {
+  codificarEstado,
+  codificarPaleta,
+  decodificarEstado,
+} from './lib/compartir'
 import { descargarImagen } from './lib/descargarImagen'
 import { ESTILOS_POR_DEFECTO } from './lib/estilos'
 import { textoPlano } from './lib/formato'
@@ -38,7 +43,9 @@ async function renderApp() {
   app = render(
     <IdiomaProvider>
       <EstilosProvider>
-        <App />
+        <PaletasProvider>
+          <App />
+        </PaletasProvider>
       </EstilosProvider>
     </IdiomaProvider>,
   )
@@ -1025,6 +1032,25 @@ describe('deshacer y rehacer', () => {
     expect(preview.style.color).toBe('rgb(18, 52, 86)')
   })
 
+  it('deshace solo el historial de la pantalla activa', () => {
+    fireEvent.change(screen.getByLabelText('Color letra'), {
+      target: { value: '#123456' },
+    })
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Constructor de paletas' }),
+    )
+    fireEvent.change(screen.getByLabelText('Armonía'), {
+      target: { value: 'triadico' },
+    })
+
+    fireEvent.keyDown(window, { key: 'z', ctrlKey: true })
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+
+    // el estilo de texto de la otra pantalla no se tocó
+    fireEvent.click(screen.getByRole('button', { name: 'Estilar texto' }))
+    expect(preview.style.color).toBe('rgb(18, 52, 86)')
+  })
+
   it('"Borrar datos guardados" reinicia deshacer y rehacer', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     fireEvent.change(screen.getByLabelText('Color letra'), {
@@ -1258,6 +1284,28 @@ describe('compartir por URL', () => {
     fireEvent.click(screen.getByRole('button', { name: /compartir/i }))
 
     await screen.findByText('❗')
+  })
+
+  it('aplica una paleta compartida al abrir y limpia el hash', async () => {
+    window.location.hash = `p=${codificarPaleta({
+      color: '#00ff00',
+      armonia: 'triadico',
+      brillos: [null, 0.5],
+    })}`
+
+    app.unmount()
+    await renderApp()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Constructor de paletas' }),
+    )
+
+    expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
+    expect(screen.getByLabelText('Color base hexadecimal')).toHaveValue(
+      '#00FF00',
+    )
+    expect(screen.getByLabelText('Brillo de Triádico 2')).toHaveValue('50')
+    expect(window.location.hash).toBe('')
   })
 })
 

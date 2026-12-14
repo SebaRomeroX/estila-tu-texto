@@ -63,6 +63,9 @@ export interface Estilos {
 
 export type CampoEstilo = keyof Estilos
 
+/** Pantallas principales de la app: cada una vive en la barra lateral. */
+export type Pantalla = 'texto' | 'paleta'
+
 export interface Texto {
   titulo: string
   parrafo1: string
@@ -159,11 +162,91 @@ export interface Rgb {
   b: number
 }
 
+/** Color en HSV: matiz 0-360, saturación y valor 0-1. */
+export interface Hsv {
+  h: number
+  s: number
+  v: number
+}
+
+/** Armonías que el constructor puede generar a partir de un color base. */
+export type Armonia = 'complementario' | 'triadico' | 'analogico'
+
+/** Color base y armonía que el usuario está editando en este momento. */
+export interface PaletaActual {
+  color: string
+  armonia: Armonia
+  /**
+   * Brillo (0-1) propio de cada color generado, en el orden de la armonía.
+   * `null` o ausente = hereda el brillo del color base.
+   */
+  brillos?: Array<number | null>
+  /**
+   * Saturación (0-1) propia de cada color generado, en el orden de la armonía.
+   * `null` o ausente = hereda la saturación del color base.
+   */
+  saturaciones?: Array<number | null>
+}
+
+/** Paleta guardada con nombre en este navegador. */
+export interface PaletaGuardada extends PaletaActual {
+  nombre: string
+}
+
+/** Paleta predefinida del constructor: punto de partida con nombre. */
+export interface PresetPaleta {
+  id: string
+  nombre: string
+  paleta: PaletaActual
+}
+
+/** Estado compartido del constructor de paletas entre ambas pantallas. */
+export interface ContextoPaletas {
+  paletaActual: PaletaActual
+  paletas: PaletaGuardada[]
+  /** colores de la paleta seleccionada, sin repetir */
+  coloresDisponibles: string[]
+  cambiarColor: (color: string) => void
+  cambiarArmonia: (armonia: Armonia) => void
+  /** brillo 0-1 de un color generado; null/ausente hereda el del base */
+  cambiarBrilloGenerado: (indice: number, brillo: number) => void
+  /** saturación 0-1 de un color generado; null/ausente hereda la del base */
+  cambiarSaturacionGenerado: (indice: number, saturacion: number) => void
+  /** guarda la paleta activa; devuelve el nombre o null si está vacío */
+  guardarActual: (nombre: string) => string | null
+  /** reemplaza el borrador (presets, paletas guardadas o reset) */
+  aplicar: (paleta: PaletaActual) => void
+  eliminar: (nombre: string) => void
+  puedeDeshacer: boolean
+  puedeRehacer: boolean
+  deshacer: () => void
+  rehacer: () => void
+  /** deja solo el estado actual en el historial */
+  limpiarHistorial: () => void
+}
+
 export type NivelContraste = 'AAA' | 'AA' | 'AA (texto grande)' | 'Insuficiente'
 
 export interface ResultadoContraste {
   ratio: number
   nivel: NivelContraste
+}
+
+/** Par de colores de una paleta que no alcanza el contraste mínimo. */
+export interface ParContraste {
+  texto: string
+  fondo: string
+  resultado: ResultadoContraste
+}
+
+/** Colores que usa la vista previa de una paleta aplicada. */
+export interface RolesVistaPaleta {
+  fondo: string
+  texto: string
+  superficie: string
+  textoSuperficie: string
+  acento: string
+  textoAcento: string
 }
 
 export interface Opcion {
