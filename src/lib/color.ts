@@ -72,6 +72,19 @@ export function hsvAHex({ h, s, v }: Hsv): string {
 }
 
 /**
+ * Lleva un hex válido (`#rgb` o `#rrggbb`, con o sin `#`) a la forma canónica
+ * `#rrggbb`; null si no es hexadecimal.
+ */
+export function normalizarHex(color: string): string | null {
+  const rgb = parseHex(color)
+  if (!rgb) return null
+
+  return `#${[rgb.r, rgb.g, rgb.b]
+    .map((canal) => canal.toString(16).padStart(2, '0'))
+    .join('')}`
+}
+
+/**
  * `#rgb`/`#rrggbb` a HSV, o null si el color no es hexadecimal.
  */
 export function hexAHsv(color: string): Hsv | null {

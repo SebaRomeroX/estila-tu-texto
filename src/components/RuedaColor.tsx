@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import type {
   ChangeEvent,
   CSSProperties,
@@ -6,7 +6,13 @@ import type {
   PointerEvent,
 } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
-import { hexAHsv, hsvAHex, posicionARueda, ruedaAPosicion } from '../lib/color'
+import {
+  hexAHsv,
+  hsvAHex,
+  normalizarHex,
+  posicionARueda,
+  ruedaAPosicion,
+} from '../lib/color'
 import type { Hsv } from '../types'
 
 interface Props {
@@ -25,6 +31,13 @@ const HSV_POR_DEFECTO: Hsv = { h: 0, s: 1, v: 1 }
 export const RuedaColor = ({ color, onCambiarColor }: Props) => {
   const { t } = useContext(IdiomaContext)
   const arrastrando = useRef(false)
+  // el texto del hex se edita libremente y se confirma al salir o con Enter:
+  // así escribir "#ff0" no dispara colores intermedios en el disco
+  const [hex, setHex] = useState(color.toUpperCase())
+
+  useEffect(() => {
+    setHex(color.toUpperCase())
+  }, [color])
 
   const actual = hexAHsv(color) ?? HSV_POR_DEFECTO
   // con brillo 0 el hex no guarda matiz ni saturación: se conserva el último
@@ -116,6 +129,23 @@ export const RuedaColor = ({ color, onCambiarColor }: Props) => {
     )
   }
 
+  // aplica el hex escrito si es válido; si no, vuelve al color vigente
+  function confirmarHex() {
+    const normalizado = normalizarHex(hex)
+    if (normalizado) onCambiarColor(normalizado)
+    else setHex(color.toUpperCase())
+  }
+
+  function alPresionarHex(evento: KeyboardEvent<HTMLInputElement>) {
+    if (evento.key === 'Enter') {
+      confirmarHex()
+      evento.currentTarget.blur()
+    } else if (evento.key === 'Escape') {
+      setHex(color.toUpperCase())
+      evento.currentTarget.blur()
+    }
+  }
+
   return (
     <div className='rueda-color-grupo'>
       <div
@@ -169,6 +199,32 @@ export const RuedaColor = ({ color, onCambiarColor }: Props) => {
             background: `linear-gradient(90deg, #000, ${colorPuro})`,
           }}
           onChange={alCambiarBrillo}
+        />
+      </div>
+
+      <div className='color-base-manual'>
+        <input
+          id='paleta-color-nativo'
+          type='color'
+          value={color}
+          aria-label={t('Elegir color base')}
+          onChange={(e) => onCambiarColor(e.target.value)}
+        />
+        <span className='paleta-hex-etiqueta' aria-hidden='true'>
+          HEX
+        </span>
+        <input
+          id='paleta-hex'
+          className='paleta-hex'
+          type='text'
+          value={hex}
+          maxLength={7}
+          spellCheck={false}
+          autoComplete='off'
+          aria-label={t('Color base hexadecimal')}
+          onChange={(e) => setHex(e.target.value)}
+          onBlur={confirmarHex}
+          onKeyDown={alPresionarHex}
         />
       </div>
     </div>

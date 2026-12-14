@@ -170,4 +170,61 @@ describe('RuedaColor', () => {
 
     expect(screen.getByTestId('color-actual')).toHaveTextContent('#80ff00')
   })
+
+  it('escribe el hex a mano y lo aplica al salir del campo', () => {
+    montarRueda()
+    const hex = screen.getByLabelText('Color base hexadecimal')
+
+    expect(hex).toHaveValue('#FF0000')
+
+    fireEvent.change(hex, { target: { value: '#0f0' } })
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#ff0000')
+
+    fireEvent.blur(hex)
+
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#00ff00')
+    expect(hex).toHaveValue('#00FF00')
+  })
+
+  it('aplica el hex con Enter y descarta el inválido al salir', () => {
+    montarRueda()
+    const hex = screen.getByLabelText('Color base hexadecimal')
+
+    fireEvent.change(hex, { target: { value: '0000FF' } })
+    fireEvent.keyDown(hex, { key: 'Enter' })
+
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#0000ff')
+
+    fireEvent.change(hex, { target: { value: 'azul' } })
+    fireEvent.blur(hex)
+
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#0000ff')
+    expect(hex).toHaveValue('#0000FF')
+  })
+
+  it('restaura el hex vigente con Escape', () => {
+    montarRueda()
+    const hex = screen.getByLabelText('Color base hexadecimal')
+
+    fireEvent.change(hex, { target: { value: '#123456' } })
+    fireEvent.keyDown(hex, { key: 'Escape' })
+
+    expect(hex).toHaveValue('#FF0000')
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#ff0000')
+  })
+
+  it('sincroniza el hex con el disco y con el input nativo', () => {
+    const rueda = montarRueda()
+    const hex = screen.getByLabelText('Color base hexadecimal')
+
+    fireEvent.keyDown(rueda, { key: 'ArrowRight' })
+    expect(hex).toHaveValue('#FF0800')
+
+    fireEvent.change(screen.getByLabelText('Elegir color base'), {
+      target: { value: '#00ff00' },
+    })
+
+    expect(screen.getByTestId('color-actual')).toHaveTextContent('#00ff00')
+    expect(hex).toHaveValue('#00FF00')
+  })
 })

@@ -1,4 +1,4 @@
-import { parseHex } from './contraste'
+import { normalizarHex } from './color'
 import {
   CLAVE_PALETA_ACTUAL,
   CLAVE_PALETAS,
@@ -38,14 +38,7 @@ function esArmonia(valor: unknown): valor is Armonia {
 function normalizarColor(valor: unknown): string | null {
   if (typeof valor !== 'string') return null
 
-  const rgb = parseHex(valor)
-  if (!rgb) return null
-
-  const hex = [rgb.r, rgb.g, rgb.b]
-    .map((canal) => canal.toString(16).padStart(2, '0'))
-    .join('')
-
-  return `#${hex}`
+  return normalizarHex(valor)
 }
 
 /**

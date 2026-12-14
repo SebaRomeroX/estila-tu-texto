@@ -210,8 +210,8 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
         tarjetas de color y salida CSS.
     [ ] Chequeo de contraste WCAG entre los colores de la paleta, con matriz
         de pares y avisos; reutilizar `lib/contraste`.
-    [ ] Edición manual del hex del color base (hoy solo se elige en el disco),
-        con el mismo input nativo que usa el editor de texto.
+    [x] Edición manual del hex del color base, con el mismo input nativo que
+        usa el editor de texto.
     [ ] Guardado con estado "sin cambios" (botón deshabilitado) y aviso al
         reemplazar una paleta existente por nombre, como en los temas.
 
@@ -314,6 +314,14 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-14 — Edición manual del hex del color base.
+  Debajo del disco aparece el input nativo de color y un campo de texto con
+  el hex. El texto se edita libremente y se aplica al salir o con Enter; un
+  valor inválido se descarta y Escape restaura el vigente, así escribir un
+  hex parcial no mueve el disco a colores intermedios. `normalizarHex` en
+  `lib/color` centraliza la forma canónica y `paletasGuardadas` lo reutiliza
+  al sanear. Tests de lib y componente.
 
 2026-12-14 — Presets curados y restablecer la paleta.
   El constructor suma un selector con paletas curadas (Clásico, Océano,

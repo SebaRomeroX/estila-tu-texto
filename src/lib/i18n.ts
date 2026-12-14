@@ -33,6 +33,8 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Atardecer: 'Sunset',
   Monocromo: 'Monochrome',
   'Color base': 'Base color',
+  'Elegir color base': 'Pick base color',
+  'Color base hexadecimal': 'Base color hex',
   Seleccionado: 'Selected',
   Complementario: 'Complementary',
   Armonía: 'Harmony',

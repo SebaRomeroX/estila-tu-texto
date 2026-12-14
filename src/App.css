@@ -1218,6 +1218,47 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* color base manual: swatch nativo + hex editable, misma altura que un input */
+.color-base-manual {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.color-base-manual input[type='color'] {
+  flex: none;
+  width: 3.25rem;
+  height: var(--alto-control);
+  padding: 0.2em;
+  box-sizing: border-box;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background-color: var(--color-superficie);
+  font-size: 1rem;
+}
+
+.paleta-hex-etiqueta {
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.paleta-hex {
+  flex: 1;
+  min-width: 0;
+  height: var(--alto-control);
+  padding: 0.25em 0.55em;
+  box-sizing: border-box;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  font-family: var(--fuente-mono);
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
 .colores-paleta {
   display: flex;
   flex-direction: column;

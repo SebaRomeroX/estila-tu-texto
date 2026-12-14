@@ -3,9 +3,24 @@ import {
   coloresArmonia,
   hexAHsv,
   hsvAHex,
+  normalizarHex,
   posicionARueda,
   ruedaAPosicion,
 } from './color'
+
+describe('normalizarHex', () => {
+  it('completa el hex corto y devuelve la forma canónica', () => {
+    expect(normalizarHex('#0f0')).toBe('#00ff00')
+    expect(normalizarHex('FF0000')).toBe('#ff0000')
+    expect(normalizarHex('#A1B2C3')).toBe('#a1b2c3')
+  })
+
+  it('devuelve null para valores que no son hex', () => {
+    expect(normalizarHex('azul')).toBeNull()
+    expect(normalizarHex('#12345')).toBeNull()
+    expect(normalizarHex('')).toBeNull()
+  })
+})
 
 describe('hsvAHex', () => {
   it('convierte los matices primarios y secundarios', () => {
