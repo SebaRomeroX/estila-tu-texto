@@ -11,22 +11,71 @@ import type { Armonia, PaletaGuardada } from '../types'
 interface MuestraProps {
   etiqueta: string
   color: string
-  /** color con el mismo matiz a pleno brillo; pinta el degradado del control */
+  /** color con el mismo matiz a pleno brillo; pinta los degradados */
   colorPuro?: string
   /** si se pasa, el color generado tiene brillo propio ajustable */
   alCambiarBrillo?: (brillo: number) => void
+  /** si se pasa, el color generado tiene saturación propia ajustable */
+  alCambiarSaturacion?: (saturacion: number) => void
 }
+
+interface AjusteProps {
+  etiqueta: string
+  ariaLabel: string
+  ariaValueText: string
+  valor: number
+  gradiente: string
+  alCambiar: (valor: number) => void
+}
+
+/** Fila etiqueta + slider + valor de un ajuste de la tarjeta de color. */
+const Ajuste = ({
+  etiqueta,
+  ariaLabel,
+  ariaValueText,
+  valor,
+  gradiente,
+  alCambiar,
+}: AjusteProps) => (
+  <div className='color-tarjeta-ajuste'>
+    <span className='color-tarjeta-ajuste-etiqueta' aria-hidden='true'>
+      {etiqueta}
+    </span>
+    <input
+      className='rango-brillo'
+      type='range'
+      min={0}
+      max={100}
+      step={1}
+      value={valor}
+      aria-label={ariaLabel}
+      aria-valuetext={ariaValueText}
+      style={{ background: gradiente }}
+      onChange={(e) => alCambiar(Number(e.target.value) / 100)}
+    />
+    <span className='color-tarjeta-ajuste-valor' aria-hidden='true'>
+      {valor}%
+    </span>
+  </div>
+)
 
 const Muestra = ({
   etiqueta,
   color,
   colorPuro,
   alCambiarBrillo,
+  alCambiarSaturacion,
 }: MuestraProps) => {
   const { t } = useContext(IdiomaContext)
   const hsv = hexAHsv(color) ?? { h: 0, s: 1, v: 1 }
   const brillo = Math.round(hsv.v * 100)
+  const saturacion = Math.round(hsv.s * 100)
+  // matiz de referencia a pleno brillo: aunque el color esté oscuro o
+  // desaturado, los degradados conservan el tono de la armonía
   const degradado = colorPuro ?? hsvAHex({ ...hsv, v: 1 })
+  const hsvPuro = hexAHsv(degradado) ?? hsv
+  const sinSaturacion = hsvAHex({ ...hsvPuro, s: 0, v: hsv.v })
+  const saturado = hsvAHex({ ...hsvPuro, s: 1, v: hsv.v })
 
   return (
     <div className='color-tarjeta'>
@@ -41,26 +90,25 @@ const Muestra = ({
           <code>{color.toUpperCase()}</code>
         </span>
       </div>
-      {alCambiarBrillo && (
-        <div className='color-tarjeta-brillo'>
-          <input
-            className='rango-brillo'
-            type='range'
-            min={0}
-            max={100}
-            step={1}
-            value={brillo}
-            aria-label={t('Brillo de {nombre}', { nombre: etiqueta })}
-            aria-valuetext={t('Brillo {valor}%', { valor: brillo })}
-            style={{
-              background: `linear-gradient(90deg, #000, ${degradado})`,
-            }}
-            onChange={(e) => alCambiarBrillo(Number(e.target.value) / 100)}
+      {alCambiarBrillo && alCambiarSaturacion && (
+        <>
+          <Ajuste
+            etiqueta={t('Brillo')}
+            ariaLabel={t('Brillo de {nombre}', { nombre: etiqueta })}
+            ariaValueText={t('Brillo {valor}%', { valor: brillo })}
+            valor={brillo}
+            gradiente={`linear-gradient(90deg, #000, ${degradado})`}
+            alCambiar={alCambiarBrillo}
           />
-          <span className='color-tarjeta-brillo-valor' aria-hidden='true'>
-            {brillo}%
-          </span>
-        </div>
+          <Ajuste
+            etiqueta={t('Saturación')}
+            ariaLabel={t('Saturación de {nombre}', { nombre: etiqueta })}
+            ariaValueText={t('Saturación {valor}%', { valor: saturacion })}
+            valor={saturacion}
+            gradiente={`linear-gradient(90deg, ${sinSaturacion}, ${saturado})`}
+            alCambiar={alCambiarSaturacion}
+          />
+        </>
       )}
     </div>
   )
@@ -78,6 +126,7 @@ export const ConstructorPaletas = () => {
     cambiarColor,
     cambiarArmonia,
     cambiarBrilloGenerado,
+    cambiarSaturacionGenerado,
     guardarActual,
     aplicar,
     eliminar,
@@ -153,6 +202,9 @@ export const ConstructorPaletas = () => {
               colorPuro={generadosPuros[indice]}
               alCambiarBrillo={(brillo) =>
                 cambiarBrilloGenerado(indice, brillo)
+              }
+              alCambiarSaturacion={(saturacion) =>
+                cambiarSaturacionGenerado(indice, saturacion)
               }
             />
           ))}

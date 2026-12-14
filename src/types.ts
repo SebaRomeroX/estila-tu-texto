@@ -181,6 +181,11 @@ export interface PaletaActual {
    * `null` o ausente = hereda el brillo del color base.
    */
   brillos?: Array<number | null>
+  /**
+   * Saturación (0-1) propia de cada color generado, en el orden de la armonía.
+   * `null` o ausente = hereda la saturación del color base.
+   */
+  saturaciones?: Array<number | null>
 }
 
 /** Paleta guardada con nombre en este navegador. */
@@ -198,6 +203,8 @@ export interface ContextoPaletas {
   cambiarArmonia: (armonia: Armonia) => void
   /** brillo 0-1 de un color generado; null/ausente hereda el del base */
   cambiarBrilloGenerado: (indice: number, brillo: number) => void
+  /** saturación 0-1 de un color generado; null/ausente hereda la del base */
+  cambiarSaturacionGenerado: (indice: number, saturacion: number) => void
   /** guarda la paleta activa; devuelve el nombre o null si está vacío */
   guardarActual: (nombre: string) => string | null
   aplicar: (paleta: PaletaGuardada) => void

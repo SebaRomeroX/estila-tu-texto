@@ -18,6 +18,21 @@ interface ParametrosPaletasProvider {
 }
 
 /**
+ * Devuelve una copia de la lista de ajustes (brillos o saturaciones) con el
+ * valor del índice indicado. Los huecos intermedios heredan del color base.
+ */
+function conAjusteEn(
+  lista: Array<number | null> | undefined,
+  indice: number,
+  valor: number,
+): Array<number | null> {
+  const ajustes = [...(lista ?? [])]
+  while (ajustes.length < indice) ajustes.push(null)
+  ajustes[indice] = Math.min(1, Math.max(0, valor))
+  return ajustes
+}
+
+/**
  * Estado compartido de paletas: borrador activo y lista guardada. Se monta en
  * la raíz para que el editor de texto y el constructor vean lo mismo.
  */
@@ -53,13 +68,17 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
   }
 
   function cambiarBrilloGenerado(indice: number, brillo: number) {
-    setPaletaActual((prev) => {
-      const brillos = [...(prev.brillos ?? [])]
-      while (brillos.length < indice) brillos.push(null)
-      brillos[indice] = Math.min(1, Math.max(0, brillo))
+    setPaletaActual((prev) => ({
+      ...prev,
+      brillos: conAjusteEn(prev.brillos, indice, brillo),
+    }))
+  }
 
-      return { ...prev, brillos }
-    })
+  function cambiarSaturacionGenerado(indice: number, saturacion: number) {
+    setPaletaActual((prev) => ({
+      ...prev,
+      saturaciones: conAjusteEn(prev.saturaciones, indice, saturacion),
+    }))
   }
 
   function guardarActual(nombre: string): string | null {
@@ -72,6 +91,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
       paletaActual.color,
       paletaActual.armonia,
       paletaActual.brillos,
+      paletaActual.saturaciones,
     )
     guardarPaletas(nuevas)
     setPaletas(nuevas)
@@ -84,6 +104,9 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
       color: paleta.color,
       armonia: paleta.armonia,
       ...(paleta.brillos ? { brillos: [...paleta.brillos] } : {}),
+      ...(paleta.saturaciones
+        ? { saturaciones: [...paleta.saturaciones] }
+        : {}),
     })
   }
 
@@ -102,6 +125,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
         cambiarColor,
         cambiarArmonia,
         cambiarBrilloGenerado,
+        cambiarSaturacionGenerado,
         guardarActual,
         aplicar,
         eliminar,

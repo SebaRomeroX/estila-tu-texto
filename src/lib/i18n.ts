@@ -48,6 +48,9 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Brillo: 'Brightness',
   'Brillo {valor}%': 'Brightness {valor}%',
   'Brillo de {nombre}': 'Brightness of {nombre}',
+  Saturación: 'Saturation',
+  'Saturación {valor}%': 'Saturation {valor}%',
+  'Saturación de {nombre}': 'Saturation of {nombre}',
   'Matiz {matiz}°, saturación {saturacion}%':
     'Hue {matiz}°, saturation {saturacion}%',
   'Hecho con ❤ por': 'Made with ❤ by',

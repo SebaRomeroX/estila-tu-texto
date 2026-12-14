@@ -288,6 +288,32 @@ test('cada color generado ajusta su brillo por separado', async ({ page }) => {
   expect(await page.getByLabel('Brillo de Triádico 2').inputValue()).toBe('100')
 })
 
+test('cada color generado ajusta su saturación por separado', async ({
+  page,
+}) => {
+  await abrirApp(page)
+
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await page.getByLabel('Armonía').selectOption('triadico')
+
+  const salida = page.locator('article.salida-codigo')
+  const primerColor = page.getByLabel('Saturación de Triádico 1')
+  expect(await primerColor.inputValue()).toBe('100')
+
+  await primerColor.fill('0')
+
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-triada-1: #FFFFFF;',
+  )
+  await expect(salida.locator('pre')).toContainText(
+    '--color-triada-2: #0000FF;',
+  )
+  expect(await page.getByLabel('Saturación de Triádico 2').inputValue()).toBe(
+    '100',
+  )
+})
+
 test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {
   await abrirApp(page)
 

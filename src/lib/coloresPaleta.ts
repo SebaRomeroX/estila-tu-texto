@@ -4,26 +4,40 @@
 import { coloresArmonia, hexAHsv, hsvAHex } from './color'
 import type { PaletaActual } from '../types'
 
-/**
- * Aplica un brillo (0-1) a un color conservando su matiz y saturación. Si el
- * color no es hexadecimal se devuelve sin cambios.
- */
-export function colorConBrillo(color: string, brillo: number): string {
-  const hsv = hexAHsv(color)
-  if (!hsv) return color
-
-  return hsvAHex({ ...hsv, v: brillo })
+/** Ajustes propios de un color generado; los ausentes se heredan del base. */
+export interface AjustesColor {
+  /** saturación 0-1 (proximidad al centro del disco) */
+  s?: number
+  /** brillo 0-1 */
+  v?: number
 }
 
 /**
- * Colores generados por la armonía, con el brillo propio de cada uno cuando
- * el usuario lo ajustó; si no, heredan el brillo del color base.
+ * Aplica saturación y/o brillo (0-1) a un color conservando su matiz. Si el
+ * color no es hexadecimal se devuelve sin cambios.
+ */
+export function colorConAjustes(color: string, ajustes: AjustesColor): string {
+  const hsv = hexAHsv(color)
+  if (!hsv) return color
+
+  return hsvAHex({
+    ...hsv,
+    ...(ajustes.s == null ? {} : { s: ajustes.s }),
+    ...(ajustes.v == null ? {} : { v: ajustes.v }),
+  })
+}
+
+/**
+ * Colores generados por la armonía, con la saturación y el brillo propios de
+ * cada uno cuando el usuario los ajustó; si no, heredan los del color base.
  */
 export function coloresGenerados(paleta: PaletaActual): string[] {
-  return coloresArmonia(paleta.color, paleta.armonia).map((color, indice) => {
-    const brillo = paleta.brillos?.[indice]
-    return brillo == null ? color : colorConBrillo(color, brillo)
-  })
+  return coloresArmonia(paleta.color, paleta.armonia).map((color, indice) =>
+    colorConAjustes(color, {
+      s: paleta.saturaciones?.[indice] ?? undefined,
+      v: paleta.brillos?.[indice] ?? undefined,
+    }),
+  )
 }
 
 /**
