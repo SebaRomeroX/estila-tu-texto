@@ -11,7 +11,7 @@ Este archivo es la memoria viva del proyecto. Acá viven:
 Regla de oro: si una decisión no está acá, todavía no es una decisión.
 Si algo cambia, se edita el archivo en el mismo commit que el cambio.
 
-Última actualización: 2026-12-07
+Última actualización: 2026-12-13
 Rama de trabajo: dev
 Versión pública: 0.1.0 (main)
 
@@ -26,7 +26,7 @@ está resuelto en la versión 0.1.0.
 Evolución:
   1. Texto (hecho) — tipografía, formato, bloque y efectos, con snippet
      listo para usar.
-  2. Paletas de color (siguiente) — constructor de paletas para la app.
+  2. Paletas de color (en curso) — constructor de paletas para la app.
   3. Más adelante — otros elementos/componentes, reutilizando la misma base
      (modelo de estilos, preview, snippet y exportaciones).
 
@@ -118,16 +118,18 @@ sosteniendo esa expansión.
 
 Arquitectura:
   - React 19 + Vite, sin router ni state manager externo.
-  - Estado único de estilos en contexto (`EstilosProvider`), idioma aparte
-    (`IdiomaProvider`), persistencia en localStorage.
-  - `src/lib/` concentra estilos, contraste, snippet, formato por tramos,
-    presets, compartir por URL, exportación e i18n, todo con tests.
-  - Tres salidas desde el mismo modelo: preview, código (con resaltado y
-    números de línea) y PNG.
+  - Estado único de estilos (`EstilosProvider`) y de paletas
+    (`PaletasProvider`) en contexto; idioma aparte (`IdiomaProvider`);
+    persistencia en localStorage.
+  - `src/lib/` concentra estilos, color, contraste, snippet, formato por
+    tramos, presets, paletas, compartir por URL, exportación e i18n, todo con
+    tests.
+  - Salidas desde el mismo modelo: en texto, preview, código (con resaltado y
+    números de línea) y PNG; en paletas, preview de colores y CSS.
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 308 tests de Vitest + 14 e2e de Playwright.
+  - 407 tests de Vitest + 19 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -192,6 +194,58 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
       (se asume que sí, ya existe `lib/contraste`).
 
   Criterios de aceptación: se completan cuando el alcance esté definido.
+
+  Brecha con `Estilar texto` (paridad pendiente, orden propuesto):
+    Estas features ya existen del lado de texto y en paletas faltan o están
+    incompletas. No es una lista cerrada: cada una necesita su recorte.
+
+    [ ] Presets de paleta curados + opción "Personalizado" + restablecer la
+        paleta por defecto (hoy solo se puede borrar todo desde el footer).
+    [ ] Deshacer/rehacer del borrador (disco, armonía, brillos y
+        saturaciones) con historial de sesión y coalescencia al arrastrar,
+        como en `EstilosProvider`.
+    [ ] Compartir una paleta por enlace (hash de la URL) con el mismo criterio
+        que texto+estilos: aplicar al abrir y limpiar el hash.
+    [ ] Vista previa de la paleta aplicada y descarga PNG; hoy solo hay
+        tarjetas de color y salida CSS.
+    [ ] Chequeo de contraste WCAG entre los colores de la paleta, con matriz
+        de pares y avisos; reutilizar `lib/contraste`.
+    [ ] Edición manual del hex del color base (hoy solo se elige en el disco),
+        con el mismo input nativo que usa el editor de texto.
+    [ ] Guardado con estado "sin cambios" (botón deshabilitado) y aviso al
+        reemplazar una paleta existente por nombre, como en los temas.
+
+  Propuestas nuevas para paletas (no vienen de texto; requieren aprobación):
+    Prioridad alta (más valor de sistema):
+    - Roles semánticos: base, fondo, superficie, texto, acento y borde.
+      Asignarlos desde la paleta y exportarlos con nombres estables
+      (`--color-fondo`, `--color-texto`, ...); después, aplicarlos al editor
+      de texto en un clic.
+    - Escalas tonales por color (tints/shades tipo 50–900) para design
+      systems, derivadas del mismo HSV y con reglas de contraste.
+    - Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
+      filtros de armonía y contraste mínimo.
+    Prioridad media:
+    - Más armonías: split-complementaria, tétrada/cuadrada, monocromática y
+      pasos configurables (hoy son fijos).
+    - Importar/exportar: pegar listas de hex o variables CSS; exportar JSON
+      de tokens, SCSS y variante oscura; copiar cada color en HEX/RGB/HSL.
+    - Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
+      código) y comparador A/B de paletas.
+    - Extraer una paleta desde una imagen (canvas nativo, sin dependencia;
+      costo en UI y tests).
+    Prioridad baja (evaluar después):
+    - Simulación de daltonismo (protanopia, deuteranopia, tritanopia).
+    - Favoritos, búsqueda y orden manual cuando haya muchas paletas (hoy el
+      tope es 50 y la lista es cronológica).
+    - Actualizar una paleta guardada desde el borrador sin tener que
+      guardarla con otro nombre.
+
+  Regla para elegir el próximo paso: primero paridad con texto y roles
+  semánticos (lo que habilita estilar componentes), después adornos. Cada
+  propuesta debe mantener la lógica pura en `src/lib`, cobertura 100%, ES/EN,
+  persistencia local y salida CSS; si necesita backend o una dependencia
+  nueva, se discute aparte (sección 4).
 
 Candidatos para bundles posteriores (requieren aprobación explícita; ninguno
 está comprometido):
