@@ -9,7 +9,11 @@ import {
   NOMBRES_ARMONIA,
   PALETA_POR_DEFECTO,
 } from '../lib/paletasGuardadas'
-import { PRESETS_PALETA, presetPaletaActivo } from '../lib/presetsPaleta'
+import {
+  esMismaPaleta,
+  PRESETS_PALETA,
+  presetPaletaActivo,
+} from '../lib/presetsPaleta'
 import { RuedaColor } from './RuedaColor'
 import type { Armonia, PaletaGuardada } from '../types'
 
@@ -151,9 +155,20 @@ export const ConstructorPaletas = () => {
   const numeroPaleta = paletas.length + 1
   const valorNombre =
     nombreNuevo ?? `${numeroPaleta}. ${color.toUpperCase()} · ${nombreArmonia}`
+  // la última paleta guardada (o los defaults) es la frontera: guardar solo
+  // tiene sentido cuando el borrador ya no coincide con ella
+  const referencia = paletas[paletas.length - 1]
+  const hayCambios = !esMismaPaleta(paleta, referencia ?? PALETA_POR_DEFECTO)
+  const nombreLimpio = valorNombre.trim()
+  const puedeGuardar = hayCambios && nombreLimpio !== ''
+  const reemplaza = paletas.some(
+    ({ nombre }) => nombre.toLowerCase() === nombreLimpio.toLowerCase(),
+  )
 
   function guardarPaleta(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (!puedeGuardar) return
+
     const nombre = guardarActual(valorNombre)
     if (!nombre) return
 
@@ -267,13 +282,25 @@ export const ConstructorPaletas = () => {
               onClick={(e) => e.currentTarget.select()}
             />
           </label>
-          <button type='submit' className='guardar-paleta-boton'>
+          <button
+            type='submit'
+            className='guardar-paleta-boton'
+            disabled={!puedeGuardar}
+          >
             {t('Guardar')}
           </button>
           <span className='sr-only' role='status' aria-live='polite'>
             {mensaje}
           </span>
         </form>
+        {reemplaza && hayCambios && (
+          <p className='aviso-reemplazo' role='status'>
+            <span aria-hidden='true'>⚠ </span>
+            {t('Ya existe una paleta «{nombre}»; guardar la reemplaza.', {
+              nombre: nombreLimpio,
+            })}
+          </p>
+        )}
         {paletas.length > 0 && (
           <ul className='lista-paletas'>
             {paletas.map((guardada) => (

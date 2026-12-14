@@ -1357,6 +1357,13 @@ textarea:focus-visible {
   opacity: 0.8;
 }
 
+/* aviso al guardar con un nombre existente: advierte sin bloquear */
+.aviso-reemplazo {
+  margin: 0.7em 0 0;
+  font-size: 0.9em;
+  color: #e0b45c;
+}
+
 .lista-paletas {
   display: flex;
   flex-wrap: wrap;

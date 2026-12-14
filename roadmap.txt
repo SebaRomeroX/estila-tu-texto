@@ -212,7 +212,7 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
         de pares y avisos; reutilizar `lib/contraste`.
     [x] Edición manual del hex del color base, con el mismo input nativo que
         usa el editor de texto.
-    [ ] Guardado con estado "sin cambios" (botón deshabilitado) y aviso al
+    [x] Guardado con estado "sin cambios" (botón deshabilitado) y aviso al
         reemplazar una paleta existente por nombre, como en los temas.
 
   Propuestas nuevas para paletas (no vienen de texto; requieren aprobación):
@@ -314,6 +314,14 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-14 — Guardado solo cuando hay cambios.
+  El botón "Guardar" queda deshabilitado mientras el borrador coincida con la
+  última paleta guardada (o con los defaults) y avisa en línea cuando el
+  nombre escrito reemplaza una paleta existente, comparando sin distinguir
+  mayúsculas; guardar con ese nombre reemplaza, no duplica. La comparación
+  reutiliza `esMismaPaleta` para incluir color, armonía y ajustes por color.
+  Tests de componente.
 
 2026-12-14 — Edición manual del hex del color base.
   Debajo del disco aparece el input nativo de color y un campo de texto con

@@ -199,6 +199,46 @@ describe('ConstructorPaletas', () => {
     expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
   })
 
+  it('deshabilita guardar mientras no haya cambios', () => {
+    renderConstructor()
+    const boton = screen.getByRole('button', { name: 'Guardar' })
+
+    expect(boton).toBeDisabled()
+
+    elegirArmonia('triadico')
+    expect(boton).toBeEnabled()
+
+    guardarConNombre('Fuego')
+    expect(boton).toBeDisabled()
+  })
+
+  it('avisa cuando el nombre reemplaza una paleta existente', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+    guardarConNombre('Fuego')
+
+    fireEvent.change(screen.getByLabelText('Color base hexadecimal'), {
+      target: { value: '#00ff00' },
+    })
+    fireEvent.blur(screen.getByLabelText('Color base hexadecimal'))
+    fireEvent.change(screen.getByLabelText('Guardar paleta actual'), {
+      target: { value: 'fuego' },
+    })
+
+    expect(
+      screen.getByText('Ya existe una paleta «fuego»; guardar la reemplaza.'),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    const guardadas = JSON.parse(localStorage.getItem(CLAVE_PALETAS))
+    expect(guardadas).toHaveLength(1)
+    expect(guardadas[0]).toMatchObject({ nombre: 'fuego', color: '#00ff00' })
+    expect(
+      screen.queryByText('Ya existe una paleta «fuego»; guardar la reemplaza.'),
+    ).not.toBeInTheDocument()
+  })
+
   it('guarda, aplica y elimina una paleta', () => {
     renderConstructor()
     elegirArmonia('triadico')
