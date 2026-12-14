@@ -53,6 +53,17 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Colores de la paleta seleccionada': 'Colors from the selected palette',
   'Usar {color} en {campo}': 'Use {color} for {campo}',
   'Código de la paleta': 'Palette code',
+  'Vista previa de la paleta': 'Palette preview',
+  'Vista previa de la paleta aplicada': 'Preview of the applied palette',
+  'Tu paleta en contexto': 'Your palette in context',
+  'Así se ven los colores de tu paleta en una interfaz real.':
+    'This is how your palette colors look in a real interface.',
+  Marca: 'Brand',
+  Ejemplo: 'Example',
+  Tarjeta: 'Card',
+  'Superficie con el segundo color de la paleta.':
+    'Surface using the second palette color.',
+  'Botón de ejemplo': 'Sample button',
   'Descargar .css': 'Download .css',
   'Armonía: {armonia}': 'Harmony: {armonia}',
   Brillo: 'Brightness',
@@ -69,12 +80,10 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Base: 'Base',
   '{texto} sobre {fondo}: {ratio}:1, {nivel}':
     '{texto} on {fondo}: {ratio}:1, {nivel}',
-  'Todos los pares alcanzan AA (4.5:1).':
-    'Every pair reaches AA (4.5:1).',
+  'Todos los pares alcanzan AA (4.5:1).': 'Every pair reaches AA (4.5:1).',
   '{cantidad} pares no alcanzan AA (4.5:1).':
     '{cantidad} pairs do not reach AA (4.5:1).',
-  '1 par no alcanza AA (4.5:1).':
-    '1 pair does not reach AA (4.5:1).',
+  '1 par no alcanza AA (4.5:1).': '1 pair does not reach AA (4.5:1).',
   'Matiz {matiz}°, saturación {saturacion}%':
     'Hue {matiz}°, saturation {saturacion}%',
   'Hecho con ❤ por': 'Made with ❤ by',

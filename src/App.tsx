@@ -3,6 +3,7 @@ import './App.css'
 import { BarraLateral } from './components/BarraLateral'
 import { ConstructorPaletas } from './components/ConstructorPaletas'
 import { StyleEditor } from './components/style_editor/StyleEditor'
+import { VistaPaleta } from './components/VistaPaleta'
 import { Visualizador } from './components/Visualizador'
 import { EstilosContext } from './context/estilosContext'
 import { IdiomaContext } from './context/idiomaContext'
@@ -40,14 +41,10 @@ const SalidaPaleta = lazy(() =>
 
 const App = () => {
   const { aplicarEstilos, limpiarHistorial } = useContext(EstilosContext)
-  const {
-    deshacer: deshacerEstilos,
-    rehacer: rehacerEstilos,
-  } = useContext(EstilosContext)
-  const {
-    deshacer: deshacerPaleta,
-    rehacer: rehacerPaleta,
-  } = useContext(PaletasContext)
+  const { deshacer: deshacerEstilos, rehacer: rehacerEstilos } =
+    useContext(EstilosContext)
+  const { deshacer: deshacerPaleta, rehacer: rehacerPaleta } =
+    useContext(PaletasContext)
   const { idioma, t } = useContext(IdiomaContext)
   const [pantalla, setPantalla] = useState<Pantalla>('texto')
   const [mensajeBorrado, setMensajeBorrado] = useState('')
@@ -102,13 +99,7 @@ const App = () => {
 
     window.addEventListener('keydown', alPresionar)
     return () => window.removeEventListener('keydown', alPresionar)
-  }, [
-    pantalla,
-    deshacerEstilos,
-    rehacerEstilos,
-    deshacerPaleta,
-    rehacerPaleta,
-  ])
+  }, [pantalla, deshacerEstilos, rehacerEstilos, deshacerPaleta, rehacerPaleta])
 
   // el texto se guarda en cada edición; el aviso de privacidad está en el
   // footer (se guarda solo en este navegador, no se envía a ningún lado)
@@ -191,6 +182,7 @@ const App = () => {
           ) : (
             <>
               <ConstructorPaletas />
+              <VistaPaleta />
               <Suspense
                 fallback={
                   <p className='salida-codigo cargando-codigo' role='status'>

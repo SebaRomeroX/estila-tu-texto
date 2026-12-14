@@ -2,11 +2,7 @@ import { useContext } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
 import { coloresDePaleta } from '../lib/coloresPaleta'
-import {
-  MINIMO_AA,
-  matrizContraste,
-  paresBajos,
-} from '../lib/contrastePaleta'
+import { MINIMO_AA, matrizContraste, paresBajos } from '../lib/contrastePaleta'
 import { NOMBRES_ARMONIA } from '../lib/paletasGuardadas'
 
 /**
@@ -24,11 +20,11 @@ export const ContrastePaleta = () => {
   const generados = colores.length - 1
   const etiquetas = [
     t('Base'),
-    ...colores.slice(1).map((_, indice) =>
-      generados > 1
-        ? `${nombreArmonia} ${indice + 1}`
-        : nombreArmonia,
-    ),
+    ...colores
+      .slice(1)
+      .map((_, indice) =>
+        generados > 1 ? `${nombreArmonia} ${indice + 1}` : nombreArmonia,
+      ),
   ]
   const resumen =
     bajos.length === 0
@@ -91,15 +87,12 @@ export const ContrastePaleta = () => {
                       className={bajo ? 'contraste-celda-baja' : undefined}
                       aria-label={
                         resultado
-                          ? t(
-                              '{texto} sobre {fondo}: {ratio}:1, {nivel}',
-                              {
-                                texto: etiquetas[fila],
-                                fondo: etiquetas[columna],
-                                ratio: resultado.ratio.toFixed(2),
-                                nivel: t(resultado.nivel),
-                              },
-                            )
+                          ? t('{texto} sobre {fondo}: {ratio}:1, {nivel}', {
+                              texto: etiquetas[fila],
+                              fondo: etiquetas[columna],
+                              ratio: resultado.ratio.toFixed(2),
+                              nivel: t(resultado.nivel),
+                            })
                           : undefined
                       }
                     >

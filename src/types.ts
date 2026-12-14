@@ -239,6 +239,16 @@ export interface ParContraste {
   resultado: ResultadoContraste
 }
 
+/** Colores que usa la vista previa de una paleta aplicada. */
+export interface RolesVistaPaleta {
+  fondo: string
+  texto: string
+  superficie: string
+  textoSuperficie: string
+  acento: string
+  textoAcento: string
+}
+
 export interface Opcion {
   nombre: string
   contenido: string | number

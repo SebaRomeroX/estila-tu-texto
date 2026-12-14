@@ -1533,6 +1533,107 @@ textarea:focus-visible {
   background-color: var(--color-superficie-hover);
 }
 
+/* vista previa de la paleta aplicada: una interfaz de muestra que se exporta
+   como PNG. Los colores llegan por estilo en línea desde rolesVistaPaleta. */
+.vista-paleta-lienzo {
+  padding: 1.4em;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.8em;
+  font-family: var(--fuente-base);
+  overflow: hidden;
+}
+
+.vista-paleta-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding-bottom: 1em;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  font-size: 0.85em;
+}
+
+.vista-paleta-nav strong {
+  font-size: 1.1em;
+  letter-spacing: 0.04em;
+}
+
+.vista-paleta-punto {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-left: auto;
+  border-radius: 50%;
+}
+
+.vista-paleta-cuerpo {
+  max-width: 44em;
+  padding-top: 1.2em;
+}
+
+.vista-paleta-eyebrow {
+  font-size: 0.75em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.vista-paleta-cuerpo h3 {
+  margin: 0.2em 0 0.4em;
+  font-size: 1.6em;
+}
+
+.vista-paleta-texto {
+  max-width: 38ch;
+  margin-bottom: 1.2em;
+  opacity: 0.85;
+}
+
+.vista-paleta-tarjetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1em;
+}
+
+.vista-paleta-tarjeta {
+  flex: 1 1 16em;
+  padding: 1em 1.1em;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.6em;
+}
+
+.vista-paleta-tarjeta h4 {
+  margin-bottom: 0.3em;
+  font-size: 1.05em;
+}
+
+.vista-paleta-tarjeta p {
+  margin-bottom: 0.9em;
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+.vista-paleta-boton {
+  display: inline-block;
+  padding: 0.45em 0.9em;
+  border-radius: 0.4em;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.vista-paleta-muestras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+
+.vista-paleta-muestras > span {
+  width: 1.6em;
+  height: 1.6em;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.3em;
+}
+
 /* ------------------------- RESPONSIVE ------------------------- */
 
 @media (max-width: 640px) {

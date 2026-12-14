@@ -76,9 +76,9 @@ describe('esMismaPaleta', () => {
 describe('presetPaletaActivo', () => {
   it('devuelve el preset que coincide con la paleta', () => {
     expect(presetPaletaActivo({ ...PALETA_POR_DEFECTO })).toBe('clasico')
-    expect(
-      presetPaletaActivo({ color: '#0A6CFF', armonia: 'triadico' }),
-    ).toBe('oceano')
+    expect(presetPaletaActivo({ color: '#0A6CFF', armonia: 'triadico' })).toBe(
+      'oceano',
+    )
   })
 
   it('devuelve null cuando la paleta es personalizada', () => {

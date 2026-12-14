@@ -32,9 +32,7 @@ describe('ContrastePaleta', () => {
       }),
     ).toBeInTheDocument()
     // base roja y complementario cian: 2 encabezados de fila y 2 de columna
-    expect(
-      screen.getAllByRole('rowheader', { name: /Base/ }),
-    ).toHaveLength(1)
+    expect(screen.getAllByRole('rowheader', { name: /Base/ })).toHaveLength(1)
     expect(
       screen.getAllByRole('columnheader', { name: /Complementario/ }),
     ).toHaveLength(1)
@@ -47,9 +45,7 @@ describe('ContrastePaleta', () => {
   it('avisa los pares que no alcanzan AA y los lista', () => {
     renderContraste()
 
-    expect(
-      screen.getByText('1 par no alcanza AA (4.5:1).'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('1 par no alcanza AA (4.5:1).')).toBeInTheDocument()
     expect(screen.getByText('#FF0000 / #00FFFF · 3.19:1')).toBeInTheDocument()
     expect(screen.getByLabelText(/Base sobre Complementario/)).toHaveClass(
       'contraste-celda-baja',
@@ -66,9 +62,7 @@ describe('ContrastePaleta', () => {
     expect(
       screen.getByText('Todos los pares alcanzan AA (4.5:1).'),
     ).toBeInTheDocument()
-    expect(
-      screen.queryByText(/no alcanza|no alcanzan/),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByText(/no alcanza|no alcanzan/)).not.toBeInTheDocument()
   })
 
   it('etiqueta cada color generado cuando la armonía tiene varios', () => {

@@ -50,9 +50,7 @@ function conAjusteEn(
 function paletaInicial(): EstadoHistorial {
   // init lazy: una paleta compartida gana; si no hay, el borrador guardado
   return {
-    entradas: [
-      decodificarPaleta(window.location.hash) ?? cargarPaletaActual(),
-    ],
+    entradas: [decodificarPaleta(window.location.hash) ?? cargarPaletaActual()],
     indice: 0,
     coalescencia: { campo: null, momento: 0 },
   }

@@ -129,7 +129,7 @@ Arquitectura:
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 407 tests de Vitest + 19 e2e de Playwright.
+  - 451 tests de Vitest + 22 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -152,7 +152,7 @@ BUNDLE 0 — Casa ordenada (cerrado)
   [x] Crear `roadmap.txt` (este archivo).
   [x] Definir el próximo bundle: constructor de paletas de color.
 
-BUNDLE 1 — Constructor de paletas de color (ACTIVO)
+BUNDLE 1 — Constructor de paletas de color (PARIDAD COMPLETA, PENDIENTE DE MERGE)
   Objetivo: pasar de estilar texto a estilar cualquier elemento/componente,
   empezando por una paleta de color reutilizable en una app.
 
@@ -177,27 +177,23 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
     [x] Brillos y saturaciones propios de cada color generado (0–100),
         persistidos con la paleta y reflejados en los colores reutilizables y
         en el CSS de salida.
-    [ ] Definir el alcance del editor de paletas (ver preguntas abajo).
-    [ ] Implementar el editor.
+    [x] Paridad con `Estilar texto`: presets y reset, deshacer/rehacer,
+        compartir por URL, vista previa con PNG, contraste WCAG, hex manual y
+        guardado condicionado.
 
-  Alcance: PENDIENTE DE DEFINIR con el usuario.
-  Preguntas abiertas (se responden antes de escribir código):
-    - ¿Qué genera la paleta? (escala, pares de contraste, roles semánticos
-      tipo background/surface/text/accent, o todo lo anterior).
-    - ¿Se parte de un color base, de una imagen, o de colores sueltos?
-    - ¿Qué salida produce? (variables CSS, snippet HTML+CSS, JSON) y si
-      comparte el visor de código actual.
-    - ¿Se integra con los estilos de texto existentes o es una sección nueva?
-    - ¿Persistencia local y compartir por URL como el resto? (se asume que sí
-      salvo indicación contraria).
-    - ¿Verificación de contraste WCAG obligatoria en los pares texto/fondo?
-      (se asume que sí, ya existe `lib/contraste`).
+  Alcance definido y completado: la paridad con el editor de texto era el
+  recorte del editor de paletas para este bundle. Las preguntas de alcance
+  quedaron resueltas con esas siete features (ver la lista de brecha abajo);
+  roles semánticos, escalas y exportaciones extra siguen como propuestas que
+  requieren aprobación.
 
-  Criterios de aceptación: se completan cuando el alcance esté definido.
+  Criterios de aceptación: cumplidos. Gate completo (formato, lint,
+  typecheck, 451 tests, 100% de cobertura en `src/lib` y 22 e2e) antes del
+  commit de cada feature.
 
-  Brecha con `Estilar texto` (paridad pendiente, orden propuesto):
-    Estas features ya existen del lado de texto y en paletas faltan o están
-    incompletas. No es una lista cerrada: cada una necesita su recorte.
+  Brecha con `Estilar texto` (paridad completada):
+    Las siete features que faltaban respecto del editor de texto ya están
+    implementadas. La lista queda como registro del recorte aplicado.
 
     [x] Presets de paleta curados + opción "Personalizado" + restablecer la
         paleta por defecto.
@@ -206,8 +202,7 @@ BUNDLE 1 — Constructor de paletas de color (ACTIVO)
         como en `EstilosProvider`.
     [x] Compartir una paleta por enlace (hash de la URL) con el mismo criterio
         que texto+estilos: aplicar al abrir y limpiar el hash.
-    [ ] Vista previa de la paleta aplicada y descarga PNG; hoy solo hay
-        tarjetas de color y salida CSS.
+    [x] Vista previa de la paleta aplicada y descarga PNG.
     [x] Chequeo de contraste WCAG entre los colores de la paleta, con matriz
         de pares y avisos; reutilizar `lib/contraste`.
     [x] Edición manual del hex del color base, con el mismo input nativo que
@@ -314,6 +309,15 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-14 — Vista previa de la paleta aplicada y PNG.
+  La pantalla de paletas suma una muestra de interfaz que usa el color base
+  como fondo, el segundo color como superficie y el tercero como acento;
+  `rolesVistaPaleta` elige negro o blanco para cada texto según el contraste,
+  así que la muestra es legible con cualquier paleta. El botón "Descargar
+  imagen" reutiliza `descargarImagen` con fondo explícito y archivo
+  `estila-tu-paleta.png`, con estados de generación, éxito y error. Tests de
+  lib, componente y e2e.
 
 2026-12-14 — Contraste WCAG de la paleta.
   Debajo de los colores aparece una matriz que cruza cada color como texto

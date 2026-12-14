@@ -12,7 +12,11 @@ import App from './App'
 import { EstilosProvider } from './context/EstilosProvider'
 import { IdiomaProvider } from './context/IdiomaProvider'
 import { PaletasProvider } from './context/PaletasProvider'
-import { codificarEstado, codificarPaleta, decodificarEstado } from './lib/compartir'
+import {
+  codificarEstado,
+  codificarPaleta,
+  decodificarEstado,
+} from './lib/compartir'
 import { descargarImagen } from './lib/descargarImagen'
 import { ESTILOS_POR_DEFECTO } from './lib/estilos'
 import { textoPlano } from './lib/formato'

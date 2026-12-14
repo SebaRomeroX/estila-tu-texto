@@ -314,6 +314,56 @@ test('cada color generado ajusta su saturación por separado', async ({
   )
 })
 
+test('los presets, el hex y el historial actualizan la paleta', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const salida = page.locator('article.salida-codigo')
+  const guardar = page.getByRole('button', { name: 'Guardar' })
+  await expect(guardar).toBeDisabled()
+
+  await page.getByLabel('Paleta:').selectOption('oceano')
+  await expect(salida.locator('pre')).toContainText('--color-base: #0A6CFF;')
+  await expect(guardar).toBeEnabled()
+
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+
+  await page.getByLabel('Color base hexadecimal').fill('#00FF00')
+  await page.getByLabel('Color base hexadecimal').press('Enter')
+  await expect(salida.locator('pre')).toContainText('--color-base: #00FF00;')
+})
+
+test('la matriz avisa los pares que no alcanzan AA', async ({ page }) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  await expect(
+    page.getByRole('table', { name: 'Matriz de contraste de la paleta' }),
+  ).toBeVisible()
+  await expect(page.getByText('1 par no alcanza AA (4.5:1).')).toBeVisible()
+})
+
+test('la paleta aplicada se descarga como PNG', async ({ page }) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const esperaDescarga = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Descargar imagen' }).click()
+  const download = await esperaDescarga
+  const stream = await download.createReadStream()
+
+  /** @type {Buffer[]} */
+  const trozos = []
+  for await (const trozo of stream) trozos.push(trozo)
+  const png = Buffer.concat(trozos)
+
+  expect(download.suggestedFilename()).toBe('estila-tu-paleta.png')
+  expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+})
+
 test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {
   await abrirApp(page)
 
