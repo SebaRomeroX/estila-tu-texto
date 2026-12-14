@@ -193,6 +193,13 @@ export interface PaletaGuardada extends PaletaActual {
   nombre: string
 }
 
+/** Paleta predefinida del constructor: punto de partida con nombre. */
+export interface PresetPaleta {
+  id: string
+  nombre: string
+  paleta: PaletaActual
+}
+
 /** Estado compartido del constructor de paletas entre ambas pantallas. */
 export interface ContextoPaletas {
   paletaActual: PaletaActual
@@ -207,7 +214,8 @@ export interface ContextoPaletas {
   cambiarSaturacionGenerado: (indice: number, saturacion: number) => void
   /** guarda la paleta activa; devuelve el nombre o null si está vacío */
   guardarActual: (nombre: string) => string | null
-  aplicar: (paleta: PaletaGuardada) => void
+  /** reemplaza el borrador (presets, paletas guardadas o reset) */
+  aplicar: (paleta: PaletaActual) => void
   eliminar: (nombre: string) => void
 }
 

@@ -99,7 +99,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
     return limpio
   }
 
-  function aplicar(paleta: PaletaGuardada) {
+  function aplicar(paleta: PaletaActual) {
     setPaletaActual({
       color: paleta.color,
       armonia: paleta.armonia,

@@ -26,6 +26,12 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Constructor de paletas': 'Palette Builder',
   'Elegí un color base para empezar tu paleta.':
     'Pick a base color to start your palette.',
+  'Paleta:': 'Palette:',
+  'Restablecer paleta': 'Reset palette',
+  Océano: 'Ocean',
+  Bosque: 'Forest',
+  Atardecer: 'Sunset',
+  Monocromo: 'Monochrome',
   'Color base': 'Base color',
   Seleccionado: 'Selected',
   Complementario: 'Complementary',

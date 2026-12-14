@@ -4,7 +4,12 @@ import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
 import { coloresArmonia, hexAHsv, hsvAHex } from '../lib/color'
 import { coloresDePaleta } from '../lib/coloresPaleta'
-import { ARMONIAS, NOMBRES_ARMONIA } from '../lib/paletasGuardadas'
+import {
+  ARMONIAS,
+  NOMBRES_ARMONIA,
+  PALETA_POR_DEFECTO,
+} from '../lib/paletasGuardadas'
+import { PRESETS_PALETA, presetPaletaActivo } from '../lib/presetsPaleta'
 import { RuedaColor } from './RuedaColor'
 import type { Armonia, PaletaGuardada } from '../types'
 
@@ -137,6 +142,7 @@ export const ConstructorPaletas = () => {
   const [mensaje, setMensaje] = useState('')
 
   const { color, armonia } = paleta
+  const activo = presetPaletaActivo(paleta)
   const coloresPaleta = coloresDePaleta(paleta)
   const generados = coloresPaleta.slice(1)
   const generadosPuros = coloresArmonia(color, armonia)
@@ -171,6 +177,36 @@ export const ConstructorPaletas = () => {
       <p className='pantalla-pendiente'>
         {t('Elegí un color base para empezar tu paleta.')}
       </p>
+      <div className='temas paletas-presets'>
+        <label className='temas-selector'>
+          <span>{t('Paleta:')}</span>
+          <select
+            value={activo ?? ''}
+            onChange={(e) => {
+              const preset = PRESETS_PALETA.find(
+                ({ id }) => id === e.target.value,
+              )
+              if (preset) aplicar(preset.paleta)
+            }}
+          >
+            <option value='' disabled>
+              {t('Personalizado')}
+            </option>
+            {PRESETS_PALETA.map(({ id, nombre }) => (
+              <option key={id} value={id}>
+                {t(nombre)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type='button'
+          className='temas-reset'
+          onClick={() => aplicar(PALETA_POR_DEFECTO)}
+        >
+          {t('Restablecer paleta')} <span aria-hidden='true'>↺</span>
+        </button>
+      </div>
       <div className='constructor-paletas'>
         <RuedaColor color={color} onCambiarColor={cambiarColor} />
         <div className='colores-paleta'>

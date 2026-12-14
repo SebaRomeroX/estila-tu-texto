@@ -181,6 +181,24 @@ describe('ConstructorPaletas', () => {
     expect(screen.getByLabelText('Saturación de Triádico 2').value).toBe('50')
   })
 
+  it('aplica presets curados y restablece la paleta por defecto', () => {
+    renderConstructor()
+    const selector = screen.getByLabelText('Paleta:')
+    expect(selector).toHaveValue('clasico')
+
+    fireEvent.change(selector, { target: { value: 'oceano' } })
+
+    expect(selector).toHaveValue('oceano')
+    expect(colorDe('Seleccionado')).toBe('#0A6CFF')
+    expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Restablecer paleta' }))
+
+    expect(selector).toHaveValue('clasico')
+    expect(colorDe('Seleccionado')).toBe('#FF0000')
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+  })
+
   it('guarda, aplica y elimina una paleta', () => {
     renderConstructor()
     elegirArmonia('triadico')
