@@ -196,6 +196,16 @@ export type RolesSemanticos = Partial<Record<RolSemantico, number>>
 /** Color final resuelto de cada rol semántico. */
 export type RolesResueltos = Record<RolSemantico, string>
 
+/** Armonía permitida al generar una paleta aleatoria. */
+export type FiltroArmonia = Armonia | 'todas'
+
+/** Filtros del generador de paletas aleatorias. */
+export interface OpcionesPaletaAleatoria {
+  armonia: FiltroArmonia
+  /** ratio WCAG mínimo entre cada color libre y el color base */
+  contrasteMinimo: number
+}
+
 /** Color base y armonía que el usuario está editando en este momento. */
 export interface PaletaActual {
   color: string
@@ -210,6 +220,11 @@ export interface PaletaActual {
    * `null` o ausente = hereda la saturación del color base.
    */
   saturaciones?: Array<number | null>
+  /**
+   * Colores bloqueados por posición: 0 es el base (solo marca el bloqueo) y
+   * 1.. son los generados, cuyo hex exacto se conserva al regenerar.
+   */
+  fijados?: Array<string | null>
   /** Asignaciones manuales de roles semánticos; las faltantes usan defaults. */
   roles?: RolesSemanticos
 }
@@ -240,6 +255,10 @@ export interface ContextoPaletas {
   cambiarSaturacionGenerado: (indice: number, saturacion: number) => void
   /** asigna un color de la paleta (índice) a un rol semántico */
   cambiarRol: (rol: RolSemantico, indice: number) => void
+  /** bloquea o libera un color de la paleta por índice (0 = base) */
+  alternarFijado: (indice: number) => void
+  /** genera una paleta aleatoria respetando filtros y colores fijados */
+  regenerar: (opciones: OpcionesPaletaAleatoria) => void
   /** guarda la paleta activa; devuelve el nombre o null si está vacío */
   guardarActual: (nombre: string) => string | null
   /** reemplaza el borrador (presets, paletas guardadas o reset) */

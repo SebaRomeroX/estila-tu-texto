@@ -95,6 +95,18 @@ describe('generatePaleta', () => {
     expect(codigo).toContain('--color-triada-2: #0000FF;')
   })
 
+  it('usa el hex fijado de un generado en las variables y su escala', () => {
+    const codigo = generatePaleta({
+      color: '#ff0000',
+      armonia: 'triadico',
+      fijados: [null, '#123456'],
+    })
+
+    expect(codigo).toContain('  --color-triada-1: #123456;')
+    expect(codigo).toContain('  --color-triada-2: #0000FF;')
+    expect(codigo).toContain('  --color-triada-1-900: ')
+  })
+
   it('genera las cuatro variables analógicas', () => {
     const codigo = generatePaleta({
       color: '#ff0000',

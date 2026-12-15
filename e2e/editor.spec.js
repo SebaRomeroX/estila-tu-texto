@@ -393,7 +393,10 @@ test('las escalas tonales se ven y se exportan en el CSS', async ({ page }) => {
   ).toBeVisible()
   await expect(
     page.getByLabel(/^Tono 900: #240000, texto #FFFFFF, contraste /),
-  ).toHaveCount(2)
+  ).toHaveCount(1)
+  await expect(
+    page.getByLabel(/^Tono 900: #002424, texto #FFFFFF, contraste /),
+  ).toHaveCount(1)
 
   const salida = page.locator('article.salida-codigo')
   await expect(salida.locator('pre')).toContainText('--color-base-50: #F5C4C4;')
@@ -405,6 +408,40 @@ test('las escalas tonales se ven y se exportan en el CSS', async ({ page }) => {
   await page.getByLabel('Color base hexadecimal').press('Enter')
   await expect(salida.locator('pre')).toContainText(
     '--color-base-900: #002400;',
+  )
+})
+
+test('fijar colores y regenerar con filtros conserva lo fijado', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const salida = page.locator('article.salida-codigo')
+  const pin = page.getByRole('button', { name: 'Fijar Complementario' })
+  await pin.click()
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #00FFFF;',
+  )
+
+  await page.getByLabel('Color base hexadecimal').fill('#00FF00')
+  await page.getByLabel('Color base hexadecimal').press('Enter')
+  await expect(salida.locator('pre')).toContainText('--color-base: #00FF00;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #00FFFF;',
+  )
+
+  await page.getByLabel('Filtro de paleta').selectOption('complementario')
+  await page.getByLabel('Contraste mínimo').selectOption('4.5')
+  await page.getByRole('button', { name: 'Generar paleta aleatoria' }).click()
+
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #00FFFF;',
+  )
+  await expect(salida.locator('pre')).not.toContainText(
+    '--color-base: #00FF00;',
   )
 })
 

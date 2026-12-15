@@ -95,6 +95,16 @@ describe('coloresDePaleta', () => {
       }),
     ).toEqual(['#ff0000', '#80ff80', '#0000ff'])
   })
+
+  it('conserva el hex exacto de los generados fijados', () => {
+    expect(
+      coloresDePaleta({
+        color: '#ff0000',
+        armonia: 'triadico',
+        fijados: ['#ff0000', '#123456', null],
+      }),
+    ).toEqual(['#ff0000', '#123456', '#0000ff'])
+  })
 })
 
 describe('coloresDisponibles', () => {

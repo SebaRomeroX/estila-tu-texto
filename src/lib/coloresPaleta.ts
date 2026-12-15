@@ -44,10 +44,17 @@ export function coloresGenerados(paleta: PaletaActual): string[] {
 }
 
 /**
- * Colores que genera una paleta: el base primero y después su armonía.
+ * Colores que genera una paleta: el base primero y después su armonía. Los
+ * generados fijados conservan su hex exacto aunque cambie el color base.
  */
 export function coloresDePaleta(paleta: PaletaActual): string[] {
-  return [paleta.color, ...coloresGenerados(paleta)]
+  const generados = coloresGenerados(paleta)
+  const fijados = paleta.fijados
+
+  return [paleta.color, ...generados].map((color, indice) => {
+    const fijado = indice > 0 ? fijados?.[indice] : null
+    return typeof fijado === 'string' ? fijado : color
+  })
 }
 
 /**

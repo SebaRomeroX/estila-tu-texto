@@ -98,6 +98,23 @@ function sanearRoles(valor: unknown): RolesSemanticos | undefined {
 }
 
 /**
+ * Sanea los colores fijados: hasta el máximo de colores de una paleta, cada
+ * entrada es un hex normalizado o null. Una lista sin colores válidos se
+ * descarta.
+ */
+function sanearFijados(valor: unknown): Array<string | null> | undefined {
+  if (!Array.isArray(valor)) return undefined
+
+  const fijados = valor
+    .slice(0, MAX_COLORES_PALETA)
+    .map((entrada) =>
+      typeof entrada === 'string' ? normalizarColor(entrada) : null,
+    )
+
+  return fijados.some((color) => color !== null) ? fijados : undefined
+}
+
+/**
  * Sanea una entrada desconocida a PaletaGuardada, o null si no es válida.
  */
 function sanearPaleta(entrada: unknown): PaletaGuardada | null {
@@ -113,6 +130,7 @@ function sanearPaleta(entrada: unknown): PaletaGuardada | null {
   const brillos = sanearAjustes(objeto.brillos)
   const saturaciones = sanearAjustes(objeto.saturaciones)
   const roles = sanearRoles(objeto.roles)
+  const fijados = sanearFijados(objeto.fijados)
 
   return {
     nombre,
@@ -121,6 +139,7 @@ function sanearPaleta(entrada: unknown): PaletaGuardada | null {
     ...(brillos ? { brillos } : {}),
     ...(saturaciones ? { saturaciones } : {}),
     ...(roles ? { roles } : {}),
+    ...(fijados ? { fijados } : {}),
   }
 }
 
@@ -157,6 +176,7 @@ export function agregarPaleta(
   brillos?: Array<number | null>,
   saturaciones?: Array<number | null>,
   roles?: RolesSemanticos,
+  fijados?: Array<string | null>,
 ): PaletaGuardada[] {
   const limpio = nombre.trim()
   const colorLimpio = normalizarColor(color)
@@ -165,6 +185,7 @@ export function agregarPaleta(
   const brillosLimpios = sanearAjustes(brillos)
   const saturacionesLimpios = sanearAjustes(saturaciones)
   const rolesLimpios = sanearRoles(roles)
+  const fijadosLimpios = sanearFijados(fijados)
   const sinRepetido = paletas.filter(
     (paleta) => paleta.nombre.toLowerCase() !== limpio.toLowerCase(),
   )
@@ -178,6 +199,7 @@ export function agregarPaleta(
       ...(brillosLimpios ? { brillos: brillosLimpios } : {}),
       ...(saturacionesLimpios ? { saturaciones: saturacionesLimpios } : {}),
       ...(rolesLimpios ? { roles: rolesLimpios } : {}),
+      ...(fijadosLimpios ? { fijados: fijadosLimpios } : {}),
     },
   ].slice(-MAX_PALETAS)
 }
@@ -203,6 +225,7 @@ export function sanearPaletaActual(entrada: unknown): PaletaActual {
   const brillos = sanearAjustes(objeto.brillos)
   const saturaciones = sanearAjustes(objeto.saturaciones)
   const roles = sanearRoles(objeto.roles)
+  const fijados = sanearFijados(objeto.fijados)
 
   return {
     color: normalizarColor(objeto.color) ?? PALETA_POR_DEFECTO.color,
@@ -212,6 +235,7 @@ export function sanearPaletaActual(entrada: unknown): PaletaActual {
     ...(brillos ? { brillos } : {}),
     ...(saturaciones ? { saturaciones } : {}),
     ...(roles ? { roles } : {}),
+    ...(fijados ? { fijados } : {}),
   }
 }
 

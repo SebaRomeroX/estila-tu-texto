@@ -88,6 +88,16 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
     '50–900 steps derived from the same hue. Each tone uses the highest-contrast text color.',
   'Tono {paso}: {color}, texto {texto}, contraste {ratio}:1':
     'Tone {paso}: {color}, text {texto}, contrast {ratio}:1',
+  'Paleta aleatoria': 'Random palette',
+  'Generá colores nuevos con filtros; los colores fijados se conservan.':
+    'Generate new colors with filters; pinned colors are kept.',
+  'Filtro de paleta': 'Palette filter',
+  Todas: 'All',
+  'Contraste mínimo': 'Minimum contrast',
+  'Generar paleta aleatoria': 'Generate random palette',
+  Fijar: 'Pin',
+  Fijado: 'Pinned',
+  'Fijar {nombre}': 'Pin {nombre}',
   'Ratio entre cada color como texto y como fondo. AA exige 4.5:1.':
     'Ratio of each color as text on each color as background. AA requires 4.5:1.',
   'Matriz de contraste de la paleta': 'Palette contrast matrix',

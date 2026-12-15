@@ -129,7 +129,7 @@ Arquitectura:
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 478 tests de Vitest + 24 e2e de Playwright.
+  - 503 tests de Vitest + 25 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -221,7 +221,7 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (en curso)
         texto en un clic.
     [x] Escalas tonales por color (tints/shades 50–900) con reglas de
         contraste.
-    [ ] Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
+    [x] Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
         filtros de armonía y contraste mínimo.
 
   Propuestas nuevas para paletas (no vienen de texto; requieren aprobación):
@@ -232,7 +232,7 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (en curso)
       de texto en un clic.
     - [x] Escalas tonales por color (tints/shades tipo 50–900) para design
       systems, derivadas del mismo HSV y con reglas de contraste.
-    - Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
+    - [x] Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
       filtros de armonía y contraste mínimo.
     Prioridad media:
     - Más armonías: split-complementaria, tétrada/cuadrada, monocromática y
@@ -323,6 +323,19 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-15 — Bloquear colores, regenerar el resto y paleta aleatoria.
+  Cada tarjeta de color suma un botón de fijado (`aria-pressed`) que guarda
+  su hex exacto en `fijados` (posición 0 = base; 1.. = generados), saneado
+  en borrador, paletas guardadas y enlaces compartidos. Al regenerar se
+  conservan los fijados y cambia el resto; ajustar brillo o saturación de un
+  generado fijado actualiza su hex bloqueado, y cambiar de armonía libera los
+  generados fijados pero conserva el pin del base. La sección "Paleta
+  aleatoria" filtra armonía (todas o una) y contraste mínimo con el base
+  (1, 3, 4.5 o 7:1); el generador vive en `src/lib/paletasAleatorias.ts`,
+  sortea base y ajustes propios, excluye del filtro los colores fijados y
+  cae a extremos blanco/negro cuando hace falta para garantizar el ratio.
+  Tests de lib (100%), componente y e2e.
 
 2026-12-15 — Escalas tonales 50–900 por color.
   Cada color de la paleta activa (base y generados) muestra una tira de diez
