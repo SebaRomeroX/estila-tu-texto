@@ -1,9 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { ConstructorPaletas } from './ConstructorPaletas'
 import { IdiomaProvider } from '../context/IdiomaProvider'
 import { PaletasProvider } from '../context/PaletasProvider'
-import { CLAVE_PALETAS, EVENTO_DATOS_BORRADOS } from '../lib/persistencia'
+import {
+  CLAVE_PALETA_ACTUAL,
+  CLAVE_PALETAS,
+  EVENTO_DATOS_BORRADOS,
+} from '../lib/persistencia'
 
 // la pantalla lee y escribe el estado compartido de paletas
 function renderConstructor() {
@@ -326,6 +330,98 @@ describe('ConstructorPaletas', () => {
 
     expect(screen.getByLabelText('Armonía')).toHaveValue('analogico')
     expect(screen.getByRole('button', { name: 'Cielo' })).toBeInTheDocument()
+  })
+
+  it('fija un color generado y lo conserva al regenerar', () => {
+    const azar = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    renderConstructor()
+    const pin = screen.getByRole('button', { name: 'Fijar Complementario' })
+
+    fireEvent.click(pin)
+
+    expect(pin).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL)).fijados,
+    ).toEqual([null, '#00ffff'])
+
+    fireEvent.change(screen.getByLabelText('Filtro de paleta'), {
+      target: { value: 'complementario' },
+    })
+    fireEvent.change(screen.getByLabelText('Contraste mínimo'), {
+      target: { value: '4.5' },
+    })
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Generar paleta aleatoria' }),
+    )
+
+    expect(colorDe('Complementario')).toBe('#00FFFF')
+    expect(colorDe('Seleccionado')).not.toBe('#FF0000')
+    expect(
+      screen.getByRole('button', { name: 'Fijar Complementario' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    azar.mockRestore()
+  })
+
+  it('mantiene el color base fijado al regenerar', () => {
+    const azar = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    renderConstructor()
+    const pin = screen.getByRole('button', { name: 'Fijar Seleccionado' })
+
+    fireEvent.click(pin)
+    fireEvent.change(screen.getByLabelText('Filtro de paleta'), {
+      target: { value: 'complementario' },
+    })
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Generar paleta aleatoria' }),
+    )
+
+    expect(colorDe('Seleccionado')).toBe('#FF0000')
+    expect(colorDe('Complementario')).not.toBe('#00FFFF')
+    expect(pin).toHaveAttribute('aria-pressed', 'true')
+    azar.mockRestore()
+  })
+
+  it('libera los generados fijados al cambiar de armonía y conserva el base', () => {
+    renderConstructor()
+    fireEvent.click(screen.getByRole('button', { name: 'Fijar Seleccionado' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Fijar Complementario' }),
+    )
+
+    elegirArmonia('triadico')
+
+    expect(
+      screen.getByRole('button', { name: 'Fijar Seleccionado' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      screen.getByRole('button', { name: 'Fijar Triádico 1' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL)).fijados,
+    ).toEqual(['#ff0000'])
+  })
+
+  it('actualiza el hex fijado al ajustar su brillo o saturación', () => {
+    renderConstructor()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Fijar Complementario' }),
+    )
+
+    fireEvent.change(screen.getByLabelText('Brillo de Complementario'), {
+      target: { value: '50' },
+    })
+    expect(colorDe('Complementario')).toBe('#008080')
+    expect(
+      JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL)).fijados,
+    ).toEqual([null, '#008080'])
+
+    fireEvent.change(screen.getByLabelText('Saturación de Complementario'), {
+      target: { value: '0' },
+    })
+    expect(colorDe('Complementario')).toBe('#808080')
+    expect(
+      JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL)).fijados,
+    ).toEqual([null, '#808080'])
   })
 
   it('limpia paletas y borrador cuando se borran los datos guardados', () => {

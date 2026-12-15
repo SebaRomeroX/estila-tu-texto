@@ -173,6 +173,8 @@ describe('paletas compartidas', () => {
     armonia: 'analogico',
     brillos: [null, 0.5],
     saturaciones: [0.25, null],
+    fijados: [null, '#00ff00'],
+    roles: { fondo: 2, borde: 0 },
   }
 
   it('hace roundtrip con armonía y ajustes por color', () => {

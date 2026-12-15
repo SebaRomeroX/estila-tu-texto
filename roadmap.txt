@@ -129,7 +129,7 @@ Arquitectura:
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 451 tests de Vitest + 22 e2e de Playwright.
+  - 503 tests de Vitest + 25 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -152,7 +152,7 @@ BUNDLE 0 — Casa ordenada (cerrado)
   [x] Crear `roadmap.txt` (este archivo).
   [x] Definir el próximo bundle: constructor de paletas de color.
 
-BUNDLE 1 — Constructor de paletas de color (PARIDAD COMPLETA, PENDIENTE DE MERGE)
+BUNDLE 1 — Constructor de paletas de color (cerrado y mergeado a `main`)
   Objetivo: pasar de estilar texto a estilar cualquier elemento/componente,
   empezando por una paleta de color reutilizable en una app.
 
@@ -210,15 +210,29 @@ BUNDLE 1 — Constructor de paletas de color (PARIDAD COMPLETA, PENDIENTE DE MER
     [x] Guardado con estado "sin cambios" (botón deshabilitado) y aviso al
         reemplazar una paleta existente por nombre, como en los temas.
 
+BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (cerrado)
+  Objetivo: convertir la paleta en un sistema de diseño reutilizable:
+  roles semánticos, escalas tonales y bloqueo/regeneración.
+
+  Progreso:
+    [x] Roles semánticos: asignar un color de la paleta a fondo, superficie,
+        texto, acento y borde; exportarlos como variables CSS estables
+        (`--color-fondo`, `--color-texto`, ...) y aplicarlos al editor de
+        texto en un clic.
+    [x] Escalas tonales por color (tints/shades 50–900) con reglas de
+        contraste.
+    [x] Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
+        filtros de armonía y contraste mínimo.
+
   Propuestas nuevas para paletas (no vienen de texto; requieren aprobación):
     Prioridad alta (más valor de sistema):
-    - Roles semánticos: base, fondo, superficie, texto, acento y borde.
+    - [x] Roles semánticos: base, fondo, superficie, texto, acento y borde.
       Asignarlos desde la paleta y exportarlos con nombres estables
       (`--color-fondo`, `--color-texto`, ...); después, aplicarlos al editor
       de texto en un clic.
-    - Escalas tonales por color (tints/shades tipo 50–900) para design
+    - [x] Escalas tonales por color (tints/shades tipo 50–900) para design
       systems, derivadas del mismo HSV y con reglas de contraste.
-    - Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
+    - [x] Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
       filtros de armonía y contraste mínimo.
     Prioridad media:
     - Más armonías: split-complementaria, tétrada/cuadrada, monocromática y
@@ -309,6 +323,42 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-15 — Bloquear colores, regenerar el resto y paleta aleatoria.
+  Cada tarjeta de color suma un botón de fijado (`aria-pressed`) que guarda
+  su hex exacto en `fijados` (posición 0 = base; 1.. = generados), saneado
+  en borrador, paletas guardadas y enlaces compartidos. Al regenerar se
+  conservan los fijados y cambia el resto; ajustar brillo o saturación de un
+  generado fijado actualiza su hex bloqueado, y cambiar de armonía libera los
+  generados fijados pero conserva el pin del base. La sección "Paleta
+  aleatoria" filtra armonía (todas o una) y contraste mínimo con el base
+  (1, 3, 4.5 o 7:1); el generador vive en `src/lib/paletasAleatorias.ts`,
+  sortea base y ajustes propios, excluye del filtro los colores fijados y
+  cae a extremos blanco/negro cuando hace falta para garantizar el ratio.
+  Tests de lib (100%), componente y e2e.
+
+2026-12-15 — Escalas tonales 50–900 por color.
+  Cada color de la paleta activa (base y generados) muestra una tira de diez
+  tonos derivados de su HSV: los pasos claros bajan la saturación (tintas)
+  y los oscuros conservan matiz y saturación bajando el valor (sombras). El
+  cálculo vive en `src/lib/escalasTonales.ts`; cada tono incluye el texto
+  negro o blanco de mayor contraste y su ratio WCAG, que la UI usa en la
+  muestra `Aa` y en la etiqueta accesible. La salida CSS suma las variables
+  `--color-base-50` … `--color-base-900` y las equivalentes para cada color
+  generado. Tests de lib (100%), componente y e2e.
+
+2026-12-15 — Roles semánticos de la paleta.
+  Cada paleta puede asignar sus colores a los roles fondo, superficie,
+  texto, acento y borde (`src/lib/rolesPaleta.ts`). Sin asignación manual,
+  el fondo es la base, la superficie el primer generado, el acento el
+  segundo, el texto el color de mayor contraste con el fondo y el borde el
+  primer color libre. Los índices se sanean al persistir el borrador y las
+  paletas guardadas, y sobreviven al cambio de armonía (las posiciones
+  fuera de rango caen al default campo por campo). La salida CSS agrega las
+  variables estables `--color-fondo`, `--color-superficie`, `--color-texto`,
+  `--color-acento` y `--color-borde`, y la pantalla suma selectores por rol
+  con un botón que aplica fondo, texto y borde al editor de texto y cambia
+  de pantalla. Tests de lib (100%), componente y e2e.
 
 2026-12-14 — Vista previa de la paleta aplicada y PNG.
   La pantalla de paletas suma una muestra de interfaz que usa el color base

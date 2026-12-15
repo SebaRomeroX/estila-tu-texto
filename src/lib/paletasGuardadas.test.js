@@ -88,6 +88,80 @@ describe('cargarPaletas', () => {
     ])
   })
 
+  it('lee y sanea las asignaciones de roles semánticos', () => {
+    localStorage.setItem(
+      CLAVE_PALETAS,
+      JSON.stringify([
+        {
+          nombre: 'Roles',
+          color: '#ff0000',
+          armonia: 'triadico',
+          roles: { fondo: 2, texto: 1, borde: 9, acento: -1, superficie: 1.5 },
+        },
+        {
+          nombre: 'Roles inválidos',
+          color: '#ff0000',
+          armonia: 'triadico',
+          roles: ['fondo'],
+        },
+        {
+          nombre: 'Roles vacíos',
+          color: '#ff0000',
+          armonia: 'triadico',
+          roles: { fondo: '0' },
+        },
+      ]),
+    )
+
+    expect(cargarPaletas()).toEqual([
+      {
+        nombre: 'Roles',
+        color: '#ff0000',
+        armonia: 'triadico',
+        roles: { fondo: 2, texto: 1 },
+      },
+      { nombre: 'Roles inválidos', color: '#ff0000', armonia: 'triadico' },
+      { nombre: 'Roles vacíos', color: '#ff0000', armonia: 'triadico' },
+    ])
+  })
+
+  it('lee y sanea los colores fijados', () => {
+    localStorage.setItem(
+      CLAVE_PALETAS,
+      JSON.stringify([
+        {
+          nombre: 'Pin',
+          color: '#ff0000',
+          armonia: 'triadico',
+          fijados: ['#FF0000', null, '#0af', 42, 'x', '#ffffff'],
+        },
+        {
+          nombre: 'Sin pin',
+          color: '#ff0000',
+          armonia: 'triadico',
+          fijados: [null, 3, 'no'],
+        },
+        {
+          nombre: 'Pin raro',
+          color: '#ff0000',
+          armonia: 'triadico',
+          fijados: 'no es lista',
+        },
+      ]),
+    )
+
+    expect(cargarPaletas()).toEqual([
+      {
+        nombre: 'Pin',
+        color: '#ff0000',
+        armonia: 'triadico',
+        fijados: ['#ff0000', null, '#00aaff', null, null],
+      },
+      { nombre: 'Sin pin', color: '#ff0000', armonia: 'triadico' },
+      { nombre: 'Pin raro', color: '#ff0000', armonia: 'triadico' },
+    ])
+  })
+
   it('descarta entradas con forma inválida', () => {
     localStorage.setItem(
       CLAVE_PALETAS,
@@ -193,6 +267,84 @@ describe('agregarPaleta', () => {
     ])
   })
 
+  it('guarda los roles semánticos saneados', () => {
+    expect(
+      agregarPaleta([], 'Roles', '#ff0000', 'triadico', undefined, undefined, {
+        fondo: 2,
+        borde: 9,
+      }),
+    ).toEqual([
+      {
+        nombre: 'Roles',
+        color: '#ff0000',
+        armonia: 'triadico',
+        roles: { fondo: 2 },
+      },
+    ])
+
+    expect(
+      agregarPaleta(
+        [],
+        'Sin roles',
+        '#ff0000',
+        'triadico',
+        undefined,
+        undefined,
+        {
+          fondo: 1.2,
+        },
+      ),
+    ).toEqual([{ nombre: 'Sin roles', color: '#ff0000', armonia: 'triadico' }])
+  })
+
+  it('guarda los colores fijados saneados', () => {
+    expect(
+      agregarPaleta(
+        [],
+        'Pin',
+        '#ff0000',
+        'triadico',
+        undefined,
+        undefined,
+        undefined,
+        ['#FF0000', null, '#00ff00', 'no'],
+      ),
+    ).toEqual([
+      {
+        nombre: 'Pin',
+        color: '#ff0000',
+        armonia: 'triadico',
+        fijados: ['#ff0000', null, '#00ff00', null],
+      },
+    ])
+
+    expect(
+      agregarPaleta(
+        [],
+        'Sin pin',
+        '#ff0000',
+        'triadico',
+        undefined,
+        undefined,
+        undefined,
+        [null, 1],
+      ),
+    ).toEqual([{ nombre: 'Sin pin', color: '#ff0000', armonia: 'triadico' }])
+
+    expect(
+      agregarPaleta(
+        [],
+        'Pin raro',
+        '#ff0000',
+        'triadico',
+        undefined,
+        undefined,
+        undefined,
+        'no',
+      ),
+    ).toEqual([{ nombre: 'Pin raro', color: '#ff0000', armonia: 'triadico' }])
+  })
+
   it('no modifica nada con nombre vacío o color inválido', () => {
     const previas = [PALETA]
 
@@ -280,6 +432,40 @@ describe('cargarPaletaActual', () => {
     expect(cargarPaletaActual()).toEqual({
       color: '#00aaff',
       armonia: 'analogico',
+    })
+  })
+
+  it('lee y sanea los colores fijados del borrador', () => {
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({
+        color: '#0af',
+        armonia: 'analogico',
+        fijados: ['#00AAFF', '#123456', 5, 'mal'],
+      }),
+    )
+
+    expect(cargarPaletaActual()).toEqual({
+      color: '#00aaff',
+      armonia: 'analogico',
+      fijados: ['#00aaff', '#123456', null, null],
+    })
+  })
+
+  it('lee y sanea los roles del borrador', () => {
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({
+        color: '#0af',
+        armonia: 'triadico',
+        roles: { fondo: 2, texto: 5, acento: '1' },
+      }),
+    )
+
+    expect(cargarPaletaActual()).toEqual({
+      color: '#00aaff',
+      armonia: 'triadico',
+      roles: { fondo: 2 },
     })
   })
 

@@ -1,11 +1,19 @@
 import { normalizarHex } from './color'
+import { MAX_COLORES_PALETA } from './coloresPaleta'
+import { ROLES_SEMANTICOS } from './rolesPaleta'
 import {
   CLAVE_PALETA_ACTUAL,
   CLAVE_PALETAS,
   cargarCrudo,
   guardarObjeto,
 } from './persistencia'
-import type { Armonia, PaletaActual, PaletaGuardada } from '../types'
+import type {
+  Armonia,
+  PaletaActual,
+  PaletaGuardada,
+  RolSemantico,
+  RolesSemanticos,
+} from '../types'
 
 // tope defensivo: un storage manipulado no puede inflar la UI sin límite
 export const MAX_PALETAS = 50
@@ -62,6 +70,51 @@ function sanearAjustes(valor: unknown): Array<number | null> | undefined {
 }
 
 /**
+ * Sanea las asignaciones de roles semánticos: solo índices enteros dentro de
+ * la cantidad máxima de colores de una paleta. Un objeto sin asignaciones
+ * válidas se descarta.
+ */
+function sanearRoles(valor: unknown): RolesSemanticos | undefined {
+  if (typeof valor !== 'object' || valor === null || Array.isArray(valor)) {
+    return undefined
+  }
+
+  const objeto = valor as Record<string, unknown>
+  const roles: RolesSemanticos = {}
+
+  for (const rol of ROLES_SEMANTICOS) {
+    const indice = objeto[rol]
+    if (
+      typeof indice === 'number' &&
+      Number.isInteger(indice) &&
+      indice >= 0 &&
+      indice < MAX_COLORES_PALETA
+    ) {
+      roles[rol as RolSemantico] = indice
+    }
+  }
+
+  return Object.keys(roles).length > 0 ? roles : undefined
+}
+
+/**
+ * Sanea los colores fijados: hasta el máximo de colores de una paleta, cada
+ * entrada es un hex normalizado o null. Una lista sin colores válidos se
+ * descarta.
+ */
+function sanearFijados(valor: unknown): Array<string | null> | undefined {
+  if (!Array.isArray(valor)) return undefined
+
+  const fijados = valor
+    .slice(0, MAX_COLORES_PALETA)
+    .map((entrada) =>
+      typeof entrada === 'string' ? normalizarColor(entrada) : null,
+    )
+
+  return fijados.some((color) => color !== null) ? fijados : undefined
+}
+
+/**
  * Sanea una entrada desconocida a PaletaGuardada, o null si no es válida.
  */
 function sanearPaleta(entrada: unknown): PaletaGuardada | null {
@@ -76,6 +129,8 @@ function sanearPaleta(entrada: unknown): PaletaGuardada | null {
 
   const brillos = sanearAjustes(objeto.brillos)
   const saturaciones = sanearAjustes(objeto.saturaciones)
+  const roles = sanearRoles(objeto.roles)
+  const fijados = sanearFijados(objeto.fijados)
 
   return {
     nombre,
@@ -83,6 +138,8 @@ function sanearPaleta(entrada: unknown): PaletaGuardada | null {
     armonia: objeto.armonia,
     ...(brillos ? { brillos } : {}),
     ...(saturaciones ? { saturaciones } : {}),
+    ...(roles ? { roles } : {}),
+    ...(fijados ? { fijados } : {}),
   }
 }
 
@@ -118,6 +175,8 @@ export function agregarPaleta(
   armonia: Armonia,
   brillos?: Array<number | null>,
   saturaciones?: Array<number | null>,
+  roles?: RolesSemanticos,
+  fijados?: Array<string | null>,
 ): PaletaGuardada[] {
   const limpio = nombre.trim()
   const colorLimpio = normalizarColor(color)
@@ -125,6 +184,8 @@ export function agregarPaleta(
 
   const brillosLimpios = sanearAjustes(brillos)
   const saturacionesLimpios = sanearAjustes(saturaciones)
+  const rolesLimpios = sanearRoles(roles)
+  const fijadosLimpios = sanearFijados(fijados)
   const sinRepetido = paletas.filter(
     (paleta) => paleta.nombre.toLowerCase() !== limpio.toLowerCase(),
   )
@@ -137,6 +198,8 @@ export function agregarPaleta(
       armonia,
       ...(brillosLimpios ? { brillos: brillosLimpios } : {}),
       ...(saturacionesLimpios ? { saturaciones: saturacionesLimpios } : {}),
+      ...(rolesLimpios ? { roles: rolesLimpios } : {}),
+      ...(fijadosLimpios ? { fijados: fijadosLimpios } : {}),
     },
   ].slice(-MAX_PALETAS)
 }
@@ -161,6 +224,8 @@ export function sanearPaletaActual(entrada: unknown): PaletaActual {
   const objeto = entrada as Record<string, unknown>
   const brillos = sanearAjustes(objeto.brillos)
   const saturaciones = sanearAjustes(objeto.saturaciones)
+  const roles = sanearRoles(objeto.roles)
+  const fijados = sanearFijados(objeto.fijados)
 
   return {
     color: normalizarColor(objeto.color) ?? PALETA_POR_DEFECTO.color,
@@ -169,6 +234,8 @@ export function sanearPaletaActual(entrada: unknown): PaletaActual {
       : PALETA_POR_DEFECTO.armonia,
     ...(brillos ? { brillos } : {}),
     ...(saturaciones ? { saturaciones } : {}),
+    ...(roles ? { roles } : {}),
+    ...(fijados ? { fijados } : {}),
   }
 }
 

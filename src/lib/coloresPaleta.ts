@@ -4,6 +4,9 @@
 import { coloresArmonia, hexAHsv, hsvAHex } from './color'
 import type { PaletaActual } from '../types'
 
+/** Máximo de colores de una paleta: base + 4 generados (analógica). */
+export const MAX_COLORES_PALETA = 5
+
 /** Ajustes propios de un color generado; los ausentes se heredan del base. */
 export interface AjustesColor {
   /** saturación 0-1 (proximidad al centro del disco) */
@@ -41,10 +44,17 @@ export function coloresGenerados(paleta: PaletaActual): string[] {
 }
 
 /**
- * Colores que genera una paleta: el base primero y después su armonía.
+ * Colores que genera una paleta: el base primero y después su armonía. Los
+ * generados fijados conservan su hex exacto aunque cambie el color base.
  */
 export function coloresDePaleta(paleta: PaletaActual): string[] {
-  return [paleta.color, ...coloresGenerados(paleta)]
+  const generados = coloresGenerados(paleta)
+  const fijados = paleta.fijados
+
+  return [paleta.color, ...generados].map((color, indice) => {
+    const fijado = indice > 0 ? fijados?.[indice] : null
+    return typeof fijado === 'string' ? fijado : color
+  })
 }
 
 /**

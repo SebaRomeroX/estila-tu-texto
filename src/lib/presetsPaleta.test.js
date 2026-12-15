@@ -71,6 +71,39 @@ describe('esMismaPaleta', () => {
       ),
     ).toBe(false)
   })
+
+  it('compara los colores fijados sin distinguir mayúsculas', () => {
+    const base = { color: '#ff0000', armonia: 'triadico' }
+
+    expect(esMismaPaleta(base, { ...base, fijados: [null, null] })).toBe(true)
+    expect(
+      esMismaPaleta(
+        { ...base, fijados: ['#FF0000', '#00ff00'] },
+        { ...base, fijados: ['#ff0000', '#00FF00'] },
+      ),
+    ).toBe(true)
+    expect(
+      esMismaPaleta(
+        { ...base, fijados: [null, '#00ff00'] },
+        { ...base, fijados: [null, '#00ff00'] },
+      ),
+    ).toBe(true)
+    expect(esMismaPaleta(base, { ...base, fijados: [null, '#00ff00'] })).toBe(
+      false,
+    )
+  })
+
+  it('compara los roles semánticos resueltos', () => {
+    const base = { color: '#ff0000', armonia: 'triadico' }
+
+    expect(
+      esMismaPaleta(base, {
+        ...base,
+        roles: { fondo: 0, superficie: 1, texto: 1 },
+      }),
+    ).toBe(true)
+    expect(esMismaPaleta(base, { ...base, roles: { fondo: 2 } })).toBe(false)
+  })
 })
 
 describe('presetPaletaActivo', () => {

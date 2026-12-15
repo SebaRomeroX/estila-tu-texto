@@ -1347,6 +1347,210 @@ textarea:focus-visible {
   font-family: var(--fuente-mono);
 }
 
+.color-tarjeta-pin {
+  margin-left: auto;
+  padding: 0.3em 0.55em;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.35em;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.78em;
+  cursor: pointer;
+}
+
+.color-tarjeta-pin:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+.color-tarjeta-pin[aria-pressed='true'] {
+  background-color: color-mix(in srgb, var(--color-acento) 28%, transparent);
+  font-weight: 600;
+}
+
+/* paleta aleatoria: filtros de armonía y contraste con regeneración */
+.paleta-aleatoria {
+  margin-top: 2em;
+  padding-top: 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+.paleta-aleatoria h3 {
+  margin-bottom: 0.5em;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.paleta-aleatoria-ayuda {
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.paleta-aleatoria-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8em;
+}
+
+.paleta-aleatoria-controles label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  font-size: 0.85em;
+}
+
+.paleta-aleatoria-controles button {
+  padding: 0.5em 0.9em;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.4em;
+  background-color: var(--color-superficie);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.paleta-aleatoria-controles button:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+/* roles semánticos: asignación de colores de la paleta a nombres de design system */
+.roles-paleta {
+  margin-top: 2em;
+  padding-top: 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+.roles-paleta h3 {
+  margin-bottom: 0.5em;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.roles-paleta-ayuda {
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.roles-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13em, 1fr));
+  gap: 0.6em 1em;
+}
+
+.rol-campo {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.9em;
+}
+
+.rol-campo > span:first-child {
+  min-width: 5em;
+}
+
+.rol-muestra {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.25em;
+}
+
+.rol-campo select {
+  flex: 1;
+  min-width: 0;
+}
+
+.roles-acciones {
+  margin-top: 0.9em;
+}
+
+.roles-acciones button {
+  padding: 0.45em 0.9em;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.4em;
+  background-color: var(--color-superficie);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.roles-acciones button:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+/* escalas tonales: tira de tonos 50–900 por cada color de la paleta */
+.escalas-tonales {
+  margin-top: 2em;
+  padding-top: 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+.escalas-tonales h3 {
+  margin-bottom: 0.5em;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.escalas-tonales-ayuda {
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.escalas-tonales-grupos {
+  display: grid;
+  gap: 0.9em;
+}
+
+.escala-tonal-grupo h4 {
+  margin: 0 0 0.35em;
+  font-size: 0.85em;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.escala-tonal-lista {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.25em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.escala-tonal-tono {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.2em;
+  padding: 0.3em 0.15em;
+  border: 1px solid color-mix(in srgb, var(--color-borde) 45%, transparent);
+  border-radius: 0.35em;
+  font-family: var(--fuente-mono);
+  font-size: 0.7em;
+  line-height: 1;
+}
+
+.escala-tonal-muestra {
+  font-family: var(--fuente-base);
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
 /* contraste de la paleta: matriz de pares con aviso de los que no pasan AA */
 .contraste-paleta {
   margin-top: 2em;

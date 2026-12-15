@@ -172,6 +172,40 @@ export interface Hsv {
 /** Armonías que el constructor puede generar a partir de un color base. */
 export type Armonia = 'complementario' | 'triadico' | 'analogico'
 
+/** Pasos de una escala tonal, de la tinta más clara a la sombra más oscura. */
+export type PasoEscala =
+  50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900
+
+/** Un tono de la escala con el texto de mejor contraste sobre él. */
+export interface TonoEscala {
+  paso: PasoEscala
+  color: string
+  texto: string
+  contraste: number
+}
+
+/** Roles de una paleta para exportarla como design system. */
+export type RolSemantico = 'fondo' | 'superficie' | 'texto' | 'acento' | 'borde'
+
+/**
+ * Color de la paleta asignado a cada rol: 0 es el color base y 1.. los
+ * generados por la armonía. Ausente = se usa la asignación por defecto.
+ */
+export type RolesSemanticos = Partial<Record<RolSemantico, number>>
+
+/** Color final resuelto de cada rol semántico. */
+export type RolesResueltos = Record<RolSemantico, string>
+
+/** Armonía permitida al generar una paleta aleatoria. */
+export type FiltroArmonia = Armonia | 'todas'
+
+/** Filtros del generador de paletas aleatorias. */
+export interface OpcionesPaletaAleatoria {
+  armonia: FiltroArmonia
+  /** ratio WCAG mínimo entre cada color libre y el color base */
+  contrasteMinimo: number
+}
+
 /** Color base y armonía que el usuario está editando en este momento. */
 export interface PaletaActual {
   color: string
@@ -186,6 +220,13 @@ export interface PaletaActual {
    * `null` o ausente = hereda la saturación del color base.
    */
   saturaciones?: Array<number | null>
+  /**
+   * Colores bloqueados por posición: 0 es el base (solo marca el bloqueo) y
+   * 1.. son los generados, cuyo hex exacto se conserva al regenerar.
+   */
+  fijados?: Array<string | null>
+  /** Asignaciones manuales de roles semánticos; las faltantes usan defaults. */
+  roles?: RolesSemanticos
 }
 
 /** Paleta guardada con nombre en este navegador. */
@@ -212,6 +253,12 @@ export interface ContextoPaletas {
   cambiarBrilloGenerado: (indice: number, brillo: number) => void
   /** saturación 0-1 de un color generado; null/ausente hereda la del base */
   cambiarSaturacionGenerado: (indice: number, saturacion: number) => void
+  /** asigna un color de la paleta (índice) a un rol semántico */
+  cambiarRol: (rol: RolSemantico, indice: number) => void
+  /** bloquea o libera un color de la paleta por índice (0 = base) */
+  alternarFijado: (indice: number) => void
+  /** genera una paleta aleatoria respetando filtros y colores fijados */
+  regenerar: (opciones: OpcionesPaletaAleatoria) => void
   /** guarda la paleta activa; devuelve el nombre o null si está vacío */
   guardarActual: (nombre: string) => string | null
   /** reemplaza el borrador (presets, paletas guardadas o reset) */

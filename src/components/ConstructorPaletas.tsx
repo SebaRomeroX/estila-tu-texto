@@ -5,6 +5,9 @@ import { PaletasContext } from '../context/paletasContext'
 import { coloresArmonia, hexAHsv, hsvAHex } from '../lib/color'
 import { coloresDePaleta } from '../lib/coloresPaleta'
 import { ContrastePaleta } from './ContrastePaleta'
+import { EscalasTonales } from './EscalasTonales'
+import { PaletaAleatoria } from './PaletaAleatoria'
+import { RolesPaleta } from './RolesPaleta'
 import {
   ARMONIAS,
   NOMBRES_ARMONIA,
@@ -23,6 +26,9 @@ interface MuestraProps {
   color: string
   /** color con el mismo matiz a pleno brillo; pinta los degradados */
   colorPuro?: string
+  /** bloqueado: se conserva al regenerar la paleta */
+  fijado: boolean
+  alAlternarFijado: () => void
   /** si se pasa, el color generado tiene brillo propio ajustable */
   alCambiarBrillo?: (brillo: number) => void
   /** si se pasa, el color generado tiene saturación propia ajustable */
@@ -73,6 +79,8 @@ const Muestra = ({
   etiqueta,
   color,
   colorPuro,
+  fijado,
+  alAlternarFijado,
   alCambiarBrillo,
   alCambiarSaturacion,
 }: MuestraProps) => {
@@ -99,6 +107,16 @@ const Muestra = ({
           <span className='color-tarjeta-etiqueta'>{etiqueta}</span>
           <code>{color.toUpperCase()}</code>
         </span>
+        <button
+          type='button'
+          className='color-tarjeta-pin'
+          aria-pressed={fijado}
+          aria-label={t('Fijar {nombre}', { nombre: etiqueta })}
+          onClick={alAlternarFijado}
+        >
+          <span aria-hidden='true'>📌</span>{' '}
+          <span aria-hidden='true'>{fijado ? t('Fijado') : t('Fijar')}</span>
+        </button>
       </div>
       {alCambiarBrillo && alCambiarSaturacion && (
         <>
@@ -124,11 +142,16 @@ const Muestra = ({
   )
 }
 
+interface Props {
+  /** se llama después de aplicar los roles al editor de texto */
+  alAplicarRoles?: () => void
+}
+
 /**
  * Pantalla del constructor de paletas: color base con el disco, armonía,
  * colores generados y paletas guardadas en este navegador.
  */
-export const ConstructorPaletas = () => {
+export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
   const { t } = useContext(IdiomaContext)
   const {
     paletaActual: paleta,
@@ -137,6 +160,7 @@ export const ConstructorPaletas = () => {
     cambiarArmonia,
     cambiarBrilloGenerado,
     cambiarSaturacionGenerado,
+    alternarFijado,
     guardarActual,
     aplicar,
     eliminar,
@@ -155,6 +179,8 @@ export const ConstructorPaletas = () => {
   const coloresPaleta = coloresDePaleta(paleta)
   const generados = coloresPaleta.slice(1)
   const generadosPuros = coloresArmonia(color, armonia)
+  const esFijado = (indice: number) =>
+    typeof paleta.fijados?.[indice] === 'string'
   const firmaPaleta = coloresPaleta.join('|')
   const nombreArmonia = t(NOMBRES_ARMONIA[armonia])
   const numeroPaleta = paletas.length + 1
@@ -251,7 +277,12 @@ export const ConstructorPaletas = () => {
               ))}
             </select>
           </label>
-          <Muestra etiqueta={t('Seleccionado')} color={color} />
+          <Muestra
+            etiqueta={t('Seleccionado')}
+            color={color}
+            fijado={esFijado(0)}
+            alAlternarFijado={() => alternarFijado(0)}
+          />
           {generados.map((generado, indice) => (
             <Muestra
               // clave estable: si incluyera el color, cada cambio de brillo
@@ -264,6 +295,8 @@ export const ConstructorPaletas = () => {
               }
               color={generado}
               colorPuro={generadosPuros[indice]}
+              fijado={esFijado(indice + 1)}
+              alAlternarFijado={() => alternarFijado(indice + 1)}
               alCambiarBrillo={(brillo) =>
                 cambiarBrilloGenerado(indice, brillo)
               }
@@ -275,7 +308,13 @@ export const ConstructorPaletas = () => {
         </div>
       </div>
 
+      <PaletaAleatoria />
+
       <ContrastePaleta />
+
+      <RolesPaleta alAplicar={alAplicarRoles} />
+
+      <EscalasTonales />
 
       <div className='paletas-guardadas'>
         <h3>

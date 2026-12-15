@@ -2,8 +2,10 @@
 // estilos. Los nombres de variable no se traducen (el código es estable); el
 // comentario con la armonía sí sigue el idioma de la interfaz.
 
-import { coloresGenerados } from './coloresPaleta'
+import { coloresDePaleta } from './coloresPaleta'
+import { escalaTonal } from './escalasTonales'
 import { NOMBRES_ARMONIA } from './paletasGuardadas'
+import { ROLES_SEMANTICOS, VARIABLES_ROL, resolverRoles } from './rolesPaleta'
 import { traducir } from './i18n'
 import type { Armonia, Idioma, PaletaActual } from '../types'
 
@@ -26,16 +28,28 @@ export function generatePaleta(
   paleta: PaletaActual,
   idioma: Idioma = 'es',
 ): string {
-  const generados = coloresGenerados(paleta)
+  const colores = coloresDePaleta(paleta)
+  const generados = colores.slice(1)
   const armonia = traducir(idioma, NOMBRES_ARMONIA[paleta.armonia])
+  const roles = resolverRoles(paleta)
+  const nombres = ['--color-base', ...VARIABLES[paleta.armonia]]
 
   return [
     `/* ${traducir(idioma, 'Armonía: {armonia}', { armonia })} */`,
     `:root {`,
-    `  --color-base: ${paleta.color.toUpperCase()};`,
+    `  --color-base: ${colores[0].toUpperCase()};`,
     ...generados.map(
       (color, indice) =>
         `  ${VARIABLES[paleta.armonia][indice]}: ${color.toUpperCase()};`,
+    ),
+    ...ROLES_SEMANTICOS.map(
+      (rol) => `  ${VARIABLES_ROL[rol]}: ${roles[rol].toUpperCase()};`,
+    ),
+    ...colores.flatMap((color, indice) =>
+      escalaTonal(color).map(
+        ({ paso, color: tono }) =>
+          `  ${nombres[indice]}-${paso}: ${tono.toUpperCase()};`,
+      ),
     ),
     `}`,
   ].join('\n')

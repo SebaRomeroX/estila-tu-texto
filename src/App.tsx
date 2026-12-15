@@ -181,7 +181,7 @@ const App = () => {
             </>
           ) : (
             <>
-              <ConstructorPaletas />
+              <ConstructorPaletas alAplicarRoles={() => setPantalla('texto')} />
               <VistaPaleta />
               <Suspense
                 fallback={

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { PaletasContext } from './paletasContext'
-import { coloresDisponibles } from '../lib/coloresPaleta'
+import { hexAHsv, hsvAHex } from '../lib/color'
+import { coloresDePaleta, coloresDisponibles } from '../lib/coloresPaleta'
 import { decodificarPaleta } from '../lib/compartir'
+import { regenerarPaleta } from '../lib/paletasAleatorias'
 import { EVENTO_DATOS_BORRADOS } from '../lib/persistencia'
 import {
   agregarPaleta,
@@ -13,7 +15,13 @@ import {
   quitarPaleta,
 } from '../lib/paletasGuardadas'
 import { esMismaPaleta } from '../lib/presetsPaleta'
-import type { Armonia, PaletaActual, PaletaGuardada } from '../types'
+import type {
+  Armonia,
+  OpcionesPaletaAleatoria,
+  PaletaActual,
+  PaletaGuardada,
+  RolSemantico,
+} from '../types'
 
 // cuántos estados se conservan en la sesión (el historial no se persiste)
 const LIMITE_HISTORIAL = 50
@@ -134,27 +142,98 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
   }
 
   function cambiarColor(color: string) {
-    cambiarPaleta('color', (prev) => ({ ...prev, color }))
+    cambiarPaleta('color', (prev) => {
+      const fijados = prev.fijados ? [...prev.fijados] : undefined
+      // si el base está fijado, su valor guardado acompaña al color elegido
+      if (fijados && typeof fijados[0] === 'string') fijados[0] = color
+      return { ...prev, color, ...(fijados ? { fijados } : {}) }
+    })
   }
 
   function cambiarArmonia(armonia: Armonia) {
     // al cambiar de armonía cambian la cantidad y el sentido de los colores:
-    // los brillos propios anteriores ya no aplican
-    cambiarPaleta(null, (prev) => ({ color: prev.color, armonia }))
+    // los brillos propios anteriores ya no aplican, pero los roles siguen
+    // apuntando a posiciones de la nueva paleta. Los generados fijados se
+    // liberan porque cambian de posición; el pin del base sí se conserva.
+    cambiarPaleta(null, (prev) => ({
+      color: prev.color,
+      armonia,
+      ...(prev.roles ? { roles: { ...prev.roles } } : {}),
+      ...(typeof prev.fijados?.[0] === 'string'
+        ? { fijados: [prev.fijados[0]] }
+        : {}),
+    }))
+  }
+
+  function cambiarRol(rol: RolSemantico, indice: number) {
+    cambiarPaleta(null, (prev) => ({
+      ...prev,
+      roles: { ...prev.roles, [rol]: indice },
+    }))
+  }
+
+  function cambiarAjusteGenerado(
+    indice: number,
+    campo: 'brillos' | 'saturaciones',
+    valor: number,
+  ) {
+    const clave = campo === 'brillos' ? 'brillo' : 'saturacion'
+    const propiedad = campo === 'brillos' ? 'v' : 's'
+    const acotado = Math.min(1, Math.max(0, valor))
+
+    cambiarPaleta(`${clave}-${indice}`, (prev) => {
+      const posicion = indice + 1
+      const fijado = prev.fijados?.[posicion]
+      if (typeof fijado === 'string') {
+        // un generado fijado conserva su hex; el ajuste manual lo actualiza
+        const hsv = hexAHsv(fijado)
+        if (hsv) {
+          const fijados = [...(prev.fijados ?? [])]
+          fijados[posicion] = hsvAHex({ ...hsv, [propiedad]: acotado })
+          return { ...prev, fijados }
+        }
+      }
+
+      return {
+        ...prev,
+        [campo]: conAjusteEn(prev[campo], indice, acotado),
+      }
+    })
   }
 
   function cambiarBrilloGenerado(indice: number, brillo: number) {
-    cambiarPaleta(`brillo-${indice}`, (prev) => ({
-      ...prev,
-      brillos: conAjusteEn(prev.brillos, indice, brillo),
-    }))
+    cambiarAjusteGenerado(indice, 'brillos', brillo)
   }
 
   function cambiarSaturacionGenerado(indice: number, saturacion: number) {
-    cambiarPaleta(`saturacion-${indice}`, (prev) => ({
-      ...prev,
-      saturaciones: conAjusteEn(prev.saturaciones, indice, saturacion),
-    }))
+    cambiarAjusteGenerado(indice, 'saturaciones', saturacion)
+  }
+
+  function alternarFijado(indice: number) {
+    cambiarPaleta(null, (prev) => {
+      const colores = coloresDePaleta(prev)
+      if (indice < 0 || indice >= colores.length) return prev
+
+      const fijados = [...(prev.fijados ?? [])]
+      while (fijados.length < colores.length) fijados.push(null)
+      if (typeof fijados[indice] === 'string') {
+        fijados[indice] = null
+      } else {
+        fijados[indice] = indice === 0 ? prev.color : colores[indice]
+      }
+      while (fijados.length > 0 && fijados[fijados.length - 1] === null) {
+        fijados.pop()
+      }
+
+      return {
+        ...prev,
+        fijados: fijados.length > 0 ? fijados : undefined,
+      }
+    })
+  }
+
+  function regenerar(opciones: OpcionesPaletaAleatoria) {
+    cambiarPaleta(null, (prev) => regenerarPaleta(prev, opciones))
   }
 
   function guardarActual(nombre: string): string | null {
@@ -168,6 +247,8 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
       paletaActual.armonia,
       paletaActual.brillos,
       paletaActual.saturaciones,
+      paletaActual.roles,
+      paletaActual.fijados,
     )
     guardarPaletas(nuevas)
     setPaletas(nuevas)
@@ -183,6 +264,8 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
       ...(paleta.saturaciones
         ? { saturaciones: [...paleta.saturaciones] }
         : {}),
+      ...(paleta.fijados ? { fijados: [...paleta.fijados] } : {}),
+      ...(paleta.roles ? { roles: { ...paleta.roles } } : {}),
     }))
   }
 
@@ -234,6 +317,9 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
         cambiarArmonia,
         cambiarBrilloGenerado,
         cambiarSaturacionGenerado,
+        cambiarRol,
+        alternarFijado,
+        regenerar,
         guardarActual,
         aplicar,
         eliminar,

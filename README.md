@@ -8,7 +8,7 @@
 
 **Experimenta con estilos de texto y obtén el código listo para usar.** Una herramienta visual para diseñar tipografía sin escribir CSS manualmente.
 
-**Pantallas:** `Estilar texto` y `Constructor de paletas` (color, armonías, contraste, código CSS y PNG), accesibles desde la barra lateral.
+**Pantallas:** `Estilar texto` y `Constructor de paletas` (color, armonías, roles semánticos, escalas tonales, contraste, código CSS y PNG), accesibles desde la barra lateral.
 
 ### 🎯 ¿Qué hace?
 
@@ -111,6 +111,9 @@ Fácil de extender: ¿nuevo estilo? solo crea su input y añádelo al estado
 - ✅ **Deshacer y rehacer** con `Ctrl/Cmd+Z` y `Ctrl/Cmd+Shift+Z`, con coalescencia al arrastrar
 - ✅ **Compartir por URL** y **salida CSS** lista para copiar o descargar
 - ✅ **Contraste WCAG** entre los colores de la paleta, con matriz de pares y avisos
+- ✅ **Roles semánticos** (fondo, superficie, texto, acento y borde) exportados como variables CSS estables y aplicables al editor de texto en un clic
+- ✅ **Escalas tonales 50–900** por color, con texto recomendado por contraste y variables CSS por paso
+- ✅ **Fijar colores** y regenerar el resto, con paleta aleatoria filtrable por armonía y contraste mínimo
 - ✅ **Vista previa aplicada** con descarga PNG
 
 ### 🚀 Instalación Local
@@ -128,9 +131,9 @@ Los tests de navegador usan Playwright con Chromium: la primera vez ejecutá `np
 
 ### 🧪 Calidad
 
-- **451 tests** unitarios y de integración con Vitest y Testing Library.
-- **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, formato por tramos, persistencia, compartir por URL, presets y paletas.
-- **22 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables, controles, historial de paleta, matriz de contraste y descarga de la vista previa.
+- **503 tests** unitarios y de integración con Vitest y Testing Library.
+- **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, formato por tramos, persistencia, compartir por URL, presets, paletas, roles semánticos, escalas tonales y generador aleatorio.
+- **25 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables, controles, historial de paleta, roles semánticos, escalas tonales, fijar y regenerar, matriz de contraste y descarga de la vista previa.
 - **TypeScript estricto** (`strict:true`) en el código de producción, con `noUnusedLocals` y `noUnusedParameters`; el typecheck valida solo `.ts/.tsx`.
 - **Build con code splitting:** React en un chunk cacheable y el snippet/resaltado en un chunk diferido.
 - **CI** con formato, lint, typecheck, cobertura, build y e2e en cada push.

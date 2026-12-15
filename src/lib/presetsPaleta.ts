@@ -1,4 +1,5 @@
 import { PALETA_POR_DEFECTO } from './paletasGuardadas'
+import { firmaRoles } from './rolesPaleta'
 import type { PaletaActual, PresetPaleta } from '../types'
 
 /**
@@ -60,6 +61,21 @@ function firmaAjustes(ajustes: Array<number | null> | undefined): string {
 }
 
 /**
+ * Firma estable de los colores fijados: los huecos finales sobran, los hex se
+ * comparan sin mayúsculas y `null` marca una posición liberada.
+ */
+function firmaFijados(fijados: Array<string | null> | undefined): string {
+  const lista = fijados ?? []
+  let fin = lista.length
+  while (fin > 0 && lista[fin - 1] === null) fin -= 1
+
+  return lista
+    .slice(0, fin)
+    .map((color) => (typeof color === 'string' ? color.toLowerCase() : '-'))
+    .join(',')
+}
+
+/**
  * true si dos paletas producen exactamente los mismos colores. El color se
  * compara sin distinguir mayúsculas porque `#FF0000` y `#ff0000` son iguales
  * para el usuario y para el CSS.
@@ -69,7 +85,9 @@ export function esMismaPaleta(a: PaletaActual, b: PaletaActual): boolean {
     a.color.toLowerCase() === b.color.toLowerCase() &&
     a.armonia === b.armonia &&
     firmaAjustes(a.brillos) === firmaAjustes(b.brillos) &&
-    firmaAjustes(a.saturaciones) === firmaAjustes(b.saturaciones)
+    firmaAjustes(a.saturaciones) === firmaAjustes(b.saturaciones) &&
+    firmaFijados(a.fijados) === firmaFijados(b.fijados) &&
+    firmaRoles(a) === firmaRoles(b)
   )
 }
 
