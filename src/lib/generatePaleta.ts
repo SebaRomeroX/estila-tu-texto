@@ -4,6 +4,7 @@
 
 import { coloresGenerados } from './coloresPaleta'
 import { NOMBRES_ARMONIA } from './paletasGuardadas'
+import { ROLES_SEMANTICOS, VARIABLES_ROL, resolverRoles } from './rolesPaleta'
 import { traducir } from './i18n'
 import type { Armonia, Idioma, PaletaActual } from '../types'
 
@@ -28,6 +29,7 @@ export function generatePaleta(
 ): string {
   const generados = coloresGenerados(paleta)
   const armonia = traducir(idioma, NOMBRES_ARMONIA[paleta.armonia])
+  const roles = resolverRoles(paleta)
 
   return [
     `/* ${traducir(idioma, 'Armonía: {armonia}', { armonia })} */`,
@@ -36,6 +38,9 @@ export function generatePaleta(
     ...generados.map(
       (color, indice) =>
         `  ${VARIABLES[paleta.armonia][indice]}: ${color.toUpperCase()};`,
+    ),
+    ...ROLES_SEMANTICOS.map(
+      (rol) => `  ${VARIABLES_ROL[rol]}: ${roles[rol].toUpperCase()};`,
     ),
     `}`,
   ].join('\n')

@@ -172,6 +172,18 @@ export interface Hsv {
 /** Armonías que el constructor puede generar a partir de un color base. */
 export type Armonia = 'complementario' | 'triadico' | 'analogico'
 
+/** Roles de una paleta para exportarla como design system. */
+export type RolSemantico = 'fondo' | 'superficie' | 'texto' | 'acento' | 'borde'
+
+/**
+ * Color de la paleta asignado a cada rol: 0 es el color base y 1.. los
+ * generados por la armonía. Ausente = se usa la asignación por defecto.
+ */
+export type RolesSemanticos = Partial<Record<RolSemantico, number>>
+
+/** Color final resuelto de cada rol semántico. */
+export type RolesResueltos = Record<RolSemantico, string>
+
 /** Color base y armonía que el usuario está editando en este momento. */
 export interface PaletaActual {
   color: string
@@ -186,6 +198,8 @@ export interface PaletaActual {
    * `null` o ausente = hereda la saturación del color base.
    */
   saturaciones?: Array<number | null>
+  /** Asignaciones manuales de roles semánticos; las faltantes usan defaults. */
+  roles?: RolesSemanticos
 }
 
 /** Paleta guardada con nombre en este navegador. */
@@ -212,6 +226,8 @@ export interface ContextoPaletas {
   cambiarBrilloGenerado: (indice: number, brillo: number) => void
   /** saturación 0-1 de un color generado; null/ausente hereda la del base */
   cambiarSaturacionGenerado: (indice: number, saturacion: number) => void
+  /** asigna un color de la paleta (índice) a un rol semántico */
+  cambiarRol: (rol: RolSemantico, indice: number) => void
   /** guarda la paleta activa; devuelve el nombre o null si está vacío */
   guardarActual: (nombre: string) => string | null
   /** reemplaza el borrador (presets, paletas guardadas o reset) */

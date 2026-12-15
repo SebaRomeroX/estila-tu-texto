@@ -4,6 +4,9 @@
 import { coloresArmonia, hexAHsv, hsvAHex } from './color'
 import type { PaletaActual } from '../types'
 
+/** Máximo de colores de una paleta: base + 4 generados (analógica). */
+export const MAX_COLORES_PALETA = 5
+
 /** Ajustes propios de un color generado; los ausentes se heredan del base. */
 export interface AjustesColor {
   /** saturación 0-1 (proximidad al centro del disco) */

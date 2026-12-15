@@ -364,6 +364,26 @@ test('la paleta aplicada se descarga como PNG', async ({ page }) => {
   expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
 })
 
+test('los roles semánticos se exportan y se aplican al editor', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  await page.getByLabel('Color para Fondo').selectOption('1')
+  await page.getByLabel('Color para Texto').selectOption('0')
+  const salida = page.locator('article.salida-codigo')
+  await expect(salida.locator('pre')).toContainText('--color-fondo: #00FFFF;')
+  await expect(salida.locator('pre')).toContainText('--color-texto: #FF0000;')
+
+  await page
+    .getByRole('button', { name: 'Aplicar roles al editor de texto' })
+    .click()
+  const preview = page.locator('article.visualizador').first()
+  await expect(preview).toHaveCSS('background-color', 'rgb(0, 255, 255)')
+  await expect(preview).toHaveCSS('color', 'rgb(255, 0, 0)')
+})
+
 test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {
   await abrirApp(page)
 

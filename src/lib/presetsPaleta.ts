@@ -1,4 +1,5 @@
 import { PALETA_POR_DEFECTO } from './paletasGuardadas'
+import { firmaRoles } from './rolesPaleta'
 import type { PaletaActual, PresetPaleta } from '../types'
 
 /**
@@ -69,7 +70,8 @@ export function esMismaPaleta(a: PaletaActual, b: PaletaActual): boolean {
     a.color.toLowerCase() === b.color.toLowerCase() &&
     a.armonia === b.armonia &&
     firmaAjustes(a.brillos) === firmaAjustes(b.brillos) &&
-    firmaAjustes(a.saturaciones) === firmaAjustes(b.saturaciones)
+    firmaAjustes(a.saturaciones) === firmaAjustes(b.saturaciones) &&
+    firmaRoles(a) === firmaRoles(b)
   )
 }
 

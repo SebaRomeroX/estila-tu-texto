@@ -5,6 +5,7 @@ import { PaletasContext } from '../context/paletasContext'
 import { coloresArmonia, hexAHsv, hsvAHex } from '../lib/color'
 import { coloresDePaleta } from '../lib/coloresPaleta'
 import { ContrastePaleta } from './ContrastePaleta'
+import { RolesPaleta } from './RolesPaleta'
 import {
   ARMONIAS,
   NOMBRES_ARMONIA,
@@ -124,11 +125,16 @@ const Muestra = ({
   )
 }
 
+interface Props {
+  /** se llama después de aplicar los roles al editor de texto */
+  alAplicarRoles?: () => void
+}
+
 /**
  * Pantalla del constructor de paletas: color base con el disco, armonía,
  * colores generados y paletas guardadas en este navegador.
  */
-export const ConstructorPaletas = () => {
+export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
   const { t } = useContext(IdiomaContext)
   const {
     paletaActual: paleta,
@@ -276,6 +282,8 @@ export const ConstructorPaletas = () => {
       </div>
 
       <ContrastePaleta />
+
+      <RolesPaleta alAplicar={alAplicarRoles} />
 
       <div className='paletas-guardadas'>
         <h3>

@@ -11,9 +11,28 @@ describe('generatePaleta', () => {
         ':root {',
         '  --color-base: #FF0000;',
         '  --color-complementario: #00FFFF;',
+        '  --color-fondo: #FF0000;',
+        '  --color-superficie: #00FFFF;',
+        '  --color-texto: #00FFFF;',
+        '  --color-acento: #00FFFF;',
+        '  --color-borde: #00FFFF;',
         '}',
       ].join('\n'),
     )
+  })
+
+  it('exporta las variables semánticas con los roles asignados', () => {
+    const codigo = generatePaleta({
+      color: '#ff0000',
+      armonia: 'triadico',
+      roles: { fondo: 2, superficie: 0, texto: 1, acento: 0, borde: 1 },
+    })
+
+    expect(codigo).toContain('  --color-fondo: #0000FF;')
+    expect(codigo).toContain('  --color-superficie: #FF0000;')
+    expect(codigo).toContain('  --color-texto: #00FF00;')
+    expect(codigo).toContain('  --color-acento: #FF0000;')
+    expect(codigo).toContain('  --color-borde: #00FF00;')
   })
 
   it('genera una variable por cada color triádico', () => {

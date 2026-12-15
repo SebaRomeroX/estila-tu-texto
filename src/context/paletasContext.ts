@@ -14,6 +14,7 @@ const CONTEXTO_POR_DEFECTO: ContextoPaletas = {
   cambiarArmonia: () => {},
   cambiarBrilloGenerado: () => {},
   cambiarSaturacionGenerado: () => {},
+  cambiarRol: () => {},
   guardarActual: () => null,
   aplicar: () => {},
   eliminar: () => {},

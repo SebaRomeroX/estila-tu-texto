@@ -73,6 +73,16 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Saturación {valor}%': 'Saturation {valor}%',
   'Saturación de {nombre}': 'Saturation of {nombre}',
   'Contraste de la paleta': 'Palette contrast',
+  'Roles semánticos': 'Semantic roles',
+  'Asigná un color de la paleta a cada rol y exportalo como variable CSS.':
+    'Assign a palette color to each role and export it as a CSS variable.',
+  Fondo: 'Background',
+  Superficie: 'Surface',
+  Texto: 'Text',
+  Acento: 'Accent',
+  'Color para {rol}': 'Color for {rol}',
+  'Aplicar roles al editor de texto': 'Apply roles to text editor',
+  'Roles aplicados al editor de texto': 'Roles applied to text editor',
   'Ratio entre cada color como texto y como fondo. AA exige 4.5:1.':
     'Ratio of each color as text on each color as background. AA requires 4.5:1.',
   'Matriz de contraste de la paleta': 'Palette contrast matrix',

@@ -71,6 +71,18 @@ describe('esMismaPaleta', () => {
       ),
     ).toBe(false)
   })
+
+  it('compara los roles semánticos resueltos', () => {
+    const base = { color: '#ff0000', armonia: 'triadico' }
+
+    expect(
+      esMismaPaleta(base, {
+        ...base,
+        roles: { fondo: 0, superficie: 1, texto: 1 },
+      }),
+    ).toBe(true)
+    expect(esMismaPaleta(base, { ...base, roles: { fondo: 2 } })).toBe(false)
+  })
 })
 
 describe('presetPaletaActivo', () => {

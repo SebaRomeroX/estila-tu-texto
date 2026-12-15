@@ -13,7 +13,12 @@ import {
   quitarPaleta,
 } from '../lib/paletasGuardadas'
 import { esMismaPaleta } from '../lib/presetsPaleta'
-import type { Armonia, PaletaActual, PaletaGuardada } from '../types'
+import type {
+  Armonia,
+  PaletaActual,
+  PaletaGuardada,
+  RolSemantico,
+} from '../types'
 
 // cuántos estados se conservan en la sesión (el historial no se persiste)
 const LIMITE_HISTORIAL = 50
@@ -139,8 +144,20 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
 
   function cambiarArmonia(armonia: Armonia) {
     // al cambiar de armonía cambian la cantidad y el sentido de los colores:
-    // los brillos propios anteriores ya no aplican
-    cambiarPaleta(null, (prev) => ({ color: prev.color, armonia }))
+    // los brillos propios anteriores ya no aplican, pero los roles siguen
+    // apuntando a posiciones de la nueva paleta
+    cambiarPaleta(null, (prev) => ({
+      color: prev.color,
+      armonia,
+      ...(prev.roles ? { roles: { ...prev.roles } } : {}),
+    }))
+  }
+
+  function cambiarRol(rol: RolSemantico, indice: number) {
+    cambiarPaleta(null, (prev) => ({
+      ...prev,
+      roles: { ...prev.roles, [rol]: indice },
+    }))
   }
 
   function cambiarBrilloGenerado(indice: number, brillo: number) {
@@ -168,6 +185,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
       paletaActual.armonia,
       paletaActual.brillos,
       paletaActual.saturaciones,
+      paletaActual.roles,
     )
     guardarPaletas(nuevas)
     setPaletas(nuevas)
@@ -183,6 +201,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
       ...(paleta.saturaciones
         ? { saturaciones: [...paleta.saturaciones] }
         : {}),
+      ...(paleta.roles ? { roles: { ...paleta.roles } } : {}),
     }))
   }
 
@@ -234,6 +253,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
         cambiarArmonia,
         cambiarBrilloGenerado,
         cambiarSaturacionGenerado,
+        cambiarRol,
         guardarActual,
         aplicar,
         eliminar,
