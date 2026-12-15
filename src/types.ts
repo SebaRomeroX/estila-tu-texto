@@ -172,6 +172,18 @@ export interface Hsv {
 /** Armonías que el constructor puede generar a partir de un color base. */
 export type Armonia = 'complementario' | 'triadico' | 'analogico'
 
+/** Pasos de una escala tonal, de la tinta más clara a la sombra más oscura. */
+export type PasoEscala =
+  50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900
+
+/** Un tono de la escala con el texto de mejor contraste sobre él. */
+export interface TonoEscala {
+  paso: PasoEscala
+  color: string
+  texto: string
+  contraste: number
+}
+
 /** Roles de una paleta para exportarla como design system. */
 export type RolSemantico = 'fondo' | 'superficie' | 'texto' | 'acento' | 'borde'
 

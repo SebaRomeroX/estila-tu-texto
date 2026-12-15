@@ -5,6 +5,7 @@ import { PaletasContext } from '../context/paletasContext'
 import { coloresArmonia, hexAHsv, hsvAHex } from '../lib/color'
 import { coloresDePaleta } from '../lib/coloresPaleta'
 import { ContrastePaleta } from './ContrastePaleta'
+import { EscalasTonales } from './EscalasTonales'
 import { RolesPaleta } from './RolesPaleta'
 import {
   ARMONIAS,
@@ -284,6 +285,8 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
       <ContrastePaleta />
 
       <RolesPaleta alAplicar={alAplicarRoles} />
+
+      <EscalasTonales />
 
       <div className='paletas-guardadas'>
         <h3>

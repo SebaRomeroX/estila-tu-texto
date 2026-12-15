@@ -1417,6 +1417,69 @@ textarea:focus-visible {
   background-color: var(--color-superficie-hover);
 }
 
+/* escalas tonales: tira de tonos 50–900 por cada color de la paleta */
+.escalas-tonales {
+  margin-top: 2em;
+  padding-top: 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+.escalas-tonales h3 {
+  margin-bottom: 0.5em;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.escalas-tonales-ayuda {
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.escalas-tonales-grupos {
+  display: grid;
+  gap: 0.9em;
+}
+
+.escala-tonal-grupo h4 {
+  margin: 0 0 0.35em;
+  font-size: 0.85em;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.escala-tonal-lista {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.25em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.escala-tonal-tono {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.2em;
+  padding: 0.3em 0.15em;
+  border: 1px solid color-mix(in srgb, var(--color-borde) 45%, transparent);
+  border-radius: 0.35em;
+  font-family: var(--fuente-mono);
+  font-size: 0.7em;
+  line-height: 1;
+}
+
+.escala-tonal-muestra {
+  font-family: var(--fuente-base);
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
 /* contraste de la paleta: matriz de pares con aviso de los que no pasan AA */
 .contraste-paleta {
   margin-top: 2em;

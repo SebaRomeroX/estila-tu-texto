@@ -83,6 +83,11 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Color para {rol}': 'Color for {rol}',
   'Aplicar roles al editor de texto': 'Apply roles to text editor',
   'Roles aplicados al editor de texto': 'Roles applied to text editor',
+  'Escalas tonales': 'Tonal scales',
+  'Pasos 50–900 derivados del mismo matiz. Cada tono usa el color de texto con mejor contraste.':
+    '50–900 steps derived from the same hue. Each tone uses the highest-contrast text color.',
+  'Tono {paso}: {color}, texto {texto}, contraste {ratio}:1':
+    'Tone {paso}: {color}, text {texto}, contrast {ratio}:1',
   'Ratio entre cada color como texto y como fondo. AA exige 4.5:1.':
     'Ratio of each color as text on each color as background. AA requires 4.5:1.',
   'Matriz de contraste de la paleta': 'Palette contrast matrix',

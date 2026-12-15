@@ -384,6 +384,30 @@ test('los roles semánticos se exportan y se aplican al editor', async ({
   await expect(preview).toHaveCSS('color', 'rgb(255, 0, 0)')
 })
 
+test('las escalas tonales se ven y se exportan en el CSS', async ({ page }) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  await expect(
+    page.getByRole('heading', { name: 'Escalas tonales' }),
+  ).toBeVisible()
+  await expect(
+    page.getByLabel(/^Tono 900: #240000, texto #FFFFFF, contraste /),
+  ).toHaveCount(2)
+
+  const salida = page.locator('article.salida-codigo')
+  await expect(salida.locator('pre')).toContainText('--color-base-50: #F5C4C4;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario-900: #002424;',
+  )
+
+  await page.getByLabel('Color base hexadecimal').fill('#00FF00')
+  await page.getByLabel('Color base hexadecimal').press('Enter')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-base-900: #002400;',
+  )
+})
+
 test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {
   await abrirApp(page)
 

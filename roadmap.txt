@@ -129,7 +129,7 @@ Arquitectura:
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 469 tests de Vitest + 23 e2e de Playwright.
+  - 478 tests de Vitest + 24 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -219,7 +219,7 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (en curso)
         texto, acento y borde; exportarlos como variables CSS estables
         (`--color-fondo`, `--color-texto`, ...) y aplicarlos al editor de
         texto en un clic.
-    [ ] Escalas tonales por color (tints/shades 50–900) con reglas de
+    [x] Escalas tonales por color (tints/shades 50–900) con reglas de
         contraste.
     [ ] Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
         filtros de armonía y contraste mínimo.
@@ -230,7 +230,7 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (en curso)
       Asignarlos desde la paleta y exportarlos con nombres estables
       (`--color-fondo`, `--color-texto`, ...); después, aplicarlos al editor
       de texto en un clic.
-    - Escalas tonales por color (tints/shades tipo 50–900) para design
+    - [x] Escalas tonales por color (tints/shades tipo 50–900) para design
       systems, derivadas del mismo HSV y con reglas de contraste.
     - Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
       filtros de armonía y contraste mínimo.
@@ -323,6 +323,16 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-15 — Escalas tonales 50–900 por color.
+  Cada color de la paleta activa (base y generados) muestra una tira de diez
+  tonos derivados de su HSV: los pasos claros bajan la saturación (tintas)
+  y los oscuros conservan matiz y saturación bajando el valor (sombras). El
+  cálculo vive en `src/lib/escalasTonales.ts`; cada tono incluye el texto
+  negro o blanco de mayor contraste y su ratio WCAG, que la UI usa en la
+  muestra `Aa` y en la etiqueta accesible. La salida CSS suma las variables
+  `--color-base-50` … `--color-base-900` y las equivalentes para cada color
+  generado. Tests de lib (100%), componente y e2e.
 
 2026-12-15 — Roles semánticos de la paleta.
   Cada paleta puede asignar sus colores a los roles fondo, superficie,
