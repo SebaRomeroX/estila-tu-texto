@@ -210,7 +210,7 @@ BUNDLE 1 — Constructor de paletas de color (cerrado y mergeado a `main`)
     [x] Guardado con estado "sin cambios" (botón deshabilitado) y aviso al
         reemplazar una paleta existente por nombre, como en los temas.
 
-BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (en curso)
+BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (cerrado)
   Objetivo: convertir la paleta en un sistema de diseño reutilizable:
   roles semánticos, escalas tonales y bloqueo/regeneración.
 
