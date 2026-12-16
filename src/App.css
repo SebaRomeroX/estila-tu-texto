@@ -1281,6 +1281,24 @@ textarea:focus-visible {
   width: 100%;
 }
 
+.armonia-paso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.armonia-paso input {
+  width: 100%;
+  accent-color: var(--color-acento);
+}
+
+.armonia-paso output {
+  font-family: var(--fuente-mono);
+  font-size: 0.78em;
+  text-align: right;
+  opacity: 0.8;
+}
+
 /* cada color de la paleta: muestra, nombre y hex */
 .color-tarjeta {
   display: flex;
@@ -1415,6 +1433,141 @@ textarea:focus-visible {
 }
 
 .paleta-aleatoria-controles button:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+/* paleta desde una imagen con canvas nativo */
+.paleta-imagen {
+  margin-top: 2em;
+  padding-top: 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+.paleta-imagen h3 {
+  margin-bottom: 0.5em;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.paleta-imagen-ayuda {
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.paleta-imagen-cargar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.85em;
+}
+
+.paleta-imagen-cargar input {
+  font: inherit;
+  color: inherit;
+}
+
+.paleta-imagen-estado {
+  min-height: 1.4em;
+  margin: 0.5em 0 0;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+/* importar/exportar paletas en otros formatos */
+.intercambio-paleta {
+  margin-top: 2em;
+  padding-top: 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+.intercambio-paleta h3 {
+  margin-bottom: 0.5em;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.intercambio-paleta-ayuda {
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.intercambio-importar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8em;
+  margin-bottom: 0.8em;
+}
+
+.intercambio-importar label {
+  display: flex;
+  flex: 1 1 18em;
+  flex-direction: column;
+  gap: 0.3em;
+  font-size: 0.85em;
+}
+
+.intercambio-importar textarea {
+  width: 100%;
+  padding: 0.5em;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background-color: var(--color-superficie);
+  color: inherit;
+  font-family: var(--fuente-mono);
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.intercambio-importar button,
+.intercambio-exportar button {
+  padding: 0.5em 0.9em;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.4em;
+  background-color: var(--color-superficie);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.intercambio-importar button:hover,
+.intercambio-exportar button:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+.intercambio-exportar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+
+.color-tarjeta-formatos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+
+.color-tarjeta-formatos button {
+  padding: 0.2em 0.5em;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.3em;
+  background-color: transparent;
+  color: inherit;
+  font-family: var(--fuente-mono);
+  font-size: 0.68em;
+  cursor: pointer;
+}
+
+.color-tarjeta-formatos button:hover {
   background-color: var(--color-superficie-hover);
 }
 
@@ -1836,6 +1989,154 @@ textarea:focus-visible {
   height: 1.6em;
   border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
   border-radius: 0.3em;
+}
+
+/* componentes de muestra: botón, tarjeta, alerta y código con la paleta */
+.vista-componentes-ayuda {
+  margin-bottom: 1em;
+  font-size: 0.9em;
+  opacity: 0.75;
+}
+
+.componentes-muestra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  padding: 1.1em;
+  border: 1px solid;
+  border-radius: 0.8em;
+  font-family: var(--fuente-base);
+}
+
+.componentes-muestra-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+
+.muestra-boton,
+.muestra-boton-secundario {
+  padding: 0.5em 1em;
+  border-radius: 0.4em;
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  cursor: default;
+}
+
+.muestra-boton {
+  border: 1px solid transparent;
+}
+
+.muestra-boton-secundario {
+  border: 1px solid;
+  background-color: transparent;
+}
+
+.muestra-tarjeta {
+  padding: 0.9em 1em;
+  border: 1px solid;
+  border-radius: 0.6em;
+}
+
+.muestra-tarjeta h4 {
+  margin-bottom: 0.25em;
+  font-size: 1em;
+}
+
+.muestra-tarjeta p {
+  margin: 0;
+  font-size: 0.88em;
+  opacity: 0.85;
+}
+
+.muestra-alerta {
+  margin: 0;
+  padding: 0.75em 0.9em;
+  border-left: 4px solid;
+  border-radius: 0.4em;
+  font-size: 0.88em;
+}
+
+.muestra-codigo {
+  margin: 0;
+  padding: 0.8em 0.9em;
+  border: 1px solid;
+  border-radius: 0.5em;
+  font-family: var(--fuente-mono);
+  font-size: 0.8rem;
+  overflow-x: auto;
+}
+
+.muestra-codigo code {
+  font-family: inherit;
+}
+
+/* comparador A/B de paletas */
+.comparador-paletas {
+  margin-top: 2em;
+  padding-top: 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+.comparador-paletas h3 {
+  margin-bottom: 0.5em;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.comparador-paletas-ayuda {
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.comparador-paletas-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em;
+  margin-bottom: 1em;
+}
+
+.comparador-paletas-controles label {
+  display: flex;
+  flex: 1 1 12em;
+  flex-direction: column;
+  gap: 0.3em;
+  font-size: 0.85em;
+}
+
+.comparador-paletas-muestras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
+  gap: 1em;
+}
+
+.comparador-paleta-muestra h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-bottom: 0.5em;
+  font-size: 0.9em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.comparador-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border: 1px solid var(--color-borde);
+  border-radius: 50%;
+  background-color: var(--color-superficie);
+  font-family: var(--fuente-mono);
+  font-size: 0.75em;
+  font-weight: 700;
 }
 
 /* ------------------------- RESPONSIVE ------------------------- */

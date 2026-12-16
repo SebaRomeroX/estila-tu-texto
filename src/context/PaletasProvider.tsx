@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { PaletasContext } from './paletasContext'
-import { hexAHsv, hsvAHex } from '../lib/color'
+import { hexAHsv, hsvAHex, normalizarPaso } from '../lib/color'
 import { coloresDePaleta, coloresDisponibles } from '../lib/coloresPaleta'
 import { decodificarPaleta } from '../lib/compartir'
 import { regenerarPaleta } from '../lib/paletasAleatorias'
@@ -158,10 +158,23 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
     cambiarPaleta(null, (prev) => ({
       color: prev.color,
       armonia,
+      ...(prev.paso ? { paso: prev.paso } : {}),
       ...(prev.roles ? { roles: { ...prev.roles } } : {}),
       ...(typeof prev.fijados?.[0] === 'string'
         ? { fijados: [prev.fijados[0]] }
         : {}),
+    }))
+  }
+
+  function cambiarPaso(paso: number) {
+    // el paso cambia los matices generados: los pines de los generados se
+    // liberan (igual que al cambiar de armonía), pero el del base se conserva
+    cambiarPaleta('paso', (prev) => ({
+      ...prev,
+      paso: normalizarPaso(paso),
+      ...(typeof prev.fijados?.[0] === 'string'
+        ? { fijados: [prev.fijados[0]] }
+        : { fijados: undefined }),
     }))
   }
 
@@ -249,6 +262,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
       paletaActual.saturaciones,
       paletaActual.roles,
       paletaActual.fijados,
+      paletaActual.paso,
     )
     guardarPaletas(nuevas)
     setPaletas(nuevas)
@@ -260,6 +274,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
     cambiarPaleta(null, () => ({
       color: paleta.color,
       armonia: paleta.armonia,
+      ...(paleta.paso ? { paso: paleta.paso } : {}),
       ...(paleta.brillos ? { brillos: [...paleta.brillos] } : {}),
       ...(paleta.saturaciones
         ? { saturaciones: [...paleta.saturaciones] }
@@ -315,6 +330,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
         coloresDisponibles: coloresDisponibles(paletaActual),
         cambiarColor,
         cambiarArmonia,
+        cambiarPaso,
         cambiarBrilloGenerado,
         cambiarSaturacionGenerado,
         cambiarRol,

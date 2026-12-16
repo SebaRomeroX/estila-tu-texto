@@ -12,6 +12,7 @@ const CONTEXTO_POR_DEFECTO: ContextoPaletas = {
   coloresDisponibles: coloresDePaleta(PALETA_POR_DEFECTO),
   cambiarColor: () => {},
   cambiarArmonia: () => {},
+  cambiarPaso: () => {},
   cambiarBrilloGenerado: () => {},
   cambiarSaturacionGenerado: () => {},
   cambiarRol: () => {},

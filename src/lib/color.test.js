@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  PASO_ARMONIA_MAXIMO,
+  PASO_ARMONIA_MINIMO,
   coloresArmonia,
   hexAHsv,
   hsvAHex,
   normalizarHex,
+  normalizarPaso,
   posicionARueda,
   ruedaAPosicion,
 } from './color'
@@ -109,8 +112,79 @@ describe('coloresArmonia', () => {
     expect(coloresArmonia('#800000', 'complementario')).toEqual(['#008080'])
   })
 
+  it('permite configurar el paso de la analógica', () => {
+    expect(coloresArmonia('#ff0000', 'analogico', 45)).toEqual([
+      '#8000ff',
+      '#ff00bf',
+      '#ffbf00',
+      '#80ff00',
+    ])
+    expect(coloresArmonia('#ff0000', 'analogico', 120)).toEqual([
+      '#0000ff',
+      '#ff00ff',
+      '#ffff00',
+      '#00ff00',
+    ])
+  })
+
+  it('genera la split-complementaria alrededor del complementario', () => {
+    expect(coloresArmonia('#ff0000', 'split')).toEqual(['#00ff80', '#0080ff'])
+    expect(coloresArmonia('#ff0000', 'split', 20)).toEqual([
+      '#00ffaa',
+      '#00aaff',
+    ])
+  })
+
+  it('genera la tétrada a 90°, 180° y 270°', () => {
+    expect(coloresArmonia('#ff0000', 'tetrada')).toEqual([
+      '#80ff00',
+      '#00ffff',
+      '#8000ff',
+    ])
+  })
+
+  it('genera la monocromática con tintas y sombras del mismo matiz', () => {
+    expect(coloresArmonia('#ff0000', 'monocromatica')).toEqual([
+      '#e6acac',
+      '#bf4d4d',
+      '#990000',
+      '#730000',
+    ])
+  })
+
+  it('resuelve la monocromática en extremos sin colapsar en negro', () => {
+    expect(coloresArmonia('#ffffff', 'monocromatica')).toEqual([
+      '#e6e6e6',
+      '#bfbfbf',
+      '#999999',
+      '#737373',
+    ])
+    expect(coloresArmonia('#000000', 'monocromatica')).toEqual([
+      '#e6e6e6',
+      '#bfbfbf',
+      '#999999',
+      '#737373',
+    ])
+    expect(coloresArmonia('#800000', 'monocromatica')).toEqual([
+      '#ffbfbf',
+      '#d95757',
+      '#b30000',
+      '#8c0000',
+    ])
+  })
+
   it('devuelve un arreglo vacío si el color no es válido', () => {
     expect(coloresArmonia('azul', 'complementario')).toEqual([])
+    expect(coloresArmonia('azul', 'monocromatica')).toEqual([])
+  })
+})
+
+describe('normalizarPaso', () => {
+  it('redondea y recorta el paso al rango permitido', () => {
+    expect(normalizarPaso(30)).toBe(30)
+    expect(normalizarPaso(27.6)).toBe(28)
+    expect(normalizarPaso(1)).toBe(PASO_ARMONIA_MINIMO)
+    expect(normalizarPaso(999)).toBe(PASO_ARMONIA_MAXIMO)
   })
 })
 

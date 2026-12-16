@@ -11,7 +11,7 @@ Este archivo es la memoria viva del proyecto. Acá viven:
 Regla de oro: si una decisión no está acá, todavía no es una decisión.
 Si algo cambia, se edita el archivo en el mismo commit que el cambio.
 
-Última actualización: 2026-12-14
+Última actualización: 2026-12-16
 Rama de trabajo: dev
 Versión pública: 0.1.0 (main)
 
@@ -235,13 +235,14 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (cerrado)
     - [x] Bloquear colores (pin) y regenerar el resto; paleta aleatoria con
       filtros de armonía y contraste mínimo.
     Prioridad media:
-    - Más armonías: split-complementaria, tétrada/cuadrada, monocromática y
-      pasos configurables (hoy son fijos).
-    - Importar/exportar: pegar listas de hex o variables CSS; exportar JSON
-      de tokens, SCSS y variante oscura; copiar cada color en HEX/RGB/HSL.
-    - Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
+    - [x] Más armonías: split-complementaria, tétrada/cuadrada, monocromática
+      y pasos configurables (hoy son fijos).
+    - [x] Importar/exportar: pegar listas de hex o variables CSS; exportar
+      JSON de tokens, SCSS y variante oscura; copiar cada color en
+      HEX/RGB/HSL.
+    - [x] Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
       código) y comparador A/B de paletas.
-    - Extraer una paleta desde una imagen (canvas nativo, sin dependencia;
+    - [x] Extraer una paleta desde una imagen (canvas nativo, sin dependencia;
       costo en UI y tests).
     Prioridad baja (evaluar después):
     - Simulación de daltonismo (protanopia, deuteranopia, tritanopia).
@@ -255,6 +256,20 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (cerrado)
   propuesta debe mantener la lógica pura en `src/lib`, cobertura 100%, ES/EN,
   persistencia local y salida CSS; si necesita backend o una dependencia
   nueva, se discute aparte (sección 4).
+
+BUNDLE 3 — Propuestas de nivel medio del constructor de paletas (cerrado)
+  Objetivo: ampliar el constructor con más armonías, intercambio de paletas,
+  vista previa por componentes y extracción desde imagen, sin dependencias
+  nuevas.
+
+  Progreso:
+    [x] Más armonías: split-complementaria, tétrada y monocromática, con
+        paso configurable en grados para la analógica y la split.
+    [x] Importar/exportar: pegar listas de hex o variables CSS; exportar JSON
+        de tokens, SCSS y variante oscura; copiar cada color en HEX/RGB/HSL.
+    [x] Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
+        código) y comparador A/B de paletas.
+    [x] Extraer una paleta desde una imagen (canvas nativo, sin dependencia).
 
 Candidatos para bundles posteriores (requieren aprobación explícita; ninguno
 está comprometido):
@@ -280,6 +295,12 @@ Ideas descartadas por ahora (no volver a proponer sin motivo nuevo):
 Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
+
+2026-12-16 — Extracción de paleta desde imagen sin dependencias.
+  Motivo: el canvas nativo alcanza para leer píxeles locales y extraer
+  dominantes; sumar una librería de color no compensaba el peso. El costo en
+  UI y tests quedó acotado separando el análisis puro en `src/lib` y
+  manteniendo el canvas en el componente.
 
 2026-12-07 — El producto apunta a estilar cualquier elemento/componente.
   Motivo: el texto fue el primer caso de uso, no el límite del producto. La
@@ -323,6 +344,48 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-16 — Extraer una paleta desde una imagen.
+  La pantalla de paletas suma "Paleta desde una imagen": se elige un archivo
+  local, se dibuja reducido (lado mayor 96 px) en un canvas nativo y se
+  extraen hasta cinco colores dominantes. `lib/extraerPaletaImagen` agrupa
+  píxeles RGBA en cubos de 4 bits, ignora transparentes, ordena por
+  frecuencia, promedia cada cubo y descarta tonos a menos de 60 de distancia
+  RGB; `paletaDesdeColores` arma la paleta con la armonía acorde. La imagen
+  no se sube a ningún lado y no se agregaron dependencias. Tests de lib (100%)
+  y componente con canvas e imagen simulados.
+
+2026-12-16 — Componentes de muestra y comparador A/B.
+  La pantalla de paletas suma una vista previa sobre componentes reales
+  (botón primario y secundario, tarjeta, alerta y bloque de código)
+  construida con los roles semánticos; `lib/componentesMuestra` resuelve los
+  colores y elige texto legible sobre superficie y acento. Debajo, el
+  comparador A/B permite elegir dos paletas entre la actual, los presets y
+  las guardadas, y muestra las mismas piezas lado a lado. Tests de lib (100%)
+  y componentes.
+
+2026-12-16 — Importar/exportar paletas y formatos de color.
+  La pantalla suma "Importar y exportar": `lib/intercambio` extrae hex de
+  cualquier texto (lista o variables CSS), toma el primero como base, fija el
+  resto en la armonía que los contiene (1–5 colores) y conserva roles
+  declarados como `--color-fondo`, etc. cuando su color queda en la paleta.
+  Se puede descargar JSON de tokens, SCSS y la variante oscura de roles
+  (`prefers-color-scheme: dark`, derivada de las escalas 900/800/50/400/700).
+  `lib/variablesPaleta` pasa a ser la fuente única de nombres y valores para
+  CSS, SCSS y JSON; `lib/formatosColor` convierte cada color a HEX/RGB/HSL y
+  las tarjetas suman botones para copiarlo en esos formatos. Tests de lib
+  (100%) y componente.
+
+2026-12-16 — Más armonías y paso configurable.
+  El constructor suma split-complementaria (dos vecinos a ±paso del
+  complementario), tétrada (90°/180°/270°), monocromática (mismo matiz con
+  tintas y sombras por saturación/valor) y un paso en grados (10–60, default
+  30) para la analógica y la split. `coloresArmonia` acepta el paso y la
+  monocromática se resuelve aparte; el paso se persiste en borrador, paletas
+  guardadas y enlaces, y cambiar de paso libera los generados fijados pero
+  conserva el pin del base. La salida CSS agrega `--color-split-1/2`,
+  `--color-tetrada-1..3` y `--color-monocromo-1..4` con sus escalas. Tests de
+  lib (100%) y componente.
 
 2026-12-15 — Bloquear colores, regenerar el resto y paleta aleatoria.
   Cada tarjeta de color suma un botón de fijado (`aria-pressed`) que guarda

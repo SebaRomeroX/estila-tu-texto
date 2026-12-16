@@ -3,7 +3,7 @@
 // generados fijados conservan su hex exacto mediante `fijados`; el resto se
 // sortea de nuevo.
 
-import { coloresArmonia, hsvAHex } from './color'
+import { PASO_ARMONIA_POR_DEFECTO, coloresArmonia, hsvAHex } from './color'
 import { coloresDePaleta } from './coloresPaleta'
 import { ratioContraste } from './contraste'
 import { ARMONIAS } from './paletasGuardadas'
@@ -61,10 +61,11 @@ function candidatoAleatorio(
   baseFija: string | undefined,
   minimo: number,
   azar: () => number,
+  paso: number,
 ): PaletaActual {
   const color = baseFija ?? colorBaseAleatorio(azar, minimo)
   const claro = esClaro(color)
-  const cantidad = coloresArmonia('#000000', armonia).length
+  const cantidad = coloresArmonia('#000000', armonia, paso).length
   const brillos: number[] = []
   const saturaciones: number[] = []
 
@@ -81,7 +82,13 @@ function candidatoAleatorio(
     }
   }
 
-  return { color, armonia, brillos, saturaciones }
+  return {
+    color,
+    armonia,
+    ...(paso !== PASO_ARMONIA_POR_DEFECTO ? { paso } : {}),
+    brillos,
+    saturaciones,
+  }
 }
 
 function copiarFijados(
@@ -121,8 +128,9 @@ function paletaExtremos(
   color: string,
   armonia: Armonia,
   fijados: Array<string | null> | undefined,
+  paso: number,
 ): PaletaActual {
-  const cantidad = coloresArmonia('#000000', armonia).length
+  const cantidad = coloresArmonia('#000000', armonia, paso).length
   const extremo = extremoParaBase(color)
   const brillos = Array.from({ length: cantidad }, () => extremo.v)
   const saturaciones = Array.from({ length: cantidad }, () => extremo.s)
@@ -130,6 +138,7 @@ function paletaExtremos(
   return {
     color,
     armonia,
+    ...(paso !== PASO_ARMONIA_POR_DEFECTO ? { paso } : {}),
     brillos,
     saturaciones,
     ...(fijados ? { fijados } : {}),
@@ -142,12 +151,13 @@ function buscarPaleta(
   fijados: Array<string | null> | undefined,
   minimo: number,
   azar: () => number,
+  paso: number,
 ): PaletaActual {
-  const cantidad = coloresArmonia('#000000', armonia).length
+  const cantidad = coloresArmonia('#000000', armonia, paso).length
   const fijadosCopia = copiarFijados(fijados, cantidad + 1)
 
   for (let intento = 0; intento < INTENTOS; intento += 1) {
-    const candidato = candidatoAleatorio(armonia, baseFija, minimo, azar)
+    const candidato = candidatoAleatorio(armonia, baseFija, minimo, azar, paso)
     const paleta: PaletaActual = {
       ...candidato,
       ...(fijadosCopia ? { fijados: fijadosCopia } : {}),
@@ -157,11 +167,11 @@ function buscarPaleta(
 
   if (baseFija === undefined) {
     // blanco puro + generados negros: contraste 21:1, el máximo posible
-    return paletaExtremos('#ffffff', armonia, fijadosCopia)
+    return paletaExtremos('#ffffff', armonia, fijadosCopia, paso)
   }
 
   // con el base fijado, cada color libre toma el extremo que más contrasta
-  return paletaExtremos(baseFija, armonia, fijadosCopia)
+  return paletaExtremos(baseFija, armonia, fijadosCopia, paso)
 }
 
 /**
@@ -175,7 +185,14 @@ export function generarPaletaAleatoria(
   const armonia = elegirArmonia(opciones.armonia, azar)
   const minimo = acotarContraste(opciones.contrasteMinimo)
 
-  return buscarPaleta(armonia, undefined, undefined, minimo, azar)
+  return buscarPaleta(
+    armonia,
+    undefined,
+    undefined,
+    minimo,
+    azar,
+    PASO_ARMONIA_POR_DEFECTO,
+  )
 }
 
 /**
@@ -193,5 +210,12 @@ export function regenerarPaleta(
   const baseFija =
     typeof actual.fijados?.[0] === 'string' ? actual.color : undefined
 
-  return buscarPaleta(armonia, baseFija, actual.fijados, minimo, azar)
+  return buscarPaleta(
+    armonia,
+    baseFija,
+    actual.fijados,
+    minimo,
+    azar,
+    actual.paso ?? PASO_ARMONIA_POR_DEFECTO,
+  )
 }

@@ -1,8 +1,10 @@
 import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import './App.css'
 import { BarraLateral } from './components/BarraLateral'
+import { ComparadorPaletas } from './components/ComparadorPaletas'
 import { ConstructorPaletas } from './components/ConstructorPaletas'
 import { StyleEditor } from './components/style_editor/StyleEditor'
+import { VistaComponentes } from './components/VistaComponentes'
 import { VistaPaleta } from './components/VistaPaleta'
 import { Visualizador } from './components/Visualizador'
 import { EstilosContext } from './context/estilosContext'
@@ -183,6 +185,8 @@ const App = () => {
             <>
               <ConstructorPaletas alAplicarRoles={() => setPantalla('texto')} />
               <VistaPaleta />
+              <VistaComponentes />
+              <ComparadorPaletas />
               <Suspense
                 fallback={
                   <p className='salida-codigo cargando-codigo' role='status'>

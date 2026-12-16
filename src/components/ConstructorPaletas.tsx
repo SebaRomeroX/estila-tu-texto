@@ -2,12 +2,23 @@ import { useContext, useState } from 'react'
 import type { FormEvent } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
-import { coloresArmonia, hexAHsv, hsvAHex } from '../lib/color'
+import {
+  PASO_ARMONIA_MAXIMO,
+  PASO_ARMONIA_MINIMO,
+  PASO_ARMONIA_POR_DEFECTO,
+  coloresArmonia,
+  hexAHsv,
+  hsvAHex,
+} from '../lib/color'
 import { coloresDePaleta } from '../lib/coloresPaleta'
+import { FORMATOS_COLOR, formatearColor } from '../lib/formatosColor'
 import { ContrastePaleta } from './ContrastePaleta'
 import { EscalasTonales } from './EscalasTonales'
+import { IntercambioPaleta } from './IntercambioPaleta'
 import { PaletaAleatoria } from './PaletaAleatoria'
+import { PaletaDesdeImagen } from './PaletaDesdeImagen'
 import { RolesPaleta } from './RolesPaleta'
+import { useCopiar } from './useCopiar'
 import {
   ARMONIAS,
   NOMBRES_ARMONIA,
@@ -85,6 +96,7 @@ const Muestra = ({
   alCambiarSaturacion,
 }: MuestraProps) => {
   const { t } = useContext(IdiomaContext)
+  const copia = useCopiar()
   const hsv = hexAHsv(color) ?? { h: 0, s: 1, v: 1 }
   const brillo = Math.round(hsv.v * 100)
   const saturacion = Math.round(hsv.s * 100)
@@ -117,6 +129,30 @@ const Muestra = ({
           <span aria-hidden='true'>📌</span>{' '}
           <span aria-hidden='true'>{fijado ? t('Fijado') : t('Fijar')}</span>
         </button>
+      </div>
+      <div className='color-tarjeta-formatos'>
+        {FORMATOS_COLOR.map((formato) => (
+          <button
+            key={formato}
+            type='button'
+            aria-label={t('Copiar {formato} de {nombre}', {
+              formato: formato.toUpperCase(),
+              nombre: etiqueta,
+            })}
+            onClick={() =>
+              copia.copiar(formatearColor(color, formato) ?? color)
+            }
+          >
+            {formato.toUpperCase()}
+          </button>
+        ))}
+        <span className='sr-only' role='status' aria-live='polite'>
+          {copia.estado === 'ok'
+            ? t('Color copiado')
+            : copia.estado === 'error'
+              ? t('Error al copiar el color')
+              : ''}
+        </span>
       </div>
       {alCambiarBrillo && alCambiarSaturacion && (
         <>
@@ -158,6 +194,7 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
     paletas,
     cambiarColor,
     cambiarArmonia,
+    cambiarPaso,
     cambiarBrilloGenerado,
     cambiarSaturacionGenerado,
     alternarFijado,
@@ -175,10 +212,12 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
   const [mensaje, setMensaje] = useState('')
 
   const { color, armonia } = paleta
+  const paso = paleta.paso ?? PASO_ARMONIA_POR_DEFECTO
+  const pasoConfigurable = armonia === 'analogico' || armonia === 'split'
   const activo = presetPaletaActivo(paleta)
   const coloresPaleta = coloresDePaleta(paleta)
   const generados = coloresPaleta.slice(1)
-  const generadosPuros = coloresArmonia(color, armonia)
+  const generadosPuros = coloresArmonia(color, armonia, paso)
   const esFijado = (indice: number) =>
     typeof paleta.fijados?.[indice] === 'string'
   const firmaPaleta = coloresPaleta.join('|')
@@ -277,6 +316,22 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
               ))}
             </select>
           </label>
+          {pasoConfigurable && (
+            <label className='armonia-paso'>
+              <span>{t('Paso de armonía')}</span>
+              <input
+                type='range'
+                min={PASO_ARMONIA_MINIMO}
+                max={PASO_ARMONIA_MAXIMO}
+                step={5}
+                value={paso}
+                aria-label={t('Paso de armonía')}
+                aria-valuetext={t('{valor} grados', { valor: paso })}
+                onChange={(e) => cambiarPaso(Number(e.target.value))}
+              />
+              <output>{t('{valor}°', { valor: paso })}</output>
+            </label>
+          )}
           <Muestra
             etiqueta={t('Seleccionado')}
             color={color}
@@ -309,6 +364,10 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
       </div>
 
       <PaletaAleatoria />
+
+      <PaletaDesdeImagen />
+
+      <IntercambioPaleta />
 
       <ContrastePaleta />
 

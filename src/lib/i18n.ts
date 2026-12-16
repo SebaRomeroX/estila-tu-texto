@@ -40,6 +40,12 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Armonía: 'Harmony',
   Triádico: 'Triadic',
   Analógico: 'Analogous',
+  'Split complementaria': 'Split-complementary',
+  Tétrada: 'Tetrad',
+  Monocromática: 'Monochromatic',
+  'Paso de armonía': 'Harmony step',
+  '{valor} grados': '{valor} degrees',
+  '{valor}°': '{valor}°',
   'Mis paletas': 'My palettes',
   'Guardar paleta actual': 'Save current palette',
   'Ya existe una paleta «{nombre}»; guardar la reemplaza.':
@@ -95,6 +101,48 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Todas: 'All',
   'Contraste mínimo': 'Minimum contrast',
   'Generar paleta aleatoria': 'Generate random palette',
+  'Importar y exportar': 'Import and export',
+  'Pegá una lista de colores hex o variables CSS para aplicar una paleta, o descargala en otros formatos.':
+    'Paste a list of hex colors or CSS variables to apply a palette, or download it in other formats.',
+  'Colores o variables CSS': 'Colors or CSS variables',
+  'Importar paleta': 'Import palette',
+  'No se encontraron colores hex en el texto':
+    'No hex colors were found in the text',
+  'Paleta importada con {cantidad} colores':
+    'Palette imported with {cantidad} colors',
+  'Descargar JSON': 'Download JSON',
+  'Descargar SCSS': 'Download SCSS',
+  'Descargar CSS oscuro': 'Download dark CSS',
+  'Copiar {formato} de {nombre}': 'Copy {formato} of {nombre}',
+  'Color copiado': 'Color copied',
+  'Error al copiar el color': 'Error copying the color',
+  'Componentes de muestra': 'Sample components',
+  'La paleta aplicada a un botón, una tarjeta, una alerta y un bloque de código.':
+    'The palette applied to a button, a card, an alert and a code block.',
+  'Botón primario': 'Primary button',
+  'Botón secundario': 'Secondary button',
+  'Tarjeta de ejemplo': 'Sample card',
+  'Superficie con borde y texto legibles.':
+    'Surface with legible border and text.',
+  Aviso: 'Notice',
+  'Alerta de ejemplo con el color de acento.':
+    'Sample alert using the accent color.',
+  'Comparador A/B de paletas': 'Palette A/B comparison',
+  'Elegí dos paletas y compará botón, tarjeta, alerta y código lado a lado.':
+    'Pick two palettes and compare button, card, alert and code side by side.',
+  'Paleta actual': 'Current palette',
+  'Guardada: {nombre}': 'Saved: {nombre}',
+  'Paleta A': 'Palette A',
+  'Paleta B': 'Palette B',
+  'Paleta desde una imagen': 'Palette from an image',
+  'Subí una imagen y extraé hasta cinco colores dominantes como nueva paleta.':
+    'Upload an image and extract up to five dominant colors as a new palette.',
+  'Elegir imagen': 'Choose image',
+  'Analizando imagen…': 'Analyzing image…',
+  'No se encontraron colores en la imagen': 'No colors were found in the image',
+  'Paleta extraída con {cantidad} colores':
+    'Palette extracted with {cantidad} colors',
+  'No se pudo leer la imagen': 'Could not read the image',
   Fijar: 'Pin',
   Fijado: 'Pinned',
   'Fijar {nombre}': 'Pin {nombre}',

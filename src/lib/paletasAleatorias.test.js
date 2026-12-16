@@ -38,9 +38,14 @@ describe('generarPaletaAleatoria', () => {
       azarCiclico([0.9, 0.2, 0.4, 0.6, 0.1, 0.7, 0.3, 0.8]),
     )
 
-    expect(['complementario', 'triadico', 'analogico']).toContain(
-      paleta.armonia,
-    )
+    expect([
+      'complementario',
+      'triadico',
+      'analogico',
+      'split',
+      'tetrada',
+      'monocromatica',
+    ]).toContain(paleta.armonia)
     expect(coloresDePaleta(paleta)).toHaveLength(
       paleta.armonia === 'complementario'
         ? 2
@@ -123,6 +128,22 @@ describe('generarPaletaAleatoria', () => {
 })
 
 describe('regenerarPaleta', () => {
+  it('conserva el paso configurado al regenerar y en el respaldo', () => {
+    const nueva = regenerarPaleta(
+      {
+        color: '#ff0000',
+        armonia: 'analogico',
+        paso: 45,
+        fijados: ['#ff0000'],
+      },
+      { armonia: 'analogico', contrasteMinimo: 21 },
+      azarCiclico([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]),
+    )
+
+    expect(nueva.paso).toBe(45)
+    expect(nueva.armonia).toBe('analogico')
+  })
+
   const ACTUAL = {
     color: '#ff0000',
     armonia: 'triadico',

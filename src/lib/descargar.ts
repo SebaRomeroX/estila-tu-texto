@@ -38,3 +38,19 @@ export function descargarCss(
 ): void {
   descargarArchivo(contenido, nombre, 'text/css;charset=utf-8')
 }
+
+/** Tokens de una paleta en JSON, listos para un design system. */
+export function descargarJson(
+  contenido: string,
+  nombre = 'estila-tu-texto.tokens.json',
+): void {
+  descargarArchivo(contenido, nombre, 'application/json;charset=utf-8')
+}
+
+/** Variables SCSS de una paleta, listas para un proyecto Sass. */
+export function descargarScss(
+  contenido: string,
+  nombre = 'estila-tu-texto.scss',
+): void {
+  descargarArchivo(contenido, nombre, 'text/x-scss;charset=utf-8')
+}

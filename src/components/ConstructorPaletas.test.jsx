@@ -79,6 +79,42 @@ describe('ConstructorPaletas', () => {
     expect(colorDe('Analógico 4')).toBe('#FFFF00')
   })
 
+  it('genera split-complementaria, tétrada y monocromática', () => {
+    renderConstructor()
+
+    elegirArmonia('split')
+    expect(colorDe('Split complementaria 1')).toBe('#00FF80')
+    expect(colorDe('Split complementaria 2')).toBe('#0080FF')
+
+    elegirArmonia('tetrada')
+    expect(colorDe('Tétrada 1')).toBe('#80FF00')
+    expect(colorDe('Tétrada 2')).toBe('#00FFFF')
+    expect(colorDe('Tétrada 3')).toBe('#8000FF')
+
+    elegirArmonia('monocromatica')
+    expect(colorDe('Monocromática 1')).toBe('#E6ACAC')
+    expect(colorDe('Monocromática 4')).toBe('#730000')
+  })
+
+  it('permite configurar el paso y conserva el pin del base', () => {
+    renderConstructor()
+    fireEvent.click(screen.getByRole('button', { name: 'Fijar Seleccionado' }))
+    elegirArmonia('analogico')
+
+    const paso = screen.getByLabelText('Paso de armonía')
+    fireEvent.change(paso, { target: { value: '45' } })
+
+    expect(colorDe('Analógico 1')).toBe('#8000FF')
+    expect(colorDe('Analógico 4')).toBe('#80FF00')
+    expect(JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL))).toMatchObject(
+      { armonia: 'analogico', paso: 45, fijados: ['#ff0000'] },
+    )
+
+    // el paso no se muestra en armonías de matiz fijo
+    elegirArmonia('triadico')
+    expect(screen.queryByLabelText('Paso de armonía')).toBeNull()
+  })
+
   it('ajusta el brillo de cada color generado por separado', () => {
     renderConstructor()
     elegirArmonia('triadico')
@@ -330,6 +366,36 @@ describe('ConstructorPaletas', () => {
 
     expect(screen.getByLabelText('Armonía')).toHaveValue('analogico')
     expect(screen.getByRole('button', { name: 'Cielo' })).toBeInTheDocument()
+  })
+
+  it('copia un color de la tarjeta en HEX, RGB y HSL', async () => {
+    const escribir = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: escribir },
+      configurable: true,
+    })
+    renderConstructor()
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Copiar HEX de Seleccionado',
+      }),
+    )
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Copiar RGB de Seleccionado',
+      }),
+    )
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Copiar HSL de Seleccionado',
+      }),
+    )
+
+    await screen.findByText('Color copiado')
+    expect(escribir).toHaveBeenCalledWith('#FF0000')
+    expect(escribir).toHaveBeenCalledWith('rgb(255, 0, 0)')
+    expect(escribir).toHaveBeenCalledWith('hsl(0, 100%, 50%)')
   })
 
   it('fija un color generado y lo conserva al regenerar', () => {

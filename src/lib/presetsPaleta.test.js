@@ -72,6 +72,19 @@ describe('esMismaPaleta', () => {
     ).toBe(false)
   })
 
+  it('compara el paso de armonía usando 30° cuando falta', () => {
+    const base = { color: '#ff0000', armonia: 'analogico' }
+
+    expect(esMismaPaleta(base, { ...base, paso: 30 })).toBe(true)
+    expect(esMismaPaleta({ ...base, paso: 45 }, { ...base, paso: 45 })).toBe(
+      true,
+    )
+    expect(esMismaPaleta(base, { ...base, paso: 45 })).toBe(false)
+    expect(esMismaPaleta({ ...base, paso: 45 }, { ...base, paso: 60 })).toBe(
+      false,
+    )
+  })
+
   it('compara los colores fijados sin distinguir mayúsculas', () => {
     const base = { color: '#ff0000', armonia: 'triadico' }
 

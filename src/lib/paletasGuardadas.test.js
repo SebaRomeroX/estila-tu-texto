@@ -162,6 +162,59 @@ describe('cargarPaletas', () => {
     ])
   })
 
+  it('lee y sanea el paso de las armonías configurables', () => {
+    localStorage.setItem(
+      CLAVE_PALETAS,
+      JSON.stringify([
+        {
+          nombre: 'Paso',
+          color: '#ff0000',
+          armonia: 'split',
+          paso: 37.6,
+        },
+        {
+          nombre: 'Paso bajo',
+          color: '#ff0000',
+          armonia: 'analogico',
+          paso: 2,
+        },
+        {
+          nombre: 'Paso raro',
+          color: '#ff0000',
+          armonia: 'analogico',
+          paso: '30',
+        },
+        {
+          nombre: 'Paso infinito',
+          color: '#ff0000',
+          armonia: 'analogico',
+          paso: Number.POSITIVE_INFINITY,
+        },
+      ]),
+    )
+
+    expect(cargarPaletas()).toEqual([
+      {
+        nombre: 'Paso',
+        color: '#ff0000',
+        armonia: 'split',
+        paso: 38,
+      },
+      {
+        nombre: 'Paso bajo',
+        color: '#ff0000',
+        armonia: 'analogico',
+        paso: 10,
+      },
+      { nombre: 'Paso raro', color: '#ff0000', armonia: 'analogico' },
+      {
+        nombre: 'Paso infinito',
+        color: '#ff0000',
+        armonia: 'analogico',
+      },
+    ])
+  })
+
   it('descarta entradas con forma inválida', () => {
     localStorage.setItem(
       CLAVE_PALETAS,
@@ -345,6 +398,43 @@ describe('agregarPaleta', () => {
     ).toEqual([{ nombre: 'Pin raro', color: '#ff0000', armonia: 'triadico' }])
   })
 
+  it('guarda el paso saneado de las armonías configurables', () => {
+    expect(
+      agregarPaleta(
+        [],
+        'Paso',
+        '#ff0000',
+        'analogico',
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        47.2,
+      ),
+    ).toEqual([
+      {
+        nombre: 'Paso',
+        color: '#ff0000',
+        armonia: 'analogico',
+        paso: 47,
+      },
+    ])
+
+    expect(
+      agregarPaleta(
+        [],
+        'Paso raro',
+        '#ff0000',
+        'analogico',
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        '30',
+      ),
+    ).toEqual([{ nombre: 'Paso raro', color: '#ff0000', armonia: 'analogico' }])
+  })
+
   it('no modifica nada con nombre vacío o color inválido', () => {
     const previas = [PALETA]
 
@@ -449,6 +539,37 @@ describe('cargarPaletaActual', () => {
       color: '#00aaff',
       armonia: 'analogico',
       fijados: ['#00aaff', '#123456', null, null],
+    })
+  })
+
+  it('lee y sanea el paso del borrador', () => {
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({
+        color: '#0af',
+        armonia: 'split',
+        paso: 75,
+      }),
+    )
+
+    expect(cargarPaletaActual()).toEqual({
+      color: '#00aaff',
+      armonia: 'split',
+      paso: 60,
+    })
+
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({
+        color: '#0af',
+        armonia: 'split',
+        paso: 'raro',
+      }),
+    )
+
+    expect(cargarPaletaActual()).toEqual({
+      color: '#00aaff',
+      armonia: 'split',
     })
   })
 

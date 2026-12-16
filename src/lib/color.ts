@@ -138,27 +138,82 @@ export function posicionARueda(
   }
 }
 
-/**
- * Desplazamientos de matiz de cada armonía, en grados.
- * - complementario: el opuesto en la rueda.
- * - triádico: dos tercios a cada lado (120° y 240°).
- * - analógico: vecinos cada 30° (-60°, -30°, +30° y +60°).
- */
-const DESPLAZAMIENTOS: Readonly<Record<Armonia, readonly number[]>> = {
-  complementario: [180],
-  triadico: [120, 240],
-  analogico: [-60, -30, 30, 60],
+/** Paso por defecto entre colores de las armonías configurables, en grados. */
+export const PASO_ARMONIA_POR_DEFECTO = 30
+export const PASO_ARMONIA_MINIMO = 10
+export const PASO_ARMONIA_MAXIMO = 60
+
+/** Recorta y redondea el paso de una armonía al rango permitido. */
+export function normalizarPaso(paso: number): number {
+  return Math.min(
+    PASO_ARMONIA_MAXIMO,
+    Math.max(PASO_ARMONIA_MINIMO, Math.round(paso)),
+  )
 }
 
 /**
- * Colores de una armonía a partir del color base. Devuelve un arreglo vacío si
- * el color no es hexadecimal (la UI siempre le pasa uno válido).
+ * Desplazamientos fijos de matiz de las armonías que no dependen del paso.
+ * - complementario: el opuesto en la rueda (180°).
+ * - triádico: dos tercios a cada lado (120° y 240°).
+ * - tétrada: los cuatro puntos cardinales de la rueda (90°, 180° y 270°).
  */
-export function coloresArmonia(color: string, armonia: Armonia): string[] {
+const DESPLAZAMIENTOS_FIJOS: Readonly<
+  Record<'complementario' | 'triadico' | 'tetrada', readonly number[]>
+> = {
+  complementario: [180],
+  triadico: [120, 240],
+  tetrada: [90, 180, 270],
+}
+
+/**
+ * Desplazamientos de matiz de cada armonía de matiz, en grados.
+ * - analógico: vecinos a -2, -1, +1 y +2 pasos (30° por defecto).
+ * - split: dos vecinos alrededor del complementario, a un paso de distancia.
+ */
+function desplazamientos(
+  armonia: Exclude<Armonia, 'monocromatica'>,
+  paso: number,
+): readonly number[] {
+  if (armonia === 'analogico') return [-2 * paso, -paso, paso, 2 * paso]
+  if (armonia === 'split') return [180 - paso, 180 + paso]
+  return DESPLAZAMIENTOS_FIJOS[armonia]
+}
+
+/**
+ * Colores de una armonía monocromática: mismo matiz, con tintas y sombras
+ * obtenidas variando saturación y valor. Si el base es casi blanco o casi
+ * negro, se usan valores absolutos para que la escala no colapse.
+ */
+function coloresMonocromaticos(hsv: Hsv): string[] {
+  const valores =
+    hsv.v >= 0.9 || hsv.v <= 0.1 ? [0.9, 0.75, 0.6, 0.45] : [1, 0.85, 0.7, 0.55]
+  const saturaciones = [0.25, 0.6, 1, 1]
+
+  return valores.map((valor, indice) =>
+    hsvAHex({
+      h: hsv.h,
+      s: hsv.s * saturaciones[indice],
+      v: valor,
+    }),
+  )
+}
+
+/**
+ * Colores de una armonía a partir del color base. `paso` solo afecta a las
+ * armonías configurables (analógica y split). Devuelve un arreglo vacío si el
+ * color no es hexadecimal (la UI siempre le pasa uno válido).
+ */
+export function coloresArmonia(
+  color: string,
+  armonia: Armonia,
+  paso: number = PASO_ARMONIA_POR_DEFECTO,
+): string[] {
   const hsv = hexAHsv(color)
   if (!hsv) return []
 
-  return DESPLAZAMIENTOS[armonia].map((grados) =>
+  if (armonia === 'monocromatica') return coloresMonocromaticos(hsv)
+
+  return desplazamientos(armonia, normalizarPaso(paso)).map((grados) =>
     hsvAHex({ ...hsv, h: hsv.h + grados }),
   )
 }
