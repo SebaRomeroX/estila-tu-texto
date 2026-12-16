@@ -116,6 +116,24 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Copiar {formato} de {nombre}': 'Copy {formato} of {nombre}',
   'Color copiado': 'Color copied',
   'Error al copiar el color': 'Error copying the color',
+  'Componentes de muestra': 'Sample components',
+  'La paleta aplicada a un botón, una tarjeta, una alerta y un bloque de código.':
+    'The palette applied to a button, a card, an alert and a code block.',
+  'Botón primario': 'Primary button',
+  'Botón secundario': 'Secondary button',
+  'Tarjeta de ejemplo': 'Sample card',
+  'Superficie con borde y texto legibles.':
+    'Surface with legible border and text.',
+  Aviso: 'Notice',
+  'Alerta de ejemplo con el color de acento.':
+    'Sample alert using the accent color.',
+  'Comparador A/B de paletas': 'Palette A/B comparison',
+  'Elegí dos paletas y compará botón, tarjeta, alerta y código lado a lado.':
+    'Pick two palettes and compare button, card, alert and code side by side.',
+  'Paleta actual': 'Current palette',
+  'Guardada: {nombre}': 'Saved: {nombre}',
+  'Paleta A': 'Palette A',
+  'Paleta B': 'Palette B',
   Fijar: 'Pin',
   Fijado: 'Pinned',
   'Fijar {nombre}': 'Pin {nombre}',

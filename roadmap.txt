@@ -240,7 +240,7 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (cerrado)
     - [x] Importar/exportar: pegar listas de hex o variables CSS; exportar
       JSON de tokens, SCSS y variante oscura; copiar cada color en
       HEX/RGB/HSL.
-    - Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
+    - [x] Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
       código) y comparador A/B de paletas.
     - Extraer una paleta desde una imagen (canvas nativo, sin dependencia;
       costo en UI y tests).
@@ -267,7 +267,7 @@ BUNDLE 3 — Propuestas de nivel medio del constructor de paletas (en curso)
         paso configurable en grados para la analógica y la split.
     [x] Importar/exportar: pegar listas de hex o variables CSS; exportar JSON
         de tokens, SCSS y variante oscura; copiar cada color en HEX/RGB/HSL.
-    [ ] Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
+    [x] Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
         código) y comparador A/B de paletas.
     [ ] Extraer una paleta desde una imagen (canvas nativo, sin dependencia).
 
@@ -338,6 +338,15 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-16 — Componentes de muestra y comparador A/B.
+  La pantalla de paletas suma una vista previa sobre componentes reales
+  (botón primario y secundario, tarjeta, alerta y bloque de código)
+  construida con los roles semánticos; `lib/componentesMuestra` resuelve los
+  colores y elige texto legible sobre superficie y acento. Debajo, el
+  comparador A/B permite elegir dos paletas entre la actual, los presets y
+  las guardadas, y muestra las mismas piezas lado a lado. Tests de lib (100%)
+  y componentes.
 
 2026-12-16 — Importar/exportar paletas y formatos de color.
   La pantalla suma "Importar y exportar": `lib/intercambio` extrae hex de
