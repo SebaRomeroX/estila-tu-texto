@@ -242,7 +242,7 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (cerrado)
       HEX/RGB/HSL.
     - [x] Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
       código) y comparador A/B de paletas.
-    - Extraer una paleta desde una imagen (canvas nativo, sin dependencia;
+    - [x] Extraer una paleta desde una imagen (canvas nativo, sin dependencia;
       costo en UI y tests).
     Prioridad baja (evaluar después):
     - Simulación de daltonismo (protanopia, deuteranopia, tritanopia).
@@ -269,7 +269,7 @@ BUNDLE 3 — Propuestas de nivel medio del constructor de paletas (en curso)
         de tokens, SCSS y variante oscura; copiar cada color en HEX/RGB/HSL.
     [x] Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
         código) y comparador A/B de paletas.
-    [ ] Extraer una paleta desde una imagen (canvas nativo, sin dependencia).
+    [x] Extraer una paleta desde una imagen (canvas nativo, sin dependencia).
 
 Candidatos para bundles posteriores (requieren aprobación explícita; ninguno
 está comprometido):
@@ -338,6 +338,16 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-16 — Extraer una paleta desde una imagen.
+  La pantalla de paletas suma "Paleta desde una imagen": se elige un archivo
+  local, se dibuja reducido (lado mayor 96 px) en un canvas nativo y se
+  extraen hasta cinco colores dominantes. `lib/extraerPaletaImagen` agrupa
+  píxeles RGBA en cubos de 4 bits, ignora transparentes, ordena por
+  frecuencia, promedia cada cubo y descarta tonos a menos de 60 de distancia
+  RGB; `paletaDesdeColores` arma la paleta con la armonía acorde. La imagen
+  no se sube a ningún lado y no se agregaron dependencias. Tests de lib (100%)
+  y componente con canvas e imagen simulados.
 
 2026-12-16 — Componentes de muestra y comparador A/B.
   La pantalla de paletas suma una vista previa sobre componentes reales

@@ -134,6 +134,15 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Guardada: {nombre}': 'Saved: {nombre}',
   'Paleta A': 'Palette A',
   'Paleta B': 'Palette B',
+  'Paleta desde una imagen': 'Palette from an image',
+  'Subí una imagen y extraé hasta cinco colores dominantes como nueva paleta.':
+    'Upload an image and extract up to five dominant colors as a new palette.',
+  'Elegir imagen': 'Choose image',
+  'Analizando imagen…': 'Analyzing image…',
+  'No se encontraron colores en la imagen': 'No colors were found in the image',
+  'Paleta extraída con {cantidad} colores':
+    'Palette extracted with {cantidad} colors',
+  'No se pudo leer la imagen': 'Could not read the image',
   Fijar: 'Pin',
   Fijado: 'Pinned',
   'Fijar {nombre}': 'Pin {nombre}',

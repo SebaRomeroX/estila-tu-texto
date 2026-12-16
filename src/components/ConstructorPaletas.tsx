@@ -16,6 +16,7 @@ import { ContrastePaleta } from './ContrastePaleta'
 import { EscalasTonales } from './EscalasTonales'
 import { IntercambioPaleta } from './IntercambioPaleta'
 import { PaletaAleatoria } from './PaletaAleatoria'
+import { PaletaDesdeImagen } from './PaletaDesdeImagen'
 import { RolesPaleta } from './RolesPaleta'
 import { useCopiar } from './useCopiar'
 import {
@@ -363,6 +364,8 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
       </div>
 
       <PaletaAleatoria />
+
+      <PaletaDesdeImagen />
 
       <IntercambioPaleta />
 
