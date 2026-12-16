@@ -170,7 +170,13 @@ export interface Hsv {
 }
 
 /** Armonías que el constructor puede generar a partir de un color base. */
-export type Armonia = 'complementario' | 'triadico' | 'analogico'
+export type Armonia =
+  | 'complementario'
+  | 'triadico'
+  | 'analogico'
+  | 'split'
+  | 'tetrada'
+  | 'monocromatica'
 
 /** Pasos de una escala tonal, de la tinta más clara a la sombra más oscura. */
 export type PasoEscala =
@@ -211,6 +217,11 @@ export interface PaletaActual {
   color: string
   armonia: Armonia
   /**
+   * Paso en grados entre colores de las armonías que lo permiten (analógica y
+   * split-complementaria). Ausente = 30°.
+   */
+  paso?: number
+  /**
    * Brillo (0-1) propio de cada color generado, en el orden de la armonía.
    * `null` o ausente = hereda el brillo del color base.
    */
@@ -249,6 +260,8 @@ export interface ContextoPaletas {
   coloresDisponibles: string[]
   cambiarColor: (color: string) => void
   cambiarArmonia: (armonia: Armonia) => void
+  /** paso en grados de las armonías configurables (analógica y split) */
+  cambiarPaso: (paso: number) => void
   /** brillo 0-1 de un color generado; null/ausente hereda el del base */
   cambiarBrilloGenerado: (indice: number, brillo: number) => void
   /** saturación 0-1 de un color generado; null/ausente hereda la del base */

@@ -18,6 +18,14 @@ const VARIABLES: Readonly<Record<Armonia, readonly string[]>> = {
     '--color-analogico-3',
     '--color-analogico-4',
   ],
+  split: ['--color-split-1', '--color-split-2'],
+  tetrada: ['--color-tetrada-1', '--color-tetrada-2', '--color-tetrada-3'],
+  monocromatica: [
+    '--color-monocromo-1',
+    '--color-monocromo-2',
+    '--color-monocromo-3',
+    '--color-monocromo-4',
+  ],
 }
 
 /**

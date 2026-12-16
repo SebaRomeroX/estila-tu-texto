@@ -40,6 +40,12 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Armonía: 'Harmony',
   Triádico: 'Triadic',
   Analógico: 'Analogous',
+  'Split complementaria': 'Split-complementary',
+  Tétrada: 'Tetrad',
+  Monocromática: 'Monochromatic',
+  'Paso de armonía': 'Harmony step',
+  '{valor} grados': '{valor} degrees',
+  '{valor}°': '{valor}°',
   'Mis paletas': 'My palettes',
   'Guardar paleta actual': 'Save current palette',
   'Ya existe una paleta «{nombre}»; guardar la reemplaza.':

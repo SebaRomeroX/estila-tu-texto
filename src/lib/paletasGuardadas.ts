@@ -1,4 +1,4 @@
-import { normalizarHex } from './color'
+import { normalizarHex, normalizarPaso } from './color'
 import { MAX_COLORES_PALETA } from './coloresPaleta'
 import { ROLES_SEMANTICOS } from './rolesPaleta'
 import {
@@ -22,6 +22,9 @@ export const ARMONIAS: ReadonlyArray<Armonia> = [
   'complementario',
   'triadico',
   'analogico',
+  'split',
+  'tetrada',
+  'monocromatica',
 ]
 
 export const PALETA_POR_DEFECTO: Readonly<PaletaActual> = {
@@ -33,6 +36,9 @@ export const NOMBRES_ARMONIA: Readonly<Record<Armonia, string>> = {
   complementario: 'Complementario',
   triadico: 'Triádico',
   analogico: 'Analógico',
+  split: 'Split complementaria',
+  tetrada: 'Tétrada',
+  monocromatica: 'Monocromática',
 }
 
 function esArmonia(valor: unknown): valor is Armonia {
@@ -115,6 +121,16 @@ function sanearFijados(valor: unknown): Array<string | null> | undefined {
 }
 
 /**
+ * Sanea el paso de una armonía configurable: un número finito se recorta al
+ * rango permitido; cualquier otra cosa se descarta (usa el default).
+ */
+function sanearPaso(valor: unknown): number | undefined {
+  return typeof valor === 'number' && Number.isFinite(valor)
+    ? normalizarPaso(valor)
+    : undefined
+}
+
+/**
  * Sanea una entrada desconocida a PaletaGuardada, o null si no es válida.
  */
 function sanearPaleta(entrada: unknown): PaletaGuardada | null {
@@ -127,6 +143,7 @@ function sanearPaleta(entrada: unknown): PaletaGuardada | null {
   const color = normalizarColor(objeto.color)
   if (!nombre || !color || !esArmonia(objeto.armonia)) return null
 
+  const paso = sanearPaso(objeto.paso)
   const brillos = sanearAjustes(objeto.brillos)
   const saturaciones = sanearAjustes(objeto.saturaciones)
   const roles = sanearRoles(objeto.roles)
@@ -136,6 +153,7 @@ function sanearPaleta(entrada: unknown): PaletaGuardada | null {
     nombre,
     color,
     armonia: objeto.armonia,
+    ...(paso ? { paso } : {}),
     ...(brillos ? { brillos } : {}),
     ...(saturaciones ? { saturaciones } : {}),
     ...(roles ? { roles } : {}),
@@ -177,11 +195,13 @@ export function agregarPaleta(
   saturaciones?: Array<number | null>,
   roles?: RolesSemanticos,
   fijados?: Array<string | null>,
+  paso?: number,
 ): PaletaGuardada[] {
   const limpio = nombre.trim()
   const colorLimpio = normalizarColor(color)
   if (!limpio || !colorLimpio) return paletas
 
+  const pasoLimpio = sanearPaso(paso)
   const brillosLimpios = sanearAjustes(brillos)
   const saturacionesLimpios = sanearAjustes(saturaciones)
   const rolesLimpios = sanearRoles(roles)
@@ -196,6 +216,7 @@ export function agregarPaleta(
       nombre: limpio,
       color: colorLimpio,
       armonia,
+      ...(pasoLimpio ? { paso: pasoLimpio } : {}),
       ...(brillosLimpios ? { brillos: brillosLimpios } : {}),
       ...(saturacionesLimpios ? { saturaciones: saturacionesLimpios } : {}),
       ...(rolesLimpios ? { roles: rolesLimpios } : {}),
@@ -222,6 +243,7 @@ export function sanearPaletaActual(entrada: unknown): PaletaActual {
   }
 
   const objeto = entrada as Record<string, unknown>
+  const paso = sanearPaso(objeto.paso)
   const brillos = sanearAjustes(objeto.brillos)
   const saturaciones = sanearAjustes(objeto.saturaciones)
   const roles = sanearRoles(objeto.roles)
@@ -232,6 +254,7 @@ export function sanearPaletaActual(entrada: unknown): PaletaActual {
     armonia: esArmonia(objeto.armonia)
       ? objeto.armonia
       : PALETA_POR_DEFECTO.armonia,
+    ...(paso ? { paso } : {}),
     ...(brillos ? { brillos } : {}),
     ...(saturaciones ? { saturaciones } : {}),
     ...(roles ? { roles } : {}),

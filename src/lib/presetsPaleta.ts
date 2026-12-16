@@ -1,3 +1,4 @@
+import { PASO_ARMONIA_POR_DEFECTO } from './color'
 import { PALETA_POR_DEFECTO } from './paletasGuardadas'
 import { firmaRoles } from './rolesPaleta'
 import type { PaletaActual, PresetPaleta } from '../types'
@@ -84,6 +85,8 @@ export function esMismaPaleta(a: PaletaActual, b: PaletaActual): boolean {
   return (
     a.color.toLowerCase() === b.color.toLowerCase() &&
     a.armonia === b.armonia &&
+    (a.paso ?? PASO_ARMONIA_POR_DEFECTO) ===
+      (b.paso ?? PASO_ARMONIA_POR_DEFECTO) &&
     firmaAjustes(a.brillos) === firmaAjustes(b.brillos) &&
     firmaAjustes(a.saturaciones) === firmaAjustes(b.saturaciones) &&
     firmaFijados(a.fijados) === firmaFijados(b.fijados) &&

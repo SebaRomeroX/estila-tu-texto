@@ -95,6 +95,32 @@ describe('generatePaleta', () => {
     expect(codigo).toContain('--color-triada-2: #0000FF;')
   })
 
+  it('exporta variables para las armonías nuevas y el paso', () => {
+    const split = generatePaleta({
+      color: '#ff0000',
+      armonia: 'split',
+      paso: 20,
+    })
+    expect(split).toContain('  --color-split-1: #00FFAA;')
+    expect(split).toContain('  --color-split-2: #00AAFF;')
+
+    const tetrada = generatePaleta({
+      color: '#ff0000',
+      armonia: 'tetrada',
+    })
+    expect(tetrada).toContain('  --color-tetrada-1: #80FF00;')
+    expect(tetrada).toContain('  --color-tetrada-2: #00FFFF;')
+    expect(tetrada).toContain('  --color-tetrada-3: #8000FF;')
+
+    const mono = generatePaleta({
+      color: '#ff0000',
+      armonia: 'monocromatica',
+    })
+    expect(mono).toContain('  --color-monocromo-1: #E6ACAC;')
+    expect(mono).toContain('  --color-monocromo-4: #730000;')
+    expect(mono).toContain('  --color-monocromo-4-900: ')
+  })
+
   it('usa el hex fijado de un generado en las variables y su escala', () => {
     const codigo = generatePaleta({
       color: '#ff0000',

@@ -35,11 +35,12 @@ export function colorConAjustes(color: string, ajustes: AjustesColor): string {
  * cada uno cuando el usuario los ajustó; si no, heredan los del color base.
  */
 export function coloresGenerados(paleta: PaletaActual): string[] {
-  return coloresArmonia(paleta.color, paleta.armonia).map((color, indice) =>
-    colorConAjustes(color, {
-      s: paleta.saturaciones?.[indice] ?? undefined,
-      v: paleta.brillos?.[indice] ?? undefined,
-    }),
+  return coloresArmonia(paleta.color, paleta.armonia, paleta.paso).map(
+    (color, indice) =>
+      colorConAjustes(color, {
+        s: paleta.saturaciones?.[indice] ?? undefined,
+        v: paleta.brillos?.[indice] ?? undefined,
+      }),
   )
 }
 

@@ -1281,6 +1281,24 @@ textarea:focus-visible {
   width: 100%;
 }
 
+.armonia-paso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.armonia-paso input {
+  width: 100%;
+  accent-color: var(--color-acento);
+}
+
+.armonia-paso output {
+  font-family: var(--fuente-mono);
+  font-size: 0.78em;
+  text-align: right;
+  opacity: 0.8;
+}
+
 /* cada color de la paleta: muestra, nombre y hex */
 .color-tarjeta {
   display: flex;
