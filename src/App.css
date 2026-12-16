@@ -1436,6 +1436,99 @@ textarea:focus-visible {
   background-color: var(--color-superficie-hover);
 }
 
+/* importar/exportar paletas en otros formatos */
+.intercambio-paleta {
+  margin-top: 2em;
+  padding-top: 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+.intercambio-paleta h3 {
+  margin-bottom: 0.5em;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.intercambio-paleta-ayuda {
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.intercambio-importar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8em;
+  margin-bottom: 0.8em;
+}
+
+.intercambio-importar label {
+  display: flex;
+  flex: 1 1 18em;
+  flex-direction: column;
+  gap: 0.3em;
+  font-size: 0.85em;
+}
+
+.intercambio-importar textarea {
+  width: 100%;
+  padding: 0.5em;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background-color: var(--color-superficie);
+  color: inherit;
+  font-family: var(--fuente-mono);
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.intercambio-importar button,
+.intercambio-exportar button {
+  padding: 0.5em 0.9em;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.4em;
+  background-color: var(--color-superficie);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.intercambio-importar button:hover,
+.intercambio-exportar button:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+.intercambio-exportar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+
+.color-tarjeta-formatos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+
+.color-tarjeta-formatos button {
+  padding: 0.2em 0.5em;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.3em;
+  background-color: transparent;
+  color: inherit;
+  font-family: var(--fuente-mono);
+  font-size: 0.68em;
+  cursor: pointer;
+}
+
+.color-tarjeta-formatos button:hover {
+  background-color: var(--color-superficie-hover);
+}
+
 /* roles semánticos: asignación de colores de la paleta a nombres de design system */
 .roles-paleta {
   margin-top: 2em;

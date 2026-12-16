@@ -11,10 +11,13 @@ import {
   hsvAHex,
 } from '../lib/color'
 import { coloresDePaleta } from '../lib/coloresPaleta'
+import { FORMATOS_COLOR, formatearColor } from '../lib/formatosColor'
 import { ContrastePaleta } from './ContrastePaleta'
 import { EscalasTonales } from './EscalasTonales'
+import { IntercambioPaleta } from './IntercambioPaleta'
 import { PaletaAleatoria } from './PaletaAleatoria'
 import { RolesPaleta } from './RolesPaleta'
+import { useCopiar } from './useCopiar'
 import {
   ARMONIAS,
   NOMBRES_ARMONIA,
@@ -92,6 +95,7 @@ const Muestra = ({
   alCambiarSaturacion,
 }: MuestraProps) => {
   const { t } = useContext(IdiomaContext)
+  const copia = useCopiar()
   const hsv = hexAHsv(color) ?? { h: 0, s: 1, v: 1 }
   const brillo = Math.round(hsv.v * 100)
   const saturacion = Math.round(hsv.s * 100)
@@ -124,6 +128,30 @@ const Muestra = ({
           <span aria-hidden='true'>📌</span>{' '}
           <span aria-hidden='true'>{fijado ? t('Fijado') : t('Fijar')}</span>
         </button>
+      </div>
+      <div className='color-tarjeta-formatos'>
+        {FORMATOS_COLOR.map((formato) => (
+          <button
+            key={formato}
+            type='button'
+            aria-label={t('Copiar {formato} de {nombre}', {
+              formato: formato.toUpperCase(),
+              nombre: etiqueta,
+            })}
+            onClick={() =>
+              copia.copiar(formatearColor(color, formato) ?? color)
+            }
+          >
+            {formato.toUpperCase()}
+          </button>
+        ))}
+        <span className='sr-only' role='status' aria-live='polite'>
+          {copia.estado === 'ok'
+            ? t('Color copiado')
+            : copia.estado === 'error'
+              ? t('Error al copiar el color')
+              : ''}
+        </span>
       </div>
       {alCambiarBrillo && alCambiarSaturacion && (
         <>
@@ -335,6 +363,8 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
       </div>
 
       <PaletaAleatoria />
+
+      <IntercambioPaleta />
 
       <ContrastePaleta />
 

@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { descargarCss, descargarHtml } from './descargar'
+import {
+  descargarCss,
+  descargarHtml,
+  descargarJson,
+  descargarScss,
+} from './descargar'
 
 /** @type {HTMLAnchorElement | null} */
 let enlaceClickeado = null
@@ -77,5 +82,43 @@ describe('descargarCss', () => {
     descargarCss('x', 'mi-paleta.css')
 
     expect(enlaceClickeado?.download).toBe('mi-paleta.css')
+  })
+})
+
+describe('descargarJson', () => {
+  it('descarga tokens JSON con su tipo MIME', async () => {
+    descargarJson('{"color":"#FF0000"}')
+
+    const blob = /** @type {Blob} */ (
+      vi.mocked(URL.createObjectURL).mock.calls[0][0]
+    )
+    expect(blob.type).toBe('application/json;charset=utf-8')
+    expect(await blob.text()).toBe('{"color":"#FF0000"}')
+    expect(enlaceClickeado?.download).toBe('estila-tu-texto.tokens.json')
+  })
+
+  it('acepta un nombre de archivo distinto', () => {
+    descargarJson('{}', 'tokens.json')
+
+    expect(enlaceClickeado?.download).toBe('tokens.json')
+  })
+})
+
+describe('descargarScss', () => {
+  it('descarga variables SCSS con su tipo MIME', async () => {
+    descargarScss('$color-base: #FF0000;')
+
+    const blob = /** @type {Blob} */ (
+      vi.mocked(URL.createObjectURL).mock.calls[0][0]
+    )
+    expect(blob.type).toBe('text/x-scss;charset=utf-8')
+    expect(await blob.text()).toBe('$color-base: #FF0000;')
+    expect(enlaceClickeado?.download).toBe('estila-tu-texto.scss')
+  })
+
+  it('acepta un nombre de archivo distinto', () => {
+    descargarScss('$x: 1;', 'paleta.scss')
+
+    expect(enlaceClickeado?.download).toBe('paleta.scss')
   })
 })

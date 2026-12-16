@@ -368,6 +368,36 @@ describe('ConstructorPaletas', () => {
     expect(screen.getByRole('button', { name: 'Cielo' })).toBeInTheDocument()
   })
 
+  it('copia un color de la tarjeta en HEX, RGB y HSL', async () => {
+    const escribir = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: escribir },
+      configurable: true,
+    })
+    renderConstructor()
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Copiar HEX de Seleccionado',
+      }),
+    )
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Copiar RGB de Seleccionado',
+      }),
+    )
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Copiar HSL de Seleccionado',
+      }),
+    )
+
+    await screen.findByText('Color copiado')
+    expect(escribir).toHaveBeenCalledWith('#FF0000')
+    expect(escribir).toHaveBeenCalledWith('rgb(255, 0, 0)')
+    expect(escribir).toHaveBeenCalledWith('hsl(0, 100%, 50%)')
+  })
+
   it('fija un color generado y lo conserva al regenerar', () => {
     const azar = vi.spyOn(Math, 'random').mockReturnValue(0.5)
     renderConstructor()

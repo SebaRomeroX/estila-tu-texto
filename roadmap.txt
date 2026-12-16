@@ -237,8 +237,9 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (cerrado)
     Prioridad media:
     - [x] Más armonías: split-complementaria, tétrada/cuadrada, monocromática
       y pasos configurables (hoy son fijos).
-    - Importar/exportar: pegar listas de hex o variables CSS; exportar JSON
-      de tokens, SCSS y variante oscura; copiar cada color en HEX/RGB/HSL.
+    - [x] Importar/exportar: pegar listas de hex o variables CSS; exportar
+      JSON de tokens, SCSS y variante oscura; copiar cada color en
+      HEX/RGB/HSL.
     - Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
       código) y comparador A/B de paletas.
     - Extraer una paleta desde una imagen (canvas nativo, sin dependencia;
@@ -264,7 +265,7 @@ BUNDLE 3 — Propuestas de nivel medio del constructor de paletas (en curso)
   Progreso:
     [x] Más armonías: split-complementaria, tétrada y monocromática, con
         paso configurable en grados para la analógica y la split.
-    [ ] Importar/exportar: pegar listas de hex o variables CSS; exportar JSON
+    [x] Importar/exportar: pegar listas de hex o variables CSS; exportar JSON
         de tokens, SCSS y variante oscura; copiar cada color en HEX/RGB/HSL.
     [ ] Vista previa sobre componentes de muestra (botón, tarjeta, alerta,
         código) y comparador A/B de paletas.
@@ -337,6 +338,18 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-16 — Importar/exportar paletas y formatos de color.
+  La pantalla suma "Importar y exportar": `lib/intercambio` extrae hex de
+  cualquier texto (lista o variables CSS), toma el primero como base, fija el
+  resto en la armonía que los contiene (1–5 colores) y conserva roles
+  declarados como `--color-fondo`, etc. cuando su color queda en la paleta.
+  Se puede descargar JSON de tokens, SCSS y la variante oscura de roles
+  (`prefers-color-scheme: dark`, derivada de las escalas 900/800/50/400/700).
+  `lib/variablesPaleta` pasa a ser la fuente única de nombres y valores para
+  CSS, SCSS y JSON; `lib/formatosColor` convierte cada color a HEX/RGB/HSL y
+  las tarjetas suman botones para copiarlo en esos formatos. Tests de lib
+  (100%) y componente.
 
 2026-12-16 — Más armonías y paso configurable.
   El constructor suma split-complementaria (dos vecinos a ±paso del

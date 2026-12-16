@@ -169,6 +169,16 @@ export interface Hsv {
   v: number
 }
 
+/** Color en HSL: matiz 0-360, saturación y luminosidad 0-1. */
+export interface Hsl {
+  h: number
+  s: number
+  l: number
+}
+
+/** Formatos en los que se puede copiar un color de la paleta. */
+export type FormatoColor = 'hex' | 'rgb' | 'hsl'
+
 /** Armonías que el constructor puede generar a partir de un color base. */
 export type Armonia =
   | 'complementario'

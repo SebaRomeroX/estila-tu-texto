@@ -101,6 +101,21 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Todas: 'All',
   'Contraste mínimo': 'Minimum contrast',
   'Generar paleta aleatoria': 'Generate random palette',
+  'Importar y exportar': 'Import and export',
+  'Pegá una lista de colores hex o variables CSS para aplicar una paleta, o descargala en otros formatos.':
+    'Paste a list of hex colors or CSS variables to apply a palette, or download it in other formats.',
+  'Colores o variables CSS': 'Colors or CSS variables',
+  'Importar paleta': 'Import palette',
+  'No se encontraron colores hex en el texto':
+    'No hex colors were found in the text',
+  'Paleta importada con {cantidad} colores':
+    'Palette imported with {cantidad} colors',
+  'Descargar JSON': 'Download JSON',
+  'Descargar SCSS': 'Download SCSS',
+  'Descargar CSS oscuro': 'Download dark CSS',
+  'Copiar {formato} de {nombre}': 'Copy {formato} of {nombre}',
+  'Color copiado': 'Color copied',
+  'Error al copiar el color': 'Error copying the color',
   Fijar: 'Pin',
   Fijado: 'Pinned',
   'Fijar {nombre}': 'Pin {nombre}',
