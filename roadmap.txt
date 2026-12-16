@@ -257,7 +257,7 @@ BUNDLE 2 — Propuestas de nivel alto del constructor de paletas (cerrado)
   persistencia local y salida CSS; si necesita backend o una dependencia
   nueva, se discute aparte (sección 4).
 
-BUNDLE 3 — Propuestas de nivel medio del constructor de paletas (en curso)
+BUNDLE 3 — Propuestas de nivel medio del constructor de paletas (cerrado)
   Objetivo: ampliar el constructor con más armonías, intercambio de paletas,
   vista previa por componentes y extracción desde imagen, sin dependencias
   nuevas.
@@ -295,6 +295,12 @@ Ideas descartadas por ahora (no volver a proponer sin motivo nuevo):
 Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
+
+2026-12-16 — Extracción de paleta desde imagen sin dependencias.
+  Motivo: el canvas nativo alcanza para leer píxeles locales y extraer
+  dominantes; sumar una librería de color no compensaba el peso. El costo en
+  UI y tests quedó acotado separando el análisis puro en `src/lib` y
+  manteniendo el canvas en el componente.
 
 2026-12-07 — El producto apunta a estilar cualquier elemento/componente.
   Motivo: el texto fue el primer caso de uso, no el límite del producto. La
