@@ -296,6 +296,13 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-17 — Colores de la paleta en grid debajo del selector de armonía.
+  Motivo: con la columna apilada, cada armonía con más colores estiraba la
+  pantalla y desplazaba el disco y las secciones siguientes. La grid en la
+  columna derecha aprovecha el ancho disponible y el constructor reserva la
+  altura máxima de la armonía analógica para que las secciones siguientes no
+  salten al cambiarla.
+
 2026-12-17 — Las secciones de paletas se pliegan sin desmontar el contenido.
   Motivo: mantener el foco y el estado de los controles (sliders, formularios,
   selectores) al cerrar y volver a abrir; es el mismo patrón que ya usaba el
@@ -352,6 +359,14 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-17 — Tarjetas de color en grid adaptable.
+  Las tarjetas se ubican debajo del selector de armonía, al lado del disco,
+  agrupadas en una grid adaptable que aprovecha todo el ancho de la columna
+  derecha. Las armonías con más colores agregan columnas antes que filas y se
+  reserva la altura de la armónica analógica (paso + dos filas de tarjetas),
+  así la pantalla no salta al alternar armonías. Cada tarjeta mantiene un
+  mínimo de 15em. Tests en verde.
 
 2026-12-17 — Secciones plegables en la pantalla de paletas.
   Cada sección secundaria (paleta aleatoria, imagen, importar/exportar,

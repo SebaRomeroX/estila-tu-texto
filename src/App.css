@@ -1099,9 +1099,41 @@ textarea:focus-visible {
 .constructor-paletas {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 2em;
   margin-top: 1.5em;
+}
+
+/* la armónica con paso suma el slider y dos filas de tarjetas: reservar su
+   altura evita que las secciones siguientes salten al cambiarla */
+@media (min-width: 1100px) {
+  .constructor-paletas {
+    min-height: 29rem;
+  }
+}
+
+/* con dos columnas de tarjetas la armónica puede ocupar una fila más */
+@media (min-width: 1100px) and (max-width: 1351px) {
+  .constructor-paletas {
+    min-height: 39rem;
+  }
+}
+
+/* columna derecha: controles de armonía arriba y grid de colores debajo,
+   siempre al lado del disco */
+.paleta-columna {
+  display: flex;
+  flex: 1 1 28em;
+  flex-direction: column;
+  gap: 1em;
+  min-width: 0;
+}
+
+.paleta-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  max-width: 24em;
 }
 
 /* disco + brillo en una columna: el disco conserva el tamaño y el control de
@@ -1265,10 +1297,13 @@ textarea:focus-visible {
   text-transform: uppercase;
 }
 
+/* grid de tarjetas: las armonías con más colores agregan columnas antes que
+   filas, así la pantalla cambia mucho menos de alto al alternarlas */
 .colores-paleta {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
   gap: 1em;
+  align-items: stretch;
 }
 
 .armonia-selector {
@@ -1304,7 +1339,7 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0.55em;
-  min-width: 14em;
+  min-width: min(15em, 100%);
   padding: 0.7em 0.9em;
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-control);

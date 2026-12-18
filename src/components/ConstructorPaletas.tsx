@@ -303,64 +303,68 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
       </div>
       <div className='constructor-paletas'>
         <RuedaColor color={color} onCambiarColor={cambiarColor} />
-        <div className='colores-paleta'>
-          <label className='armonia-selector'>
-            <span>{t('Armonía')}</span>
-            <select
-              value={armonia}
-              onChange={(e) => cambiarArmonia(e.target.value as Armonia)}
-            >
-              {ARMONIAS.map((opcion) => (
-                <option key={opcion} value={opcion}>
-                  {t(NOMBRES_ARMONIA[opcion])}
-                </option>
-              ))}
-            </select>
-          </label>
-          {pasoConfigurable && (
-            <label className='armonia-paso'>
-              <span>{t('Paso de armonía')}</span>
-              <input
-                type='range'
-                min={PASO_ARMONIA_MINIMO}
-                max={PASO_ARMONIA_MAXIMO}
-                step={5}
-                value={paso}
-                aria-label={t('Paso de armonía')}
-                aria-valuetext={t('{valor} grados', { valor: paso })}
-                onChange={(e) => cambiarPaso(Number(e.target.value))}
-              />
-              <output>{t('{valor}°', { valor: paso })}</output>
+        <div className='paleta-columna'>
+          <div className='paleta-controles'>
+            <label className='armonia-selector'>
+              <span>{t('Armonía')}</span>
+              <select
+                value={armonia}
+                onChange={(e) => cambiarArmonia(e.target.value as Armonia)}
+              >
+                {ARMONIAS.map((opcion) => (
+                  <option key={opcion} value={opcion}>
+                    {t(NOMBRES_ARMONIA[opcion])}
+                  </option>
+                ))}
+              </select>
             </label>
-          )}
-          <Muestra
-            etiqueta={t('Seleccionado')}
-            color={color}
-            fijado={esFijado(0)}
-            alAlternarFijado={() => alternarFijado(0)}
-          />
-          {generados.map((generado, indice) => (
+            {pasoConfigurable && (
+              <label className='armonia-paso'>
+                <span>{t('Paso de armonía')}</span>
+                <input
+                  type='range'
+                  min={PASO_ARMONIA_MINIMO}
+                  max={PASO_ARMONIA_MAXIMO}
+                  step={5}
+                  value={paso}
+                  aria-label={t('Paso de armonía')}
+                  aria-valuetext={t('{valor} grados', { valor: paso })}
+                  onChange={(e) => cambiarPaso(Number(e.target.value))}
+                />
+                <output>{t('{valor}°', { valor: paso })}</output>
+              </label>
+            )}
+          </div>
+          <div className='colores-paleta'>
             <Muestra
-              // clave estable: si incluyera el color, cada cambio de brillo
-              // remontaría el input y se cortaría el arrastre
-              key={`${armonia}-${indice}`}
-              etiqueta={
-                generados.length > 1
-                  ? `${nombreArmonia} ${indice + 1}`
-                  : nombreArmonia
-              }
-              color={generado}
-              colorPuro={generadosPuros[indice]}
-              fijado={esFijado(indice + 1)}
-              alAlternarFijado={() => alternarFijado(indice + 1)}
-              alCambiarBrillo={(brillo) =>
-                cambiarBrilloGenerado(indice, brillo)
-              }
-              alCambiarSaturacion={(saturacion) =>
-                cambiarSaturacionGenerado(indice, saturacion)
-              }
+              etiqueta={t('Seleccionado')}
+              color={color}
+              fijado={esFijado(0)}
+              alAlternarFijado={() => alternarFijado(0)}
             />
-          ))}
+            {generados.map((generado, indice) => (
+              <Muestra
+                // clave estable: si incluyera el color, cada cambio de brillo
+                // remontaría el input y se cortaría el arrastre
+                key={`${armonia}-${indice}`}
+                etiqueta={
+                  generados.length > 1
+                    ? `${nombreArmonia} ${indice + 1}`
+                    : nombreArmonia
+                }
+                color={generado}
+                colorPuro={generadosPuros[indice]}
+                fijado={esFijado(indice + 1)}
+                alAlternarFijado={() => alternarFijado(indice + 1)}
+                alCambiarBrillo={(brillo) =>
+                  cambiarBrilloGenerado(indice, brillo)
+                }
+                alCambiarSaturacion={(saturacion) =>
+                  cambiarSaturacionGenerado(indice, saturacion)
+                }
+              />
+            ))}
+          </div>
         </div>
       </div>
 
