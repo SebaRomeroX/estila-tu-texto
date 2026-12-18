@@ -10,6 +10,7 @@ import {
   indicesRoles,
   resolverRoles,
 } from '../lib/rolesPaleta'
+import { SeccionPlegable } from './SeccionPlegable'
 
 interface Props {
   /** avisa que los roles ya se aplicaron (la app cambia a la pantalla de texto) */
@@ -54,8 +55,11 @@ export const RolesPaleta = ({ alAplicar }: Props) => {
   }
 
   return (
-    <section className='roles-paleta'>
-      <h3>{t('Roles semánticos')}</h3>
+    <SeccionPlegable
+      id='roles-paleta'
+      titulo={t('Roles semánticos')}
+      className='roles-paleta'
+    >
       <p className='roles-paleta-ayuda'>
         {t(
           'Asigná un color de la paleta a cada rol y exportalo como variable CSS.',
@@ -94,6 +98,6 @@ export const RolesPaleta = ({ alAplicar }: Props) => {
           {mensaje}
         </span>
       </div>
-    </section>
+    </SeccionPlegable>
   )
 }

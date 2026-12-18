@@ -3,6 +3,7 @@ import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
 import { CONTRASTES_MINIMOS } from '../lib/paletasAleatorias'
 import { ARMONIAS, NOMBRES_ARMONIA } from '../lib/paletasGuardadas'
+import { SeccionPlegable } from './SeccionPlegable'
 import type { FiltroArmonia } from '../types'
 
 /**
@@ -16,8 +17,11 @@ export const PaletaAleatoria = () => {
   const [contraste, setContraste] = useState(1)
 
   return (
-    <section className='paleta-aleatoria'>
-      <h3>{t('Paleta aleatoria')}</h3>
+    <SeccionPlegable
+      id='paleta-aleatoria'
+      titulo={t('Paleta aleatoria')}
+      className='paleta-aleatoria'
+    >
       <p className='paleta-aleatoria-ayuda'>
         {t(
           'Generá colores nuevos con filtros; los colores fijados se conservan.',
@@ -60,6 +64,6 @@ export const PaletaAleatoria = () => {
           {t('Generar paleta aleatoria')} <span aria-hidden='true'>🎲</span>
         </button>
       </div>
-    </section>
+    </SeccionPlegable>
   )
 }

@@ -10,13 +10,17 @@ beforeEach(() => {
 })
 
 function renderComparador() {
-  return render(
+  const resultado = render(
     <IdiomaProvider>
       <PaletasProvider>
         <ComparadorPaletas />
       </PaletasProvider>
     </IdiomaProvider>,
   )
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Comparador A/B de paletas' }),
+  )
+  return resultado
 }
 
 describe('ComparadorPaletas', () => {

@@ -18,6 +18,7 @@ import { IntercambioPaleta } from './IntercambioPaleta'
 import { PaletaAleatoria } from './PaletaAleatoria'
 import { PaletaDesdeImagen } from './PaletaDesdeImagen'
 import { RolesPaleta } from './RolesPaleta'
+import { SeccionPlegable } from './SeccionPlegable'
 import { useCopiar } from './useCopiar'
 import {
   ARMONIAS,
@@ -375,13 +376,18 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
 
       <EscalasTonales />
 
-      <div className='paletas-guardadas'>
-        <h3>
-          {t('Mis paletas')}
-          {paletas.length > 0 && (
-            <span className='mis-temas-cuenta'> ({paletas.length})</span>
-          )}
-        </h3>
+      <SeccionPlegable
+        id='paletas-guardadas'
+        titulo={
+          <>
+            {t('Mis paletas')}
+            {paletas.length > 0 && (
+              <span className='mis-temas-cuenta'> ({paletas.length})</span>
+            )}
+          </>
+        }
+        className='paletas-guardadas'
+      >
         <form className='guardar-tema guardar-paleta' onSubmit={guardarPaleta}>
           <label>
             <span>{t('Guardar paleta actual')}</span>
@@ -450,7 +456,7 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
             ))}
           </ul>
         )}
-      </div>
+      </SeccionPlegable>
     </section>
   )
 }

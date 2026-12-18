@@ -1,17 +1,19 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { EscalasTonales } from './EscalasTonales'
 import { IdiomaProvider } from '../context/IdiomaProvider'
 import { PaletasProvider } from '../context/PaletasProvider'
 
 function renderEscalas() {
-  return render(
+  const resultado = render(
     <IdiomaProvider>
       <PaletasProvider>
         <EscalasTonales />
       </PaletasProvider>
     </IdiomaProvider>,
   )
+  fireEvent.click(screen.getByRole('button', { name: 'Escalas tonales' }))
+  return resultado
 }
 
 beforeEach(() => {

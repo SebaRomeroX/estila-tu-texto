@@ -2139,6 +2139,66 @@ textarea:focus-visible {
   font-weight: 700;
 }
 
+/* secciones plegables de la pantalla de paletas: el heading queda visible y
+   el contenido se oculta con `hidden` para conservar foco y estado */
+.seccion-plegable-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+
+.seccion-plegable-titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.seccion-plegable-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  opacity: inherit;
+  cursor: pointer;
+}
+
+.seccion-plegable-toggle:hover {
+  opacity: 0.8;
+}
+
+.seccion-plegable-toggle:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.seccion-plegable-flecha {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.seccion-plegable-toggle[aria-expanded='true'] .seccion-plegable-flecha {
+  transform: rotate(180deg);
+}
+
+.seccion-plegable-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5em;
+}
+
 /* ------------------------- RESPONSIVE ------------------------- */
 
 @media (max-width: 640px) {

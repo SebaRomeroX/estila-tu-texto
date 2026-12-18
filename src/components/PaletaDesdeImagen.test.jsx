@@ -59,13 +59,17 @@ afterEach(() => {
 })
 
 function renderPaletaImagen() {
-  return render(
+  const resultado = render(
     <IdiomaProvider>
       <PaletasProvider>
         <PaletaDesdeImagen />
       </PaletasProvider>
     </IdiomaProvider>,
   )
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Paleta desde una imagen' }),
+  )
+  return resultado
 }
 
 async function elegirArchivo(archivo) {

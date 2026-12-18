@@ -4,6 +4,7 @@ import { PaletasContext } from '../context/paletasContext'
 import { coloresDePaleta } from '../lib/coloresPaleta'
 import { escalaTonal } from '../lib/escalasTonales'
 import { NOMBRES_ARMONIA } from '../lib/paletasGuardadas'
+import { SeccionPlegable } from './SeccionPlegable'
 
 /**
  * Escalas tonales 50–900 de cada color de la paleta activa. Cada tono se
@@ -26,8 +27,11 @@ export const EscalasTonales = () => {
   ]
 
   return (
-    <section className='escalas-tonales'>
-      <h3>{t('Escalas tonales')}</h3>
+    <SeccionPlegable
+      id='escalas-tonales'
+      titulo={t('Escalas tonales')}
+      className='escalas-tonales'
+    >
       <p className='escalas-tonales-ayuda'>
         {t(
           'Pasos 50–900 derivados del mismo matiz. Cada tono usa el color de texto con mejor contraste.',
@@ -66,6 +70,6 @@ export const EscalasTonales = () => {
           </div>
         ))}
       </div>
-    </section>
+    </SeccionPlegable>
   )
 }

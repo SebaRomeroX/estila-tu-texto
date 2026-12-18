@@ -9,15 +9,24 @@ import {
   EVENTO_DATOS_BORRADOS,
 } from '../lib/persistencia'
 
+function abrirSeccion(nombre) {
+  const boton = screen.getByRole('button', { name: nombre })
+  if (boton.getAttribute('aria-expanded') === 'false') fireEvent.click(boton)
+}
+
 // la pantalla lee y escribe el estado compartido de paletas
 function renderConstructor() {
-  return render(
+  const resultado = render(
     <IdiomaProvider>
       <PaletasProvider>
         <ConstructorPaletas />
       </PaletasProvider>
     </IdiomaProvider>,
   )
+  abrirSeccion('Paleta aleatoria')
+  abrirSeccion('Contraste de la paleta')
+  abrirSeccion(/^Mis paletas/)
+  return resultado
 }
 
 function colorDe(etiqueta) {
@@ -49,6 +58,12 @@ describe('ConstructorPaletas', () => {
   it('muestra el color seleccionado y su complementario', () => {
     renderConstructor()
 
+    expect(
+      screen.getByRole('heading', { name: 'Constructor de paletas' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Constructor de paletas' }),
+    ).not.toBeInTheDocument()
     expect(colorDe('Seleccionado')).toBe('#FF0000')
     expect(colorDe('Complementario')).toBe('#00FFFF')
   })

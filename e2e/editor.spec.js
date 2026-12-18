@@ -27,6 +27,25 @@ async function abrirSeccion(page, nombre) {
 }
 
 /**
+ * Abre una sección plegable de la pantalla de paletas solo si está cerrada.
+ * Se limita a `main` porque la barra lateral tiene el botón "Constructor de
+ * paletas" y así no se confunde con las secciones de la pantalla.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string | RegExp} nombre
+ */
+async function abrirSeccionPaleta(page, nombre) {
+  const opciones =
+    typeof nombre === 'string'
+      ? { name: nombre, exact: true }
+      : { name: nombre }
+  const boton = page.getByRole('main').getByRole('button', opciones)
+  if ((await boton.getAttribute('aria-expanded')) === 'false') {
+    await boton.click()
+  }
+}
+
+/**
  * Cambia un input de color con los eventos nativos que React escucha. El
  * setter del prototipo evita que el value tracker de React descarte el cambio.
  *
@@ -319,6 +338,7 @@ test('los presets, el hex y el historial actualizan la paleta', async ({
 }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, /^Mis paletas/)
 
   const salida = page.locator('article.salida-codigo')
   const guardar = page.getByRole('button', { name: 'Guardar' })
@@ -339,6 +359,7 @@ test('los presets, el hex y el historial actualizan la paleta', async ({
 test('la matriz avisa los pares que no alcanzan AA', async ({ page }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Contraste de la paleta')
 
   await expect(
     page.getByRole('table', { name: 'Matriz de contraste de la paleta' }),
@@ -369,6 +390,7 @@ test('los roles semánticos se exportan y se aplican al editor', async ({
 }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Roles semánticos')
 
   await page.getByLabel('Color para Fondo').selectOption('1')
   await page.getByLabel('Color para Texto').selectOption('0')
@@ -387,6 +409,7 @@ test('los roles semánticos se exportan y se aplican al editor', async ({
 test('las escalas tonales se ven y se exportan en el CSS', async ({ page }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Escalas tonales')
 
   await expect(
     page.getByRole('heading', { name: 'Escalas tonales' }),
@@ -416,6 +439,7 @@ test('fijar colores y regenerar con filtros conserva lo fijado', async ({
 }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Paleta aleatoria')
 
   const salida = page.locator('article.salida-codigo')
   const pin = page.getByRole('button', { name: 'Fijar Complementario' })

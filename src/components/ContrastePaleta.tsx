@@ -4,6 +4,7 @@ import { PaletasContext } from '../context/paletasContext'
 import { coloresDePaleta } from '../lib/coloresPaleta'
 import { MINIMO_AA, matrizContraste, paresBajos } from '../lib/contrastePaleta'
 import { NOMBRES_ARMONIA } from '../lib/paletasGuardadas'
+import { SeccionPlegable } from './SeccionPlegable'
 
 /**
  * Chequeo WCAG de la paleta activa: matriz de cada color como texto sobre
@@ -36,8 +37,11 @@ export const ContrastePaleta = () => {
           })
 
   return (
-    <section className='contraste-paleta'>
-      <h3>{t('Contraste de la paleta')}</h3>
+    <SeccionPlegable
+      id='contraste-paleta'
+      titulo={t('Contraste de la paleta')}
+      className='contraste-paleta'
+    >
       <p className='contraste-paleta-ayuda'>
         {t('Ratio entre cada color como texto y como fondo. AA exige 4.5:1.')}
       </p>
@@ -125,6 +129,6 @@ export const ContrastePaleta = () => {
           ))}
         </ul>
       )}
-    </section>
+    </SeccionPlegable>
   )
 }

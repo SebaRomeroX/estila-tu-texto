@@ -3,6 +3,7 @@ import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
 import { PRESETS_PALETA } from '../lib/presetsPaleta'
 import { ComponentesMuestra } from './ComponentesMuestra'
+import { SeccionPlegable } from './SeccionPlegable'
 import type { PaletaActual } from '../types'
 
 interface OpcionPaleta {
@@ -39,8 +40,11 @@ export const ComparadorPaletas = () => {
   const opcionB = opciones.find(({ id }) => id === idB) ?? opciones[0]
 
   return (
-    <section className='comparador-paletas'>
-      <h3>{t('Comparador A/B de paletas')}</h3>
+    <SeccionPlegable
+      id='comparador-paletas'
+      titulo={t('Comparador A/B de paletas')}
+      className='comparador-paletas'
+    >
       <p className='comparador-paletas-ayuda'>
         {t(
           'Elegí dos paletas y compará botón, tarjeta, alerta y código lado a lado.',
@@ -88,6 +92,6 @@ export const ComparadorPaletas = () => {
           <ComponentesMuestra paleta={opcionB.paleta} />
         </div>
       </div>
-    </section>
+    </SeccionPlegable>
   )
 }

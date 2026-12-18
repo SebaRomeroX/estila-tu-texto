@@ -11,7 +11,7 @@ Este archivo es la memoria viva del proyecto. Acá viven:
 Regla de oro: si una decisión no está acá, todavía no es una decisión.
 Si algo cambia, se edita el archivo en el mismo commit que el cambio.
 
-Última actualización: 2026-12-16
+Última actualización: 2026-12-17
 Rama de trabajo: dev
 Versión pública: 0.1.0 (main)
 
@@ -296,6 +296,14 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-17 — Las secciones de paletas se pliegan sin desmontar el contenido.
+  Motivo: mantener el foco y el estado de los controles (sliders, formularios,
+  selectores) al cerrar y volver a abrir; es el mismo patrón que ya usaba el
+  editor de texto. Los encabezados siguen siendo headings y el control es un
+  botón con `aria-expanded`/`aria-controls`. Arrancan cerradas para reducir
+  altura; el constructor principal, la vista previa y el código quedan fuera
+  porque son el punto de partida y la salida principal de la pantalla.
+
 2026-12-16 — Extracción de paleta desde imagen sin dependencias.
   Motivo: el canvas nativo alcanza para leer píxeles locales y extraer
   dominantes; sumar una librería de color no compensaba el peso. El costo en
@@ -344,6 +352,16 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-17 — Secciones plegables en la pantalla de paletas.
+  Cada sección secundaria (paleta aleatoria, imagen, importar/exportar,
+  contraste, roles, escalas, guardadas, componentes de muestra y comparador
+  A/B) usa un encabezado con `aria-expanded` y `aria-controls` y arranca
+  cerrada. El contenido se monta una sola vez y se oculta con `hidden`, igual
+  que las secciones del editor de texto, para conservar foco y estado.
+  `SeccionPlegable` y `BotonPlegable` centralizan el patrón. El constructor
+  principal, la vista previa y el código de la paleta no son plegables:
+  quedan siempre visibles. Tests de componente y e2e en verde.
 
 2026-12-16 — Extraer una paleta desde una imagen.
   La pantalla de paletas suma "Paleta desde una imagen": se elige un archivo

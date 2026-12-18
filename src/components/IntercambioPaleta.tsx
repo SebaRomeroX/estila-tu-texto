@@ -9,6 +9,7 @@ import {
   generarTokensJson,
   importarPaleta,
 } from '../lib/intercambio'
+import { SeccionPlegable } from './SeccionPlegable'
 
 /**
  * Importación y exportación de la paleta activa: pegar una lista de hex o
@@ -39,8 +40,11 @@ export const IntercambioPaleta = () => {
   }
 
   return (
-    <section className='intercambio-paleta'>
-      <h3>{t('Importar y exportar')}</h3>
+    <SeccionPlegable
+      id='intercambio-paleta'
+      titulo={t('Importar y exportar')}
+      className='intercambio-paleta'
+    >
       <p className='intercambio-paleta-ayuda'>
         {t(
           'Pegá una lista de colores hex o variables CSS para aplicar una paleta, o descargala en otros formatos.',
@@ -86,6 +90,6 @@ export const IntercambioPaleta = () => {
           {t('Descargar CSS oscuro')} <span aria-hidden='true'>⤓</span>
         </button>
       </div>
-    </section>
+    </SeccionPlegable>
   )
 }

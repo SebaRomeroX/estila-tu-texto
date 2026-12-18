@@ -117,6 +117,7 @@ Fácil de extender: ¿nuevo estilo? solo crea su input y añádelo al estado
 - ✅ **Importar y exportar** listas de hex o variables CSS, tokens JSON, SCSS, variante oscura de roles y copia de cada color en HEX/RGB/HSL
 - ✅ **Vista previa aplicada** con descarga PNG, **componentes de muestra** (botón, tarjeta, alerta y código) y **comparador A/B** de paletas
 - ✅ **Paleta desde una imagen** local con canvas nativo, sin dependencias ni subida de archivos
+- ✅ **Secciones plegables** en la pantalla de paletas (paleta aleatoria, imagen, importar/exportar, contraste, roles, escalas, guardadas, componentes y comparador), todas cerradas por defecto; el constructor principal, la vista previa y el código quedan siempre visibles
 
 ### 🚀 Instalación Local
 
@@ -133,7 +134,7 @@ Los tests de navegador usan Playwright con Chromium: la primera vez ejecutá `np
 
 ### 🧪 Calidad
 
-- **567 tests** unitarios y de integración con Vitest y Testing Library.
+- **569 tests** unitarios y de integración con Vitest y Testing Library.
 - **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, formato por tramos, persistencia, compartir por URL, presets, paletas, roles semánticos, escalas tonales, generador aleatorio, intercambio de paletas, formatos de color, componentes de muestra y extracción desde imagen.
 - **25 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables, controles, historial de paleta, roles semánticos, escalas tonales, fijar y regenerar, matriz de contraste y descarga de la vista previa.
 - **TypeScript estricto** (`strict:true`) en el código de producción, con `noUnusedLocals` y `noUnusedParameters`; el typecheck valida solo `.ts/.tsx`.
