@@ -17,6 +17,8 @@ import type { Hsv } from '../types'
 
 interface Props {
   color: string
+  /** colores generados por la armonía; se marcan en el disco como guías */
+  coloresGenerados?: ReadonlyArray<string>
   /** recibe el color elegido en formato `#rrggbb` */
   onCambiarColor: (color: string) => void
 }
@@ -28,7 +30,11 @@ const HSV_POR_DEFECTO: Hsv = { h: 0, s: 1, v: 1 }
  * un control aparte, así que el disco siempre muestra los matices vivos.
  * Se puede elegir con puntero (click o arrastre) o con el teclado.
  */
-export const RuedaColor = ({ color, onCambiarColor }: Props) => {
+export const RuedaColor = ({
+  color,
+  coloresGenerados = [],
+  onCambiarColor,
+}: Props) => {
   const { t } = useContext(IdiomaContext)
   const arrastrando = useRef(false)
   // el texto del hex se edita libremente y se confirma al salir o con Enter:
@@ -53,6 +59,18 @@ export const RuedaColor = ({ color, onCambiarColor }: Props) => {
 
   const marcador = ruedaAPosicion(visible.h, visible.s, 100, 100)
   const matiz = Math.round(visible.h) % 360
+  const guias = coloresGenerados.flatMap((colorGenerado, indice) => {
+    const hsv = hexAHsv(colorGenerado)
+    if (!hsv) return []
+    const punto = ruedaAPosicion(hsv.h, hsv.s, 100, 100)
+    return [
+      {
+        clave: `${colorGenerado}-${indice}`,
+        color: colorGenerado,
+        ...punto,
+      },
+    ]
+  })
 
   // al elegir sobre el disco se conserva el brillo; si el color es negro, el
   // click en el disco enciende el matiz elegido a pleno brillo
@@ -166,6 +184,20 @@ export const RuedaColor = ({ color, onCambiarColor }: Props) => {
         onPointerUp={alSoltarPuntero}
         onPointerCancel={alSoltarPuntero}
       >
+        {guias.map((guia) => (
+          <span
+            key={guia.clave}
+            className='rueda-color-guia'
+            aria-hidden='true'
+            style={
+              {
+                left: `${guia.x}%`,
+                top: `${guia.y}%`,
+                backgroundColor: guia.color,
+              } satisfies CSSProperties
+            }
+          />
+        ))}
         <span
           className='rueda-color-marcador'
           aria-hidden='true'

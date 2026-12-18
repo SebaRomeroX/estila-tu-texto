@@ -227,4 +227,25 @@ describe('RuedaColor', () => {
     expect(screen.getByTestId('color-actual')).toHaveTextContent('#00ff00')
     expect(hex).toHaveValue('#00FF00')
   })
+
+  it('marca con guías sutiles la posición de los colores generados', () => {
+    const { container } = render(
+      <RuedaColor
+        color='#ff0000'
+        coloresGenerados={['#00ffff', '#00ff00', 'invalido']}
+        onCambiarColor={() => undefined}
+      />,
+    )
+
+    const guias = [...container.querySelectorAll('.rueda-color-guia')]
+    expect(guias).toHaveLength(2)
+    expect(guias[0]).toHaveAttribute('aria-hidden', 'true')
+
+    // cian (#00ffff): matiz 180° y saturación 100% → abajo del disco
+    expect(Number.parseFloat(guias[0].style.left)).toBeCloseTo(50)
+    expect(Number.parseFloat(guias[0].style.top)).toBeCloseTo(100)
+    // verde (#00ff00): matiz 120° y saturación 100% → derecha y abajo
+    expect(Number.parseFloat(guias[1].style.left)).toBeCloseTo(93.30127)
+    expect(Number.parseFloat(guias[1].style.top)).toBeCloseTo(75)
+  })
 })

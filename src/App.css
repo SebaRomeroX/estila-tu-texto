@@ -1192,6 +1192,21 @@ textarea:focus-visible {
   pointer-events: none;
 }
 
+/* guía discreta de cada color generado: punto más chico, semitransparente y
+   con menos contraste que el marcador principal */
+.rueda-color-guia {
+  position: absolute;
+  box-sizing: border-box;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.75;
+}
+
 /* brillo: negro a la izquierda, color puro actual a la derecha */
 .brillo-color {
   display: flex;

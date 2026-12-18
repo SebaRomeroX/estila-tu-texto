@@ -296,6 +296,11 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-17 — Guías discretas de colores generados en el disco.
+  Motivo: ubicar de un vistazo los matices y saturaciones de la armonía sin
+  competir con el marcador del color base. Son puntos más chicos,
+  semitransparentes y sin sombra fuerte, solo decorativos.
+
 2026-12-17 — Colores de la paleta en grid debajo del selector de armonía.
   Motivo: con la columna apilada, cada armonía con más colores estiraba la
   pantalla y desplazaba el disco y las secciones siguientes. La grid en la
@@ -359,6 +364,14 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-17 — Guías de los colores generados en el disco.
+  El disco muestra puntos pequeños y semitransparentes en la posición HSV de
+  cada color generado por la armonía, distintos del marcador principal (más
+  grande, opaco y con borde y sombra marcados). Se actualizan al cambiar de
+  armonía, de paso o los ajustes de saturación. Las guías son decorativas
+  (`aria-hidden`) y no interfieren con el puntero. Tests de componente en
+  verde.
 
 2026-12-17 — Tarjetas de color en grid adaptable.
   Las tarjetas se ubican debajo del selector de armonía, al lado del disco,

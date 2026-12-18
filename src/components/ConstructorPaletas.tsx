@@ -302,7 +302,11 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
         </button>
       </div>
       <div className='constructor-paletas'>
-        <RuedaColor color={color} onCambiarColor={cambiarColor} />
+        <RuedaColor
+          color={color}
+          coloresGenerados={generados}
+          onCambiarColor={cambiarColor}
+        />
         <div className='paleta-columna'>
           <div className='paleta-controles'>
             <label className='armonia-selector'>

@@ -68,6 +68,16 @@ describe('ConstructorPaletas', () => {
     expect(colorDe('Complementario')).toBe('#00FFFF')
   })
 
+  it('marca en el disco la posición de los colores generados', () => {
+    const { container } = renderConstructor()
+
+    expect(container.querySelectorAll('.rueda-color-guia')).toHaveLength(1)
+
+    elegirArmonia('triadico')
+
+    expect(container.querySelectorAll('.rueda-color-guia')).toHaveLength(2)
+  })
+
   it('actualiza ambos colores al elegir otro matiz', () => {
     renderConstructor()
     const rueda = screen.getByRole('slider', { name: 'Color base' })

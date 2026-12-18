@@ -104,7 +104,7 @@ Fácil de extender: ¿nuevo estilo? solo crea su input y añádelo al estado
 
 ### 🎨 **Constructor de Paletas**
 
-- ✅ **Disco de color HSV** con selección por puntero y teclado, y hex editable a mano
+- ✅ **Disco de color HSV** con selección por puntero y teclado, hex editable a mano y guías sutiles con la posición de los colores generados
 - ✅ **Armonías** complementaria, triádica, analógica, split-complementaria, tétrada y monocromática, con paso configurable y brillo y saturación por color
 - ✅ **Presets** (Clásico, Océano, Bosque, Atardecer, Monocromo) y reset
 - ✅ **Paletas propias** guardadas en este navegador, con aviso antes de reemplazar
@@ -134,7 +134,7 @@ Los tests de navegador usan Playwright con Chromium: la primera vez ejecutá `np
 
 ### 🧪 Calidad
 
-- **569 tests** unitarios y de integración con Vitest y Testing Library.
+- **571 tests** unitarios y de integración con Vitest y Testing Library.
 - **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, formato por tramos, persistencia, compartir por URL, presets, paletas, roles semánticos, escalas tonales, generador aleatorio, intercambio de paletas, formatos de color, componentes de muestra y extracción desde imagen.
 - **25 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables, controles, historial de paleta, roles semánticos, escalas tonales, fijar y regenerar, matriz de contraste y descarga de la vista previa.
 - **TypeScript estricto** (`strict:true`) en el código de producción, con `noUnusedLocals` y `noUnusedParameters`; el typecheck valida solo `.ts/.tsx`.
