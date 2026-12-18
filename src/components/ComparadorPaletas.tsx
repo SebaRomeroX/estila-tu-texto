@@ -43,7 +43,7 @@ export const ComparadorPaletas = () => {
     <SeccionPlegable
       id='comparador-paletas'
       titulo={t('Comparador A/B de paletas')}
-      className='comparador-paletas'
+      className='seccion comparador-paletas'
     >
       <p className='comparador-paletas-ayuda'>
         {t(

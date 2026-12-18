@@ -61,9 +61,10 @@ export const SeccionPlegable = ({
 }: SeccionPlegableProps) => {
   const [abierta, setAbierta] = useState(abiertaInicial)
   const Titulo = nivel === 2 ? 'h2' : 'h3'
+  const clases = ['seccion-plegable', className].filter(Boolean).join(' ')
 
   return (
-    <section className={className}>
+    <section className={clases}>
       <div className='seccion-plegable-encabezado'>
         <Titulo className='seccion-plegable-titulo'>
           <BotonPlegable

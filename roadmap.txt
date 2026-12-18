@@ -11,7 +11,7 @@ Este archivo es la memoria viva del proyecto. Acá viven:
 Regla de oro: si una decisión no está acá, todavía no es una decisión.
 Si algo cambia, se edita el archivo en el mismo commit que el cambio.
 
-Última actualización: 2026-12-17
+Última actualización: 2026-12-18
 Rama de trabajo: dev
 Versión pública: 0.1.0 (main)
 
@@ -129,7 +129,7 @@ Arquitectura:
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 503 tests de Vitest + 25 e2e de Playwright.
+  - 571 tests de Vitest + 25 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -296,6 +296,13 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-18 — Estilo único para las plegables de paletas.
+  Motivo: replicar el patrón visual y la densidad vertical de los grupos del
+  editor de texto (`grupo-inputs`/`grupo-toggle`) y evitar que cada sección
+  repita márgenes, padding y estilos de heading propios. Al colapsarse solo
+  queda el encabezado compacto; el contenido oculto no reserva alto y las
+  secciones de nivel pantalla mantienen el ancho alineado con `.seccion`.
+
 2026-12-17 — Guías discretas de colores generados en el disco.
   Motivo: ubicar de un vistazo los matices y saturaciones de la armonía sin
   competir con el marcador del color base. Son puntos más chicos,
@@ -364,6 +371,17 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-18 — Plegables de paletas con el estilo del editor de texto.
+  Las secciones plegables de paletas comparten ahora el lenguaje de los grupos
+  del editor: encabezado en mayúsculas de 0.9em, botón con la misma opacidad y
+  padding compacto, y un solo borde superior entre secciones en lugar de
+  margen y padding grandes repetidos. Se quitaron los estilos de heading
+  duplicados de cada sección y el contenido oculto ya no deja espacio extra;
+  las plegables de nivel pantalla (componentes de muestra y comparador A/B)
+  usan el padding horizontal de `.seccion` pero sin padding vertical, y el
+  comparador se alinea al mismo ancho que el resto de la pantalla. Tests de
+  componente, lib y e2e en verde.
 
 2026-12-17 — Guías de los colores generados en el disco.
   El disco muestra puntos pequeños y semitransparentes en la posición HSV de
