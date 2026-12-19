@@ -146,7 +146,7 @@ const Muestra = ({
             {formato.toUpperCase()}
           </button>
         ))}
-        <span className='sr-only' role='status' aria-live='polite'>
+        <span className='color-tarjeta-copia' role='status' aria-live='polite'>
           {copia.estado === 'ok'
             ? t('Color copiado')
             : copia.estado === 'error'

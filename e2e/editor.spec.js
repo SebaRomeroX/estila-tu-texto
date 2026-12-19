@@ -355,6 +355,32 @@ test('los presets, el hex y el historial actualizan la paleta', async ({
   await expect(salida.locator('pre')).toContainText('--color-base: #00FF00;')
 })
 
+test('copia los formatos de color de las tarjetas', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const casos = [
+    ['HEX', '#FF0000'],
+    ['RGB', 'rgb(255, 0, 0)'],
+    ['HSL', 'hsl(0, 100%, 50%)'],
+  ]
+
+  for (const [formato, valor] of casos) {
+    await page
+      .getByRole('button', { name: `Copiar ${formato} de Seleccionado` })
+      .click()
+
+    await expect(page.getByText('Color copiado')).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      valor,
+    )
+  }
+})
+
 test('los controles de paletas se agrupan como los del editor', async ({
   page,
 }) => {

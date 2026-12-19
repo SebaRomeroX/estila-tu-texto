@@ -1576,6 +1576,17 @@ textarea:focus-visible {
   background-color: var(--color-superficie-hover);
 }
 
+/* confirmación visible del copiado: no depende solo del lector de pantalla */
+.color-tarjeta-copia {
+  align-self: center;
+  font-size: 0.72em;
+  opacity: 0.8;
+}
+
+.color-tarjeta-copia:empty {
+  display: none;
+}
+
 /* roles semánticos: asignación de colores de la paleta a nombres de design system */
 .roles-paleta-ayuda {
   margin-bottom: 0.8em;

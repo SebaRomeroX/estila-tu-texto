@@ -436,6 +436,61 @@ describe('ConstructorPaletas', () => {
     expect(escribir).toHaveBeenCalledWith('hsl(0, 100%, 50%)')
   })
 
+  it('usa el fallback de copiado si no hay Clipboard API', async () => {
+    const portapapelesOriginal = navigator.clipboard
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    })
+    document.execCommand.mockReturnValue(true)
+
+    try {
+      renderConstructor()
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Copiar HEX de Seleccionado',
+        }),
+      )
+
+      await screen.findByText('Color copiado')
+      expect(document.execCommand).toHaveBeenCalledWith('copy')
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: portapapelesOriginal,
+        configurable: true,
+      })
+      document.execCommand.mockReset()
+    }
+  })
+
+  it('muestra el error de copiado en la tarjeta', async () => {
+    const portapapelesOriginal = navigator.clipboard
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    })
+    document.execCommand.mockReturnValue(false)
+
+    try {
+      renderConstructor()
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Copiar HEX de Seleccionado',
+        }),
+      )
+
+      await screen.findByText('Error al copiar el color')
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: portapapelesOriginal,
+        configurable: true,
+      })
+      document.execCommand.mockReset()
+    }
+  })
+
   it('fija un color generado y lo conserva al regenerar', () => {
     const azar = vi.spyOn(Math, 'random').mockReturnValue(0.5)
     renderConstructor()

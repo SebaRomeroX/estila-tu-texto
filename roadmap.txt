@@ -129,7 +129,7 @@ Arquitectura:
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 573 tests de Vitest + 26 e2e de Playwright.
+  - 575 tests de Vitest + 27 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -296,6 +296,13 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-18 — Copiado de colores con confirmación y fallback.
+  Motivo: los botones HEX/RGB/HSL copiaban sin feedback visible (el estado era
+  solo para lectores de pantalla) y dependían de Clipboard API; en contextos
+  sin ella el clic no hacía nada. La tarjeta muestra "Color copiado" o el
+  error, y `useCopiar` cae a un textarea temporal con `execCommand` cuando la
+  API no está disponible o falla.
+
 2026-12-18 — Controles de paletas agrupados como los del editor de texto.
   Motivo: la primera fila reúne presets, "Mis paletas" y reset, y la segunda
   deshacer, rehacer y guardar; así el guardado deja de estar escondido en una
@@ -376,6 +383,13 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-18 — Copiado visible y tolerante al portapapeles en las tarjetas.
+  Los botones HEX/RGB/HSL mantienen su valor y ahora muestran una confirmación
+  visible ("Color copiado") o el error. Si `navigator.clipboard` no existe o
+  rechaza la escritura, se usa un textarea temporal con `execCommand`; así el
+  clic funciona también fuera de contextos seguros. Tests de componente para
+  éxito, fallback y error, y e2e que lee el portapapeles real en Chromium.
 
 2026-12-18 — Controles de paletas agrupados como en el editor.
   La fila superior reúne el selector de presets, el botón Mis paletas con
