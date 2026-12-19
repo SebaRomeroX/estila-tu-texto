@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
@@ -18,7 +18,6 @@ import { IntercambioPaleta } from './IntercambioPaleta'
 import { PaletaAleatoria } from './PaletaAleatoria'
 import { PaletaDesdeImagen } from './PaletaDesdeImagen'
 import { RolesPaleta } from './RolesPaleta'
-import { SeccionPlegable } from './SeccionPlegable'
 import { useCopiar } from './useCopiar'
 import {
   ARMONIAS,
@@ -211,6 +210,8 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
   // cambiando con la paleta actual. Al escribir, su valor manda.
   const [nombreNuevo, setNombreNuevo] = useState<string | null>(null)
   const [mensaje, setMensaje] = useState('')
+  const [paletasAbiertas, setPaletasAbiertas] = useState(false)
+  const botonMisPaletas = useRef<HTMLButtonElement>(null)
 
   const { color, armonia } = paleta
   const paso = paleta.paso ?? PASO_ARMONIA_POR_DEFECTO
@@ -235,6 +236,31 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
   const reemplaza = paletas.some(
     ({ nombre }) => nombre.toLowerCase() === nombreLimpio.toLowerCase(),
   )
+
+  // el diálogo se cierra con Escape y devuelve el foco al botón que lo abrió
+  useEffect(() => {
+    if (!paletasAbiertas) return
+
+    function alPresionar(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return
+
+      setPaletasAbiertas(false)
+      botonMisPaletas.current?.focus()
+    }
+
+    window.addEventListener('keydown', alPresionar)
+    return () => window.removeEventListener('keydown', alPresionar)
+  }, [paletasAbiertas])
+
+  // si se borran todas las paletas guardadas, el diálogo deja de tener sentido
+  useEffect(() => {
+    if (paletas.length === 0) setPaletasAbiertas(false)
+  }, [paletas.length])
+
+  function cerrarPaletas() {
+    setPaletasAbiertas(false)
+    botonMisPaletas.current?.focus()
+  }
 
   function guardarPaleta(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -285,6 +311,17 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
             ))}
           </select>
         </label>
+        {paletas.length > 0 && (
+          <button
+            ref={botonMisPaletas}
+            type='button'
+            aria-haspopup='dialog'
+            onClick={() => setPaletasAbiertas(true)}
+          >
+            {t('Mis paletas')}{' '}
+            <span className='mis-temas-cuenta'>({paletas.length})</span>
+          </button>
+        )}
         <button
           type='button'
           className='temas-reset'
@@ -300,7 +337,55 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
         <button type='button' onClick={rehacer} disabled={!puedeRehacer}>
           <span aria-hidden='true'>↷</span> {t('Rehacer')}
         </button>
+
+        <form className='guardar-tema guardar-paleta' onSubmit={guardarPaleta}>
+          <label>
+            <span>{t('Guardar paleta actual')}</span>
+            <input
+              type='text'
+              value={valorNombre}
+              maxLength={64}
+              placeholder={t('Mi paleta')}
+              onChange={(e) => setNombreNuevo(e.target.value)}
+              onFocus={(e) => e.currentTarget.select()}
+              onClick={(e) => e.currentTarget.select()}
+            />
+          </label>
+          <button
+            type='submit'
+            className='guardar-tema-boton guardar-paleta-boton'
+            aria-label={t('Guardar paleta')}
+            title={t('Guardar paleta')}
+            disabled={!puedeGuardar}
+          >
+            <svg
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='1.8'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              aria-hidden='true'
+              focusable='false'
+            >
+              <path d='M5 3h11l3 3v15H5z' />
+              <path d='M8 3v6h8V3' />
+              <path d='M8 15h8v6H8z' />
+            </svg>
+          </button>
+          <span className='sr-only' role='status' aria-live='polite'>
+            {mensaje}
+          </span>
+        </form>
       </div>
+      {reemplaza && hayCambios && (
+        <p className='aviso-reemplazo' role='status'>
+          <span aria-hidden='true'>⚠ </span>
+          {t('Ya existe una paleta «{nombre}»; guardar la reemplaza.', {
+            nombre: nombreLimpio,
+          })}
+        </p>
+      )}
       <div className='constructor-paletas'>
         <RuedaColor
           color={color}
@@ -384,87 +469,71 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
 
       <EscalasTonales />
 
-      <SeccionPlegable
-        id='paletas-guardadas'
-        titulo={
-          <>
-            {t('Mis paletas')}
-            {paletas.length > 0 && (
-              <span className='mis-temas-cuenta'> ({paletas.length})</span>
-            )}
-          </>
-        }
-        className='paletas-guardadas'
-      >
-        <form className='guardar-tema guardar-paleta' onSubmit={guardarPaleta}>
-          <label>
-            <span>{t('Guardar paleta actual')}</span>
-            <input
-              type='text'
-              value={valorNombre}
-              maxLength={64}
-              placeholder={t('Mi paleta')}
-              onChange={(e) => setNombreNuevo(e.target.value)}
-              onFocus={(e) => e.currentTarget.select()}
-              onClick={(e) => e.currentTarget.select()}
-            />
-          </label>
-          <button
-            type='submit'
-            className='guardar-paleta-boton'
-            disabled={!puedeGuardar}
+      {paletasAbiertas && paletas.length > 0 && (
+        <div
+          className='dialogo-fondo'
+          role='presentation'
+          onClick={cerrarPaletas}
+        >
+          <div
+            className='dialogo'
+            role='dialog'
+            aria-modal='true'
+            aria-labelledby='titulo-mis-paletas'
+            onClick={(e) => e.stopPropagation()}
           >
-            {t('Guardar')}
-          </button>
-          <span className='sr-only' role='status' aria-live='polite'>
-            {mensaje}
-          </span>
-        </form>
-        {reemplaza && hayCambios && (
-          <p className='aviso-reemplazo' role='status'>
-            <span aria-hidden='true'>⚠ </span>
-            {t('Ya existe una paleta «{nombre}»; guardar la reemplaza.', {
-              nombre: nombreLimpio,
-            })}
-          </p>
-        )}
-        {paletas.length > 0 && (
-          <ul className='lista-paletas'>
-            {paletas.map((guardada) => (
-              <li key={guardada.nombre} className='paleta-guardada'>
-                <button
-                  type='button'
-                  className='paleta-aplicar'
-                  aria-pressed={
-                    coloresDePaleta(guardada).join('|') === firmaPaleta
-                  }
-                  onClick={() => aplicarPaleta(guardada)}
-                >
-                  <span className='paleta-muestras' aria-hidden='true'>
-                    {coloresDePaleta(guardada).map((muestra, indice) => (
-                      <span
-                        key={`${muestra}-${indice}`}
-                        style={{ backgroundColor: muestra }}
-                      />
-                    ))}
-                  </span>
-                  <span>{guardada.nombre}</span>
-                </button>
-                <button
-                  type='button'
-                  className='paleta-borrar'
-                  aria-label={t('Eliminar paleta {nombre}', {
-                    nombre: guardada.nombre,
-                  })}
-                  onClick={() => eliminarPaleta(guardada.nombre)}
-                >
-                  ✕
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </SeccionPlegable>
+            <div className='dialogo-header'>
+              <h3 id='titulo-mis-paletas'>{t('Mis paletas')}</h3>
+              <button
+                type='button'
+                className='dialogo-cerrar'
+                aria-label={t('Cerrar')}
+                onClick={cerrarPaletas}
+                autoFocus
+              >
+                ×
+              </button>
+            </div>
+            <div className='dialogo-temas'>
+              {paletas.map((guardada) => (
+                <span key={guardada.nombre} className='paleta-guardada'>
+                  <button
+                    type='button'
+                    className='paleta-aplicar'
+                    aria-pressed={
+                      coloresDePaleta(guardada).join('|') === firmaPaleta
+                    }
+                    onClick={() => {
+                      aplicarPaleta(guardada)
+                      cerrarPaletas()
+                    }}
+                  >
+                    <span className='paleta-muestras' aria-hidden='true'>
+                      {coloresDePaleta(guardada).map((muestra, indice) => (
+                        <span
+                          key={`${muestra}-${indice}`}
+                          style={{ backgroundColor: muestra }}
+                        />
+                      ))}
+                    </span>
+                    <span>{guardada.nombre}</span>
+                  </button>
+                  <button
+                    type='button'
+                    className='paleta-borrar'
+                    aria-label={t('Eliminar paleta {nombre}', {
+                      nombre: guardada.nombre,
+                    })}
+                    onClick={() => eliminarPaleta(guardada.nombre)}
+                  >
+                    ✕
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

@@ -338,10 +338,9 @@ test('los presets, el hex y el historial actualizan la paleta', async ({
 }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
-  await abrirSeccionPaleta(page, /^Mis paletas/)
 
   const salida = page.locator('article.salida-codigo')
-  const guardar = page.getByRole('button', { name: 'Guardar' })
+  const guardar = page.getByRole('button', { name: 'Guardar paleta' })
   await expect(guardar).toBeDisabled()
 
   await page.getByLabel('Paleta:').selectOption('oceano')
@@ -354,6 +353,56 @@ test('los presets, el hex y el historial actualizan la paleta', async ({
   await page.getByLabel('Color base hexadecimal').fill('#00FF00')
   await page.getByLabel('Color base hexadecimal').press('Enter')
   await expect(salida.locator('pre')).toContainText('--color-base: #00FF00;')
+})
+
+test('los controles de paletas se agrupan como los del editor', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const mismaFila = async (...locators) => {
+    const cajas = await Promise.all(locators.map((l) => l.boundingBox()))
+    for (const caja of cajas) expect(caja).not.toBeNull()
+    const centros = cajas.map((caja) => (caja ? caja.y + caja.height / 2 : 0))
+    for (const centro of centros) {
+      expect(Math.abs(centro - centros[0])).toBeLessThan(8)
+    }
+  }
+
+  await mismaFila(
+    page.getByLabel('Paleta:'),
+    page.getByRole('button', { name: 'Restablecer paleta' }),
+  )
+
+  await page.getByLabel('Armonía').selectOption('triadico')
+  await page.getByLabel('Guardar paleta actual').fill('Prueba')
+  await page.getByRole('button', { name: 'Guardar paleta' }).click()
+
+  const misPaletas = page.getByRole('button', { name: /^Mis paletas/ })
+  await expect(misPaletas).toBeVisible()
+  await mismaFila(
+    page.getByLabel('Paleta:'),
+    misPaletas,
+    page.getByRole('button', { name: 'Restablecer paleta' }),
+  )
+  await mismaFila(
+    page.getByRole('button', { name: 'Deshacer' }),
+    page.getByRole('button', { name: 'Rehacer' }),
+    page.getByLabel('Guardar paleta actual'),
+    page.getByRole('button', { name: 'Guardar paleta' }),
+  )
+
+  await misPaletas.click()
+  const dialogo = page.getByRole('dialog', { name: 'Mis paletas' })
+  await expect(dialogo).toBeVisible()
+  await expect(
+    dialogo.getByRole('button', { name: 'Prueba', exact: true }),
+  ).toBeVisible()
+
+  await page.keyboard.press('Escape')
+  await expect(dialogo).toBeHidden()
+  await expect(misPaletas).toBeFocused()
 })
 
 test('la matriz avisa los pares que no alcanzan AA', async ({ page }) => {

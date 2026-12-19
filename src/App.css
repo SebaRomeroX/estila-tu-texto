@@ -1760,17 +1760,17 @@ textarea:focus-visible {
   color: #e0b45c;
 }
 
-.lista-paletas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5em;
-  margin-top: 1em;
-  list-style: none;
-}
-
 .paleta-guardada {
   display: inline-flex;
   max-width: 100%;
+}
+
+.dialogo-temas .paleta-guardada {
+  max-width: 100%;
+}
+
+.dialogo-temas .paleta-aplicar {
+  overflow-wrap: anywhere;
 }
 
 .paleta-aplicar {

@@ -48,6 +48,7 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   '{valor}°': '{valor}°',
   'Mis paletas': 'My palettes',
   'Guardar paleta actual': 'Save current palette',
+  'Guardar paleta': 'Save palette',
   'Ya existe una paleta «{nombre}»; guardar la reemplaza.':
     'A palette "{nombre}" already exists; saving will replace it.',
   'Mi paleta': 'My palette',
