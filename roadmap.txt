@@ -129,7 +129,7 @@ Arquitectura:
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 575 tests de Vitest + 27 e2e de Playwright.
+  - 575 tests de Vitest + 28 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -296,6 +296,12 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-18 — Selects de filtros de paleta aleatoria con el estilo común.
+  Motivo: los selects de filtro de armonía y contraste mínimo no estaban en
+  la regla compartida de controles de `App.css`, así que conservaban la
+  apariencia nativa. Ahora comparten tipografía, alto, borde, radio y fondo
+  con el resto, sin estilos ad hoc.
+
 2026-12-18 — Copiado de colores con confirmación y fallback.
   Motivo: los botones HEX/RGB/HSL copiaban sin feedback visible (el estado era
   solo para lectores de pantalla) y dependían de Clipboard API; en contextos
@@ -383,6 +389,11 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-18 — Los selects de paleta aleatoria usan el control común.
+  Los filtros de armonía y contraste mínimo quedaron fuera del selector
+  compartido de inputs y selects; se sumaron a esa regla para mantener el
+  mismo aspecto que el resto de la app. Test e2e de estilos computados.
 
 2026-12-18 — Copiado visible y tolerante al portapapeles en las tarjetas.
   Los botones HEX/RGB/HSL mantienen su valor y ahora muestran una confirmación

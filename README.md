@@ -136,7 +136,7 @@ Los tests de navegador usan Playwright con Chromium: la primera vez ejecutá `np
 
 - **575 tests** unitarios y de integración con Vitest y Testing Library.
 - **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, formato por tramos, persistencia, compartir por URL, presets, paletas, roles semánticos, escalas tonales, generador aleatorio, intercambio de paletas, formatos de color, componentes de muestra y extracción desde imagen.
-- **27 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables, controles, agrupación de paletas, copiado de formatos de color, historial de paleta, roles semánticos, escalas tonales, fijar y regenerar, matriz de contraste y descarga de la vista previa.
+- **28 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables, controles, agrupación de paletas, copiado de formatos de color, estilo de filtros de paleta aleatoria, historial de paleta, roles semánticos, escalas tonales, fijar y regenerar, matriz de contraste y descarga de la vista previa.
 - **TypeScript estricto** (`strict:true`) en el código de producción, con `noUnusedLocals` y `noUnusedParameters`; el typecheck valida solo `.ts/.tsx`.
 - **Build con code splitting:** React en un chunk cacheable y el snippet/resaltado en un chunk diferido.
 - **CI** con formato, lint, typecheck, cobertura, build y e2e en cada push.

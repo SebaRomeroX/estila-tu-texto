@@ -381,6 +381,27 @@ test('copia los formatos de color de las tarjetas', async ({
   }
 })
 
+test('los filtros de paleta aleatoria comparten el estilo de controles', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Paleta aleatoria')
+
+  const controles = [
+    page.getByLabel('Filtro de paleta'),
+    page.getByLabel('Contraste mínimo'),
+  ]
+
+  for (const control of controles) {
+    await expect(control).toHaveCSS('font-size', '16px')
+    await expect(control).toHaveCSS('height', '32px')
+    await expect(control).toHaveCSS('border-radius', '8px')
+    await expect(control).toHaveCSS('border-style', 'solid')
+    await expect(control).toHaveCSS('background-color', 'rgb(29, 29, 29)')
+  }
+})
+
 test('los controles de paletas se agrupan como los del editor', async ({
   page,
 }) => {
