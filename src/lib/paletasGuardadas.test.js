@@ -188,6 +188,24 @@ describe('cargarPaletas', () => {
           paso: 2,
         },
         {
+          nombre: 'Paso alto',
+          color: '#ff0000',
+          armonia: 'analogico',
+          paso: 90,
+        },
+        {
+          nombre: 'Split bajo',
+          color: '#ff0000',
+          armonia: 'split',
+          paso: 1,
+        },
+        {
+          nombre: 'Split alto',
+          color: '#ff0000',
+          armonia: 'split',
+          paso: 90,
+        },
+        {
           nombre: 'Paso raro',
           color: '#ff0000',
           armonia: 'analogico',
@@ -213,7 +231,25 @@ describe('cargarPaletas', () => {
         nombre: 'Paso bajo',
         color: '#ff0000',
         armonia: 'analogico',
+        paso: 10,
+      },
+      {
+        nombre: 'Paso alto',
+        color: '#ff0000',
+        armonia: 'analogico',
+        paso: 60,
+      },
+      {
+        nombre: 'Split bajo',
+        color: '#ff0000',
+        armonia: 'split',
         paso: 5,
+      },
+      {
+        nombre: 'Split alto',
+        color: '#ff0000',
+        armonia: 'split',
+        paso: 50,
       },
       { nombre: 'Paso raro', color: '#ff0000', armonia: 'analogico' },
       {
@@ -565,6 +601,21 @@ describe('cargarPaletaActual', () => {
       color: '#00aaff',
       armonia: 'split',
       paso: 50,
+    })
+
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({
+        color: '#0af',
+        armonia: 'analogico',
+        paso: 75,
+      }),
+    )
+
+    expect(cargarPaletaActual()).toEqual({
+      color: '#00aaff',
+      armonia: 'analogico',
+      paso: 60,
     })
 
     localStorage.setItem(

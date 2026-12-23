@@ -296,6 +296,13 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-23 — Rangos de paso por armonía.
+  Motivo: la analógica necesita un paso más amplio para separar sus cuatro
+  vecinos y conserva 10°–60°, mientras split-complementaria usa 5°–50° para
+  ajustes más finos alrededor del complementario. El slider, la generación
+  de colores y el saneado de borradores, paletas y enlaces usan el rango de
+  la armonía; al cambiar de armonía el paso heredado se ajusta al nuevo rango.
+
 2026-12-23 — Paso de armonía de 5° a 50° y split junto a complementaria.
   Motivo: el paso de 10°–60° limitaba pasos finos y permitía separaciones
   demasiado amplias; ahora el rango es 5°–50° y el sanea de borradores y
@@ -403,6 +410,13 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-23 — Paso configurable con rango según la armonía.
+  La analógica conserva 10°–60° y split-complementaria queda en 5°–50°.
+  `rangoPaso` y `normalizarPaso` reciben la armonía; el slider muestra los
+  límites correspondientes y el saneado de borradores, paletas guardadas y
+  enlaces aplica el rango activo. Al cambiar de armonía configurable, el paso
+  heredado se recorta al nuevo rango. Tests de lib y componente actualizados.
 
 2026-12-23 — Paso de armonía 5°–50° y split debajo de complementaria.
   El rango del paso configurable pasa de 10°–60° a 5°–50° en la lógica, el

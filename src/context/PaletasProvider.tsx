@@ -158,7 +158,14 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
     cambiarPaleta(null, (prev) => ({
       color: prev.color,
       armonia,
-      ...(prev.paso ? { paso: prev.paso } : {}),
+      ...(prev.paso
+        ? {
+            paso:
+              armonia === 'analogico' || armonia === 'split'
+                ? normalizarPaso(prev.paso, armonia)
+                : prev.paso,
+          }
+        : {}),
       ...(prev.roles ? { roles: { ...prev.roles } } : {}),
       ...(typeof prev.fijados?.[0] === 'string'
         ? { fijados: [prev.fijados[0]] }
@@ -171,7 +178,7 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
     // liberan (igual que al cambiar de armonía), pero el del base se conserva
     cambiarPaleta('paso', (prev) => ({
       ...prev,
-      paso: normalizarPaso(paso),
+      paso: normalizarPaso(paso, prev.armonia),
       ...(typeof prev.fijados?.[0] === 'string'
         ? { fijados: [prev.fijados[0]] }
         : { fijados: undefined }),

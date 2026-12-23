@@ -3,12 +3,11 @@ import type { FormEvent } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
 import {
-  PASO_ARMONIA_MAXIMO,
-  PASO_ARMONIA_MINIMO,
   PASO_ARMONIA_POR_DEFECTO,
   coloresArmonia,
   hexAHsv,
   hsvAHex,
+  rangoPaso,
 } from '../lib/color'
 import { coloresDePaleta } from '../lib/coloresPaleta'
 import { FORMATOS_COLOR, formatearColor } from '../lib/formatosColor'
@@ -215,6 +214,7 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
 
   const { color, armonia } = paleta
   const paso = paleta.paso ?? PASO_ARMONIA_POR_DEFECTO
+  const { minimo: pasoMinimo, maximo: pasoMaximo } = rangoPaso(armonia)
   const pasoConfigurable = armonia === 'analogico' || armonia === 'split'
   const activo = presetPaletaActivo(paleta)
   const coloresPaleta = coloresDePaleta(paleta)
@@ -412,8 +412,8 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
                 <span>{t('Paso de armonía')}</span>
                 <input
                   type='range'
-                  min={PASO_ARMONIA_MINIMO}
-                  max={PASO_ARMONIA_MAXIMO}
+                  min={pasoMinimo}
+                  max={pasoMaximo}
                   step={5}
                   value={paso}
                   aria-label={t('Paso de armonía')}

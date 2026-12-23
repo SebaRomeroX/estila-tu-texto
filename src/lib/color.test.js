@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  PASO_ARMONIA_MAXIMO,
-  PASO_ARMONIA_MINIMO,
   coloresArmonia,
   hexAHsv,
   hsvAHex,
   normalizarHex,
   normalizarPaso,
   posicionARueda,
+  rangoPaso,
   ruedaAPosicion,
 } from './color'
 
@@ -120,10 +119,10 @@ describe('coloresArmonia', () => {
       '#80ff00',
     ])
     expect(coloresArmonia('#ff0000', 'analogico', 120)).toEqual([
-      '#5500ff',
-      '#ff00d4',
-      '#ffd500',
-      '#55ff00',
+      '#0000ff',
+      '#ff00ff',
+      '#ffff00',
+      '#00ff00',
     ])
   })
 
@@ -179,12 +178,21 @@ describe('coloresArmonia', () => {
   })
 })
 
+describe('rangoPaso', () => {
+  it('da 10°–60° a la analógica y 5°–50° a la split', () => {
+    expect(rangoPaso('analogico')).toEqual({ minimo: 10, maximo: 60 })
+    expect(rangoPaso('split')).toEqual({ minimo: 5, maximo: 50 })
+  })
+})
+
 describe('normalizarPaso', () => {
-  it('redondea y recorta el paso al rango permitido', () => {
-    expect(normalizarPaso(30)).toBe(30)
-    expect(normalizarPaso(27.6)).toBe(28)
-    expect(normalizarPaso(1)).toBe(PASO_ARMONIA_MINIMO)
-    expect(normalizarPaso(999)).toBe(PASO_ARMONIA_MAXIMO)
+  it('redondea y recorta el paso al rango de su armonía', () => {
+    expect(normalizarPaso(30, 'analogico')).toBe(30)
+    expect(normalizarPaso(27.6, 'analogico')).toBe(28)
+    expect(normalizarPaso(1, 'analogico')).toBe(10)
+    expect(normalizarPaso(999, 'analogico')).toBe(60)
+    expect(normalizarPaso(1, 'split')).toBe(5)
+    expect(normalizarPaso(999, 'split')).toBe(50)
   })
 })
 

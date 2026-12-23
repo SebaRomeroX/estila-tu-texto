@@ -140,15 +140,28 @@ export function posicionARueda(
 
 /** Paso por defecto entre colores de las armonías configurables, en grados. */
 export const PASO_ARMONIA_POR_DEFECTO = 30
-export const PASO_ARMONIA_MINIMO = 5
-export const PASO_ARMONIA_MAXIMO = 50
+
+export interface RangoPaso {
+  minimo: number
+  maximo: number
+}
+
+/**
+ * Rango permitido del paso según la armonía: la analógica necesita pasos más
+ * amplios para separar sus cuatro vecinos (10°–60°) y la split-complementaria
+ * permite ajustes más finos alrededor del complementario (5°–50°).
+ */
+export function rangoPaso(armonia: Armonia): RangoPaso {
+  return armonia === 'analogico'
+    ? { minimo: 10, maximo: 60 }
+    : { minimo: 5, maximo: 50 }
+}
 
 /** Recorta y redondea el paso de una armonía al rango permitido. */
-export function normalizarPaso(paso: number): number {
-  return Math.min(
-    PASO_ARMONIA_MAXIMO,
-    Math.max(PASO_ARMONIA_MINIMO, Math.round(paso)),
-  )
+export function normalizarPaso(paso: number, armonia: Armonia): number {
+  const { minimo, maximo } = rangoPaso(armonia)
+
+  return Math.min(maximo, Math.max(minimo, Math.round(paso)))
 }
 
 /**
@@ -213,7 +226,7 @@ export function coloresArmonia(
 
   if (armonia === 'monocromatica') return coloresMonocromaticos(hsv)
 
-  return desplazamientos(armonia, normalizarPaso(paso)).map((grados) =>
+  return desplazamientos(armonia, normalizarPaso(paso, armonia)).map((grados) =>
     hsvAHex({ ...hsv, h: hsv.h + grados }),
   )
 }

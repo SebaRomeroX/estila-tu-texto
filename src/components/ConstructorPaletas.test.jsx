@@ -130,8 +130,8 @@ describe('ConstructorPaletas', () => {
     elegirArmonia('analogico')
 
     const paso = screen.getByLabelText('Paso de armonía')
-    expect(paso).toHaveAttribute('min', '5')
-    expect(paso).toHaveAttribute('max', '50')
+    expect(paso).toHaveAttribute('min', '10')
+    expect(paso).toHaveAttribute('max', '60')
     fireEvent.change(paso, { target: { value: '45' } })
 
     expect(colorDe('Analógico 1')).toBe('#8000FF')
@@ -143,6 +143,24 @@ describe('ConstructorPaletas', () => {
     // el paso no se muestra en armonías de matiz fijo
     elegirArmonia('triadico')
     expect(screen.queryByLabelText('Paso de armonía')).toBeNull()
+  })
+
+  it('usa el rango de paso de split y lo ajusta al cambiar de armonía', () => {
+    renderConstructor()
+    elegirArmonia('split')
+
+    let paso = screen.getByLabelText('Paso de armonía')
+    expect(paso).toHaveAttribute('min', '5')
+    expect(paso).toHaveAttribute('max', '50')
+
+    fireEvent.change(paso, { target: { value: '5' } })
+    expect(paso).toHaveValue('5')
+
+    elegirArmonia('analogico')
+    paso = screen.getByLabelText('Paso de armonía')
+    expect(paso).toHaveAttribute('min', '10')
+    expect(paso).toHaveAttribute('max', '60')
+    expect(paso).toHaveValue('10')
   })
 
   it('ajusta el brillo de cada color generado por separado', () => {
