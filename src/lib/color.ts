@@ -140,8 +140,8 @@ export function posicionARueda(
 
 /** Paso por defecto entre colores de las armonías configurables, en grados. */
 export const PASO_ARMONIA_POR_DEFECTO = 30
-export const PASO_ARMONIA_MINIMO = 10
-export const PASO_ARMONIA_MAXIMO = 60
+export const PASO_ARMONIA_MINIMO = 5
+export const PASO_ARMONIA_MAXIMO = 50
 
 /** Recorta y redondea el paso de una armonía al rango permitido. */
 export function normalizarPaso(paso: number): number {

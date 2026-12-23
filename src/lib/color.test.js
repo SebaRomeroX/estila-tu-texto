@@ -120,10 +120,10 @@ describe('coloresArmonia', () => {
       '#80ff00',
     ])
     expect(coloresArmonia('#ff0000', 'analogico', 120)).toEqual([
-      '#0000ff',
-      '#ff00ff',
-      '#ffff00',
-      '#00ff00',
+      '#5500ff',
+      '#ff00d4',
+      '#ffd500',
+      '#55ff00',
     ])
   })
 

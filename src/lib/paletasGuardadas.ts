@@ -20,9 +20,9 @@ export const MAX_PALETAS = 50
 
 export const ARMONIAS: ReadonlyArray<Armonia> = [
   'complementario',
+  'split',
   'triadico',
   'analogico',
-  'split',
   'tetrada',
   'monocromatica',
 ]

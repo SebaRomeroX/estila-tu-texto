@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CLAVE_PALETA_ACTUAL, CLAVE_PALETAS } from './persistencia'
 import {
+  ARMONIAS,
   MAX_PALETAS,
   agregarPaleta,
   cargarPaletaActual,
@@ -19,6 +20,14 @@ const PALETA = {
 beforeEach(() => {
   localStorage.clear()
   vi.restoreAllMocks()
+})
+
+describe('ARMONIAS', () => {
+  it('ubica split-complementaria debajo de complementaria', () => {
+    expect(ARMONIAS.indexOf('split')).toBe(
+      ARMONIAS.indexOf('complementario') + 1,
+    )
+  })
 })
 
 describe('cargarPaletas', () => {
@@ -204,7 +213,7 @@ describe('cargarPaletas', () => {
         nombre: 'Paso bajo',
         color: '#ff0000',
         armonia: 'analogico',
-        paso: 10,
+        paso: 5,
       },
       { nombre: 'Paso raro', color: '#ff0000', armonia: 'analogico' },
       {
@@ -555,7 +564,7 @@ describe('cargarPaletaActual', () => {
     expect(cargarPaletaActual()).toEqual({
       color: '#00aaff',
       armonia: 'split',
-      paso: 60,
+      paso: 50,
     })
 
     localStorage.setItem(

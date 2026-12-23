@@ -130,6 +130,8 @@ describe('ConstructorPaletas', () => {
     elegirArmonia('analogico')
 
     const paso = screen.getByLabelText('Paso de armonía')
+    expect(paso).toHaveAttribute('min', '5')
+    expect(paso).toHaveAttribute('max', '50')
     fireEvent.change(paso, { target: { value: '45' } })
 
     expect(colorDe('Analógico 1')).toBe('#8000FF')

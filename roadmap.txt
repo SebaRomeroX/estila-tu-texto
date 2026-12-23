@@ -11,7 +11,7 @@ Este archivo es la memoria viva del proyecto. Acá viven:
 Regla de oro: si una decisión no está acá, todavía no es una decisión.
 Si algo cambia, se edita el archivo en el mismo commit que el cambio.
 
-Última actualización: 2026-12-22
+Última actualización: 2026-12-23
 Rama de trabajo: dev
 Versión pública: 0.1.0 (main)
 
@@ -296,6 +296,12 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-23 — Paso de armonía de 5° a 50° y split junto a complementaria.
+  Motivo: el paso de 10°–60° limitaba pasos finos y permitía separaciones
+  demasiado amplias; ahora el rango es 5°–50° y el sanea de borradores y
+  paletas recorta a ese rango. En el selector de armonía, split-complementaria
+  queda justo debajo de complementaria por ser su variante directa.
+
 2026-12-22 — Presets de paleta con nombres abstractos de color.
   Motivo: las paletas curadas se inspiran en combinaciones de color
   reconocibles de marcas populares, pero la interfaz muestra nombres propios
@@ -397,6 +403,12 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-23 — Paso de armonía 5°–50° y split debajo de complementaria.
+  El rango del paso configurable pasa de 10°–60° a 5°–50° en la lógica, el
+  control y el saneado de paletas guardadas y borrador. Split-complementaria
+  se mueve al segundo lugar del selector de armonía. Tests de lib y
+  componente actualizados.
 
 2026-12-22 — Siete presets de paleta inspirados en marcas reconocibles.
   Se reemplazaron los cinco presets anteriores por siete paletas curadas
