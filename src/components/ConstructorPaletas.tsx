@@ -9,7 +9,7 @@ import {
   hsvAHex,
   rangoPaso,
 } from '../lib/color'
-import { coloresDePaleta, totalColoresArmonia } from '../lib/coloresPaleta'
+import { coloresDePaleta } from '../lib/coloresPaleta'
 import { FORMATOS_COLOR, formatearColor } from '../lib/formatosColor'
 import { ContrastePaleta } from './ContrastePaleta'
 import { EscalasTonales } from './EscalasTonales'
@@ -220,9 +220,8 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
   const coloresPaleta = coloresDePaleta(paleta)
   const generados = coloresPaleta.slice(1)
   const generadosPuros = coloresArmonia(color, armonia, paso)
-  const totalArmonia = totalColoresArmonia(paleta)
   const esFijado = (indice: number) =>
-    indice >= totalArmonia || typeof paleta.fijados?.[indice] === 'string'
+    typeof paleta.fijados?.[indice] === 'string'
   const firmaPaleta = coloresPaleta.join('|')
   const nombreArmonia = t(NOMBRES_ARMONIA[armonia])
   const numeroPaleta = paletas.length + 1
@@ -432,36 +431,28 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
               fijado={esFijado(0)}
               alAlternarFijado={() => alternarFijado(0)}
             />
-            {generados.map((generado, indice) => {
-              const posicion = indice + 1
-              const esExtra = posicion >= totalArmonia
-              const etiqueta = esExtra
-                ? t('Color fijado {numero}', {
-                    numero: posicion - totalArmonia + 1,
-                  })
-                : generadosPuros.length > 1
-                  ? `${nombreArmonia} ${indice + 1}`
-                  : nombreArmonia
-
-              return (
-                <Muestra
-                  // clave estable: si incluyera el color, cada cambio de brillo
-                  // remontaría el input y se cortaría el arrastre
-                  key={`${armonia}-${indice}`}
-                  etiqueta={etiqueta}
-                  color={generado}
-                  colorPuro={generadosPuros[indice]}
-                  fijado={esFijado(posicion)}
-                  alAlternarFijado={() => alternarFijado(posicion)}
-                  alCambiarBrillo={(brillo) =>
-                    cambiarBrilloGenerado(indice, brillo)
-                  }
-                  alCambiarSaturacion={(saturacion) =>
-                    cambiarSaturacionGenerado(indice, saturacion)
-                  }
-                />
-              )
-            })}
+            {generados.map((generado, indice) => (
+              <Muestra
+                // clave estable: si incluyera el color, cada cambio de brillo
+                // remontaría el input y se cortaría el arrastre
+                key={`${armonia}-${indice}`}
+                etiqueta={
+                  generados.length > 1
+                    ? `${nombreArmonia} ${indice + 1}`
+                    : nombreArmonia
+                }
+                color={generado}
+                colorPuro={generadosPuros[indice]}
+                fijado={esFijado(indice + 1)}
+                alAlternarFijado={() => alternarFijado(indice + 1)}
+                alCambiarBrillo={(brillo) =>
+                  cambiarBrilloGenerado(indice, brillo)
+                }
+                alCambiarSaturacion={(saturacion) =>
+                  cambiarSaturacionGenerado(indice, saturacion)
+                }
+              />
+            ))}
           </div>
         </div>
       </div>

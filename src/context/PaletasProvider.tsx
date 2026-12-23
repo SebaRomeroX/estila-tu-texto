@@ -2,12 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { PaletasContext } from './paletasContext'
 import { hexAHsv, hsvAHex, normalizarPaso } from '../lib/color'
-import {
-  coloresDePaleta,
-  coloresDisponibles,
-  indiceFijadoEnPaleta,
-  totalColoresArmonia,
-} from '../lib/coloresPaleta'
+import { coloresDePaleta, coloresDisponibles } from '../lib/coloresPaleta'
 import { decodificarPaleta } from '../lib/compartir'
 import { regenerarPaleta } from '../lib/paletasAleatorias'
 import { EVENTO_DATOS_BORRADOS } from '../lib/persistencia'
@@ -208,13 +203,13 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
 
     cambiarPaleta(`${clave}-${indice}`, (prev) => {
       const posicion = indice + 1
-      const indiceFijado = indiceFijadoEnPaleta(prev, posicion)
-      if (indiceFijado !== null) {
-        // un fijado (incluidos los extras) conserva su hex; el ajuste lo actualiza
-        const hsv = hexAHsv(prev.fijados?.[indiceFijado] ?? '')
+      const fijado = prev.fijados?.[posicion]
+      if (typeof fijado === 'string') {
+        // un generado fijado conserva su hex; el ajuste manual lo actualiza
+        const hsv = hexAHsv(fijado)
         if (hsv) {
           const fijados = [...(prev.fijados ?? [])]
-          fijados[indiceFijado] = hsvAHex({ ...hsv, [propiedad]: acotado })
+          fijados[posicion] = hsvAHex({ ...hsv, [propiedad]: acotado })
           return { ...prev, fijados }
         }
       }
@@ -239,17 +234,9 @@ export function PaletasProvider({ children }: ParametrosPaletasProvider) {
       const colores = coloresDePaleta(prev)
       if (indice < 0 || indice >= colores.length) return prev
 
-      const totalArmonia = totalColoresArmonia(prev)
-      const fijados = colores.map((color, posicion) => {
-        if (posicion >= totalArmonia) return color
-        const actual = prev.fijados?.[posicion]
-        return typeof actual === 'string' ? actual : null
-      })
-
-      if (indice >= totalArmonia) {
-        // los extras solo existen mientras están fijados: destrabarlos los quita
-        fijados.splice(indice, 1)
-      } else if (typeof fijados[indice] === 'string') {
+      const fijados = [...(prev.fijados ?? [])]
+      while (fijados.length < colores.length) fijados.push(null)
+      if (typeof fijados[indice] === 'string') {
         fijados[indice] = null
       } else {
         fijados[indice] = indice === 0 ? prev.color : colores[indice]

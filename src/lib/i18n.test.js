@@ -32,9 +32,6 @@ describe('traducir', () => {
     expect(traducir('en', 'Complementario monocromático')).toBe(
       'Monochromatic complement',
     )
-    expect(traducir('en', 'Color fijado {numero}', { numero: 2 })).toBe(
-      'Pinned color 2',
-    )
   })
 
   it('si falta una clave en inglés conserva el español', () => {

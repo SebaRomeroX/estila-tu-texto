@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CONTRASTES_MINIMOS,
+  armoniasCompatibles,
   generarPaletaAleatoria,
   regenerarPaleta,
 } from './paletasAleatorias'
@@ -28,6 +29,61 @@ function contrasteConBase(colores) {
 describe('CONTRASTES_MINIMOS', () => {
   it('ofrece las opciones de ratio de la interfaz', () => {
     expect(CONTRASTES_MINIMOS).toEqual([1, 3, 4.5, 7])
+  })
+})
+
+describe('armoniasCompatibles', () => {
+  const ARMONIAS = [
+    'complementario',
+    'split',
+    'triadico',
+    'analogico',
+    'tetrada',
+    'monocromatica',
+    'complementario-monocromatico',
+  ]
+
+  it('ofrece todas las armonías sin fijados o con solo el base', () => {
+    expect(armoniasCompatibles(undefined)).toEqual(ARMONIAS)
+    expect(armoniasCompatibles([])).toEqual(ARMONIAS)
+    expect(armoniasCompatibles(['#ff0000'])).toEqual(ARMONIAS)
+  })
+
+  it('descarta las armonías más cortas que la última posición fijada', () => {
+    expect(armoniasCompatibles(['#ff0000', '#00ff00', '#0000ff'])).toEqual([
+      'split',
+      'triadico',
+      'analogico',
+      'tetrada',
+      'monocromatica',
+      'complementario-monocromatico',
+    ])
+    expect(
+      armoniasCompatibles(['#ff0000', null, '#00ff00', '#0000ff']),
+    ).toEqual([
+      'analogico',
+      'tetrada',
+      'monocromatica',
+      'complementario-monocromatico',
+    ])
+    expect(armoniasCompatibles([null, null, null, null, '#00ff00'])).toEqual([
+      'analogico',
+      'monocromatica',
+    ])
+  })
+
+  it('limita los fijados sobrantes al máximo de colores de una paleta', () => {
+    expect(
+      armoniasCompatibles([
+        '#111111',
+        '#222222',
+        '#333333',
+        '#444444',
+        '#555555',
+        '#666666',
+        '#777777',
+      ]),
+    ).toEqual(['analogico', 'monocromatica'])
   })
 })
 
@@ -188,36 +244,51 @@ describe('regenerarPaleta', () => {
     expect(nueva.fijados?.[2]).toBe('#123456')
   })
 
-  it('libera colores fuera de rango al cambiar a una armonía más corta', () => {
+  it('evita una armonía más corta que no da lugar a todos los fijados', () => {
+    const fijados = ['#ff0000', '#00ff00', '#0000ff']
     const nueva = regenerarPaleta(
       {
         color: '#ff0000',
         armonia: 'analogico',
-        fijados: ['#ff0000', null, null, null, '#00ff00'],
+        fijados,
       },
       { armonia: 'complementario', contrasteMinimo: 1 },
-      azarCiclico([0.5, 0.5, 0.5, 0.5, 0.5, 0.5]),
+      azarCiclico([0, 0.5, 0.5, 0.5, 0.5, 0.5]),
     )
 
-    expect(nueva.fijados).toEqual(['#ff0000', null, '#00ff00'])
-    expect(coloresDePaleta(nueva)).toHaveLength(3)
-    expect(coloresDePaleta(nueva)).toContain('#00ff00')
+    expect(nueva.armonia).toBe('split')
+    expect(nueva.fijados).toEqual(fijados)
+    expect(coloresDePaleta(nueva)).toEqual(fijados)
   })
 
-  it('conserva todos los colores fijados al regenerar a una armonía más corta', () => {
+  it('mantiene una armonía filtrada que sí da lugar a los fijados', () => {
     const nueva = regenerarPaleta(
       {
         color: '#ff0000',
         armonia: 'analogico',
-        fijados: ['#ff0000', '#00ff00', '#0000ff'],
+        fijados: ['#ff0000', null, '#00ff00'],
       },
-      { armonia: 'complementario', contrasteMinimo: 1 },
+      { armonia: 'triadico', contrasteMinimo: 1 },
       azarCiclico([0.5, 0.5, 0.5, 0.5, 0.5, 0.5]),
     )
 
-    expect(nueva.armonia).toBe('complementario')
-    expect(nueva.fijados).toEqual(['#ff0000', '#00ff00', '#0000ff'])
-    expect(coloresDePaleta(nueva)).toEqual(['#ff0000', '#00ff00', '#0000ff'])
+    expect(nueva.armonia).toBe('triadico')
+    expect(nueva.fijados).toEqual(['#ff0000', null, '#00ff00'])
+    expect(coloresDePaleta(nueva)).toHaveLength(3)
+    expect(coloresDePaleta(nueva)[2]).toBe('#00ff00')
+  })
+
+  it('al sortear todas solo elige armonías que conservan los fijados', () => {
+    const fijados = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff']
+    const nueva = regenerarPaleta(
+      { color: '#ff0000', armonia: 'analogico', fijados },
+      { armonia: 'todas', contrasteMinimo: 1 },
+      azarCiclico([0.99, 0.5, 0.5, 0.5, 0.5, 0.5]),
+    )
+
+    expect(['analogico', 'monocromatica']).toContain(nueva.armonia)
+    expect(nueva.fijados).toEqual(fijados)
+    expect(coloresDePaleta(nueva)).toEqual(fijados)
   })
 
   it('descarta fijados vacíos y acepta paletas sin fijados', () => {

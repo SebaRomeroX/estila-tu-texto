@@ -565,30 +565,41 @@ test('fijar colores y regenerar con filtros conserva lo fijado', async ({
   )
 })
 
-test('los fijados que sobran de la armonía se conservan como extras', async ({
+test('el filtro aleatorio solo habilita armonías que conservan los fijados', async ({
   page,
 }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
-  await abrirSeccionPaleta(page, 'Paleta aleatoria')
-
   await page.getByLabel('Armonía').selectOption('analogico')
   await page.getByRole('button', { name: 'Fijar Seleccionado' }).click()
   await page.getByRole('button', { name: 'Fijar Analógico 1' }).click()
   await page.getByRole('button', { name: 'Fijar Analógico 2' }).click()
+  await abrirSeccionPaleta(page, 'Paleta aleatoria')
 
-  await page.getByLabel('Filtro de paleta').selectOption('complementario')
+  const filtro = page.getByLabel('Filtro de paleta')
+  await expect(filtro.locator('option[value="complementario"]')).toBeDisabled()
+  await expect(filtro.locator('option[value="triadico"]')).toBeEnabled()
+
+  await filtro.selectOption('triadico')
   await page.getByRole('button', { name: 'Generar paleta aleatoria' }).click()
 
   const salida = page.locator('article.salida-codigo')
-  const extra = page.getByRole('button', { name: 'Fijar Color fijado 1' })
-  await expect(extra).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel('Armonía')).toHaveValue('triadico')
+  await expect(
+    page.getByRole('button', { name: 'Fijar Seleccionado' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    page.getByRole('button', { name: 'Fijar Triádico 1' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    page.getByRole('button', { name: 'Fijar Triádico 2' }),
+  ).toHaveAttribute('aria-pressed', 'true')
   await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
   await expect(salida.locator('pre')).toContainText(
-    '--color-complementario: #FF00FF;',
+    '--color-triada-1: #FF00FF;',
   )
   await expect(salida.locator('pre')).toContainText(
-    '--color-fijado-1: #FF0080;',
+    '--color-triada-2: #FF0080;',
   )
 })
 

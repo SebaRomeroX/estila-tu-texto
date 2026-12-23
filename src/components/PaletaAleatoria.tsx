@@ -1,7 +1,10 @@
 import { useContext, useState } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
-import { CONTRASTES_MINIMOS } from '../lib/paletasAleatorias'
+import {
+  CONTRASTES_MINIMOS,
+  armoniasCompatibles,
+} from '../lib/paletasAleatorias'
 import { ARMONIAS, NOMBRES_ARMONIA } from '../lib/paletasGuardadas'
 import { SeccionPlegable } from './SeccionPlegable'
 import type { FiltroArmonia } from '../types'
@@ -11,10 +14,14 @@ import type { FiltroArmonia } from '../types'
  * mínimo con el base. Los colores fijados en las tarjetas se conservan.
  */
 export const PaletaAleatoria = () => {
-  const { regenerar } = useContext(PaletasContext)
+  const { paletaActual, regenerar } = useContext(PaletasContext)
   const { t } = useContext(IdiomaContext)
   const [filtro, setFiltro] = useState<FiltroArmonia>('todas')
   const [contraste, setContraste] = useState(1)
+  const compatibles = armoniasCompatibles(paletaActual.fijados)
+  // si los fijados actuales ya no dejan lugar al filtro elegido, vuelve a todas
+  const filtroEfectivo =
+    filtro !== 'todas' && !compatibles.includes(filtro) ? 'todas' : filtro
 
   return (
     <SeccionPlegable
@@ -24,19 +31,23 @@ export const PaletaAleatoria = () => {
     >
       <p className='paleta-aleatoria-ayuda'>
         {t(
-          'Generá colores nuevos con filtros; los colores fijados se conservan.',
+          'Generá colores nuevos con filtros; los colores fijados se conservan y solo se habilitan las armonías que les dan lugar.',
         )}
       </p>
       <div className='paleta-aleatoria-controles'>
         <label>
           <span>{t('Filtro de paleta')}</span>
           <select
-            value={filtro}
+            value={filtroEfectivo}
             onChange={(e) => setFiltro(e.target.value as FiltroArmonia)}
           >
             <option value='todas'>{t('Todas')}</option>
             {ARMONIAS.map((opcion) => (
-              <option key={opcion} value={opcion}>
+              <option
+                key={opcion}
+                value={opcion}
+                disabled={!compatibles.includes(opcion)}
+              >
                 {t(NOMBRES_ARMONIA[opcion])}
               </option>
             ))}
@@ -58,7 +69,7 @@ export const PaletaAleatoria = () => {
         <button
           type='button'
           onClick={() =>
-            regenerar({ armonia: filtro, contrasteMinimo: contraste })
+            regenerar({ armonia: filtroEfectivo, contrasteMinimo: contraste })
           }
         >
           {t('Generar paleta aleatoria')} <span aria-hidden='true'>🎲</span>

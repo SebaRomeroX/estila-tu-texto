@@ -94,20 +94,4 @@ describe('RolesPaleta', () => {
     ).toBeInTheDocument()
     expect(alAplicar).toHaveBeenCalled()
   })
-
-  it('ofrece los colores fijados extra en los selectores de rol', () => {
-    localStorage.setItem(
-      CLAVE_PALETA_ACTUAL,
-      JSON.stringify({
-        color: '#ff0000',
-        armonia: 'complementario',
-        fijados: ['#ff0000', null, '#00ff00'],
-      }),
-    )
-    renderRoles()
-
-    expect(
-      screen.getAllByRole('option', { name: 'Color fijado 1 · #00FF00' }),
-    ).toHaveLength(5)
-  })
 })

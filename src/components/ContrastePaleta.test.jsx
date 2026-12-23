@@ -83,20 +83,4 @@ describe('ContrastePaleta', () => {
       screen.getByRole('rowheader', { name: /Triádico 2/ }),
     ).toBeInTheDocument()
   })
-
-  it('incluye en la matriz los colores fijados extra', () => {
-    localStorage.setItem(
-      CLAVE_PALETA_ACTUAL,
-      JSON.stringify({
-        color: '#ff0000',
-        armonia: 'complementario',
-        fijados: ['#ff0000', null, '#00ff00'],
-      }),
-    )
-    renderContraste()
-
-    expect(
-      screen.getByRole('rowheader', { name: /Color fijado 1/ }),
-    ).toBeInTheDocument()
-  })
 })

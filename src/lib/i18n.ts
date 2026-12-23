@@ -100,8 +100,8 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Tono {paso}: {color}, texto {texto}, contraste {ratio}:1':
     'Tone {paso}: {color}, text {texto}, contrast {ratio}:1',
   'Paleta aleatoria': 'Random palette',
-  'Generá colores nuevos con filtros; los colores fijados se conservan.':
-    'Generate new colors with filters; pinned colors are kept.',
+  'Generá colores nuevos con filtros; los colores fijados se conservan y solo se habilitan las armonías que les dan lugar.':
+    'Generate new colors with filters; pinned colors are kept and only harmonies that fit them are enabled.',
   'Filtro de paleta': 'Palette filter',
   Todas: 'All',
   'Contraste mínimo': 'Minimum contrast',
@@ -151,7 +151,6 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Fijar: 'Pin',
   Fijado: 'Pinned',
   'Fijar {nombre}': 'Pin {nombre}',
-  'Color fijado {numero}': 'Pinned color {numero}',
   'Ratio entre cada color como texto y como fondo. AA exige 4.5:1.':
     'Ratio of each color as text on each color as background. AA requires 4.5:1.',
   'Matriz de contraste de la paleta': 'Palette contrast matrix',

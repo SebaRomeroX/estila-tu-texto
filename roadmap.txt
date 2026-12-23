@@ -129,7 +129,7 @@ Arquitectura:
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 589 tests de Vitest + 29 e2e de Playwright.
+  - 587 tests de Vitest + 29 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -296,14 +296,15 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
-2026-12-23 — Los fijados sobreviven a una armonía más corta.
-  Motivo: al regenerar una paleta aleatoria con una armonía con menos
-  posiciones (por ejemplo complementario teniendo tres colores fijados), los
-  fijados que no caben no se descartan: se conservan como colores fijados
-  extra después de los generados, con variables CSS `--color-fijado-N` y su
-  escala tonal. Se pueden ajustar de brillo/saturación o soltar el pin (lo
-  que los quita de la paleta). El generador aleatorio sigue respetando el
-  filtro de armonía elegido sin perder ningún color fijado.
+2026-12-23 — Las armonías aleatorias se restringen a las que dan lugar a
+  todos los fijados.
+  Motivo: conservar los fijados como colores extra rompía la armonía de la
+  paleta. Al regenerar solo se eligen armonías cuya cantidad de colores
+  alcanza a la última posición fijada; si el filtro pedido no da lugar a los
+  fijados se descarta y se sortea entre las compatibles. En la interfaz las
+  armonías incompatibles quedan deshabilitadas y, si el filtro activo deja de
+  ser compatible al fijar colores, el selector vuelve a "Todas". Ningún color
+  fijado se pierde y la paleta conserva su armonía.
 
 2026-12-23 — Armonía complementario monocromático.
   Motivo: sumar una variante que mezcla el opuesto con tintas del mismo eje:
@@ -427,13 +428,13 @@ que la reemplaza.
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
 
-2026-12-23 — Los colores fijados no desaparecen al regenerar.
-  La paleta aleatoria conserva todos los fijados aunque la armonía sorteada
-  tenga menos posiciones: los que exceden la armonía quedan como extras
-  (`--color-fijado-N`) visibles en tarjetas, escalas, contraste, roles, CSS y
-  JSON. Los extras se actualizan al ajustar brillo/saturación y se quitan al
-  soltar el pin. Tests de lógica, componente y e2e cubren el caso de tres
-  fijados con complementario.
+2026-12-23 — Filtro de paleta aleatoria restringido por los fijados.
+  `armoniasCompatibles` calcula las armonías con posiciones suficientes para
+  la última posición fijada; el generador solo elige entre ellas y la UI
+  deshabilita las incompatibles (volviendo a "Todas" si el filtro activo deja
+  de caber). Se descarta la conservación de fijados como colores extra que
+  rompía la armonía. Tests de lib, componente y e2e cubren tres fijados con
+  complementario excluido.
 
 2026-12-23 — Nueva armonía complementario monocromático.
   Genera el opuesto puro y dos colores hacia el centro del disco (uno desde

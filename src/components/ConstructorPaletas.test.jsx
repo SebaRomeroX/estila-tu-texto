@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { ConstructorPaletas } from './ConstructorPaletas'
 import { IdiomaProvider } from '../context/IdiomaProvider'
 import { PaletasProvider } from '../context/PaletasProvider'
@@ -565,44 +565,57 @@ describe('ConstructorPaletas', () => {
     azar.mockRestore()
   })
 
-  it('conserva todos los fijados como extras al regenerar a una armonía más corta', () => {
-    const azar = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+  it('solo habilita las armonías con lugar para todos los colores fijados', () => {
     renderConstructor()
     elegirArmonia('analogico')
     fireEvent.click(screen.getByRole('button', { name: 'Fijar Seleccionado' }))
     fireEvent.click(screen.getByRole('button', { name: 'Fijar Analógico 1' }))
     fireEvent.click(screen.getByRole('button', { name: 'Fijar Analógico 2' }))
-    fireEvent.change(screen.getByLabelText('Filtro de paleta'), {
-      target: { value: 'complementario' },
-    })
+
+    const filtro = screen.getByLabelText('Filtro de paleta')
+    expect(filtro).toHaveValue('todas')
+    expect(
+      within(filtro).getByRole('option', { name: 'Complementario' }),
+    ).toBeDisabled()
+    expect(
+      within(filtro).getByRole('option', { name: 'Split complementaria' }),
+    ).toBeEnabled()
+    expect(
+      within(filtro).getByRole('option', { name: 'Triádico' }),
+    ).toBeEnabled()
+    expect(
+      within(filtro).getByRole('option', {
+        name: 'Complementario monocromático',
+      }),
+    ).toBeEnabled()
+  })
+
+  it('vuelve a todas si los fijados no dan lugar al filtro y los conserva al regenerar', () => {
+    const azar = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    renderConstructor()
+    const filtro = screen.getByLabelText('Filtro de paleta')
+    fireEvent.change(filtro, { target: { value: 'complementario' } })
+
+    elegirArmonia('analogico')
+    fireEvent.click(screen.getByRole('button', { name: 'Fijar Seleccionado' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fijar Analógico 1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fijar Analógico 2' }))
+
+    expect(filtro).toHaveValue('todas')
+    const fijado1 = colorDe('Analógico 1')
+    const fijado2 = colorDe('Analógico 2')
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Generar paleta aleatoria' }),
     )
 
-    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+    expect(screen.getByLabelText('Armonía')).toHaveValue('tetrada')
     expect(colorDe('Seleccionado')).toBe('#FF0000')
-    expect(colorDe('Complementario')).toBe('#FF00FF')
-    expect(colorDe('Color fijado 1')).toBe('#FF0080')
-    expect(
-      screen.getByRole('button', { name: 'Fijar Color fijado 1' }),
-    ).toHaveAttribute('aria-pressed', 'true')
+    expect(colorDe('Tétrada 1')).toBe(fijado1)
+    expect(colorDe('Tétrada 2')).toBe(fijado2)
     expect(
       JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL)).fijados,
-    ).toEqual(['#ff0000', '#ff00ff', '#ff0080'])
-
-    fireEvent.change(screen.getByLabelText('Brillo de Color fijado 1'), {
-      target: { value: '50' },
-    })
-    expect(colorDe('Color fijado 1')).toBe('#800040')
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Fijar Color fijado 1' }),
-    )
-    expect(screen.queryByText('Color fijado 1')).not.toBeInTheDocument()
-    expect(
-      JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL)).fijados,
-    ).toEqual(['#ff0000', '#ff00ff'])
+    ).toEqual(['#ff0000', fijado1.toLowerCase(), fijado2.toLowerCase(), null])
     azar.mockRestore()
   })
 

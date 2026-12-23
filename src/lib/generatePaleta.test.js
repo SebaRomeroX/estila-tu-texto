@@ -150,18 +150,6 @@ describe('generatePaleta', () => {
     expect(codigo).toContain('  --color-triada-1-900: ')
   })
 
-  it('exporta variables extra para fijados fuera de la armonía', () => {
-    const codigo = generatePaleta({
-      color: '#ff0000',
-      armonia: 'complementario',
-      fijados: ['#ff0000', null, '#00ff00'],
-    })
-
-    expect(codigo).toContain('  --color-complementario: #00FFFF;')
-    expect(codigo).toContain('  --color-fijado-1: #00FF00;')
-    expect(codigo).toContain('  --color-fijado-1-900: ')
-  })
-
   it('genera las cuatro variables analógicas', () => {
     const codigo = generatePaleta({
       color: '#ff0000',

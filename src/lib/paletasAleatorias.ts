@@ -31,8 +31,45 @@ function elegir<T>(lista: ReadonlyArray<T>, azar: () => number): T {
   return lista[indice]
 }
 
-function elegirArmonia(filtro: FiltroArmonia, azar: () => number): Armonia {
-  return filtro === 'todas' ? elegir(ARMONIAS, azar) : filtro
+function cantidadColoresArmonia(armonia: Armonia): number {
+  return 1 + coloresArmonia('#000000', armonia).length
+}
+
+function coloresRequeridos(fijados: Array<string | null> | undefined): number {
+  if (!fijados) return 1
+
+  let requeridos = 1
+  for (let indice = 0; indice < fijados.length; indice += 1) {
+    if (typeof fijados[indice] === 'string') {
+      requeridos = Math.max(requeridos, indice + 1)
+    }
+  }
+
+  return Math.min(MAX_COLORES_PALETA, requeridos)
+}
+
+/**
+ * Armonías que pueden conservar todos los colores fijados de una paleta: su
+ * cantidad de colores (base incluido) alcanza para la última posición fijada.
+ */
+export function armoniasCompatibles(
+  fijados: Array<string | null> | undefined,
+): Armonia[] {
+  const requeridos = coloresRequeridos(fijados)
+
+  return ARMONIAS.filter(
+    (armonia) => cantidadColoresArmonia(armonia) >= requeridos,
+  )
+}
+
+function elegirArmonia(
+  filtro: FiltroArmonia,
+  fijados: Array<string | null> | undefined,
+  azar: () => number,
+): Armonia {
+  const compatibles = armoniasCompatibles(fijados)
+  if (filtro !== 'todas' && compatibles.includes(filtro)) return filtro
+  return elegir(compatibles, azar)
 }
 
 function colorBaseAleatorio(azar: () => number, minimo: number): string {
@@ -97,19 +134,13 @@ function copiarFijados(
 ): Array<string | null> | undefined {
   if (!fijados) return undefined
 
-  // las posiciones de la nueva armonía conservan su pin; los pines que no
-  // caben en ella se anexan como extras para no hacer desaparecer ninguno
   const copia = Array.from({ length: cantidadColores }, (_, indice) => {
     const entrada = fijados[indice]
     if (indice === 0) return entrada ?? null
     return typeof entrada === 'string' ? entrada : null
   })
-  const extras = fijados
-    .slice(cantidadColores)
-    .flatMap((entrada) => (typeof entrada === 'string' ? [entrada] : []))
-  const resultado = [...copia, ...extras].slice(0, MAX_COLORES_PALETA)
 
-  return resultado.some((color) => color !== null) ? resultado : undefined
+  return copia.some((color) => color !== null) ? copia : undefined
 }
 
 function cumpleContraste(paleta: PaletaActual, minimo: number): boolean {
@@ -188,7 +219,7 @@ export function generarPaletaAleatoria(
   opciones: OpcionesPaletaAleatoria,
   azar: () => number = Math.random,
 ): PaletaActual {
-  const armonia = elegirArmonia(opciones.armonia, azar)
+  const armonia = elegirArmonia(opciones.armonia, undefined, azar)
   const minimo = acotarContraste(opciones.contrasteMinimo)
 
   return buscarPaleta(
@@ -211,7 +242,7 @@ export function regenerarPaleta(
   opciones: OpcionesPaletaAleatoria,
   azar: () => number = Math.random,
 ): PaletaActual {
-  const armonia = elegirArmonia(opciones.armonia, azar)
+  const armonia = elegirArmonia(opciones.armonia, actual.fijados, azar)
   const minimo = acotarContraste(opciones.contrasteMinimo)
   const baseFija =
     typeof actual.fijados?.[0] === 'string' ? actual.color : undefined
