@@ -11,7 +11,7 @@ Este archivo es la memoria viva del proyecto. Acá viven:
 Regla de oro: si una decisión no está acá, todavía no es una decisión.
 Si algo cambia, se edita el archivo en el mismo commit que el cambio.
 
-Última actualización: 2026-12-18
+Última actualización: 2026-12-22
 Rama de trabajo: dev
 Versión pública: 0.1.0 (main)
 
@@ -296,6 +296,14 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-22 — Presets de paleta con nombres abstractos de color.
+  Motivo: las paletas curadas se inspiran en combinaciones de color
+  reconocibles de marcas populares, pero la interfaz muestra nombres propios
+  abstractos basados en su color principal (Escarlata, Cobalto, Menta,
+  Fucsia, Esmeralda, Ámbar y Amatista) para evitar referencias de marca.
+  Escarlata conserva los valores por defecto de la app; el resto mantiene
+  color base y armonía como hasta ahora.
+
 2026-12-18 — Selects de filtros de paleta aleatoria con el estilo común.
   Motivo: los selects de filtro de armonía y contraste mínimo no estaban en
   la regla compartida de controles de `App.css`, así que conservaban la
@@ -389,6 +397,13 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-22 — Siete presets de paleta inspirados en marcas reconocibles.
+  Se reemplazaron los cinco presets anteriores por siete paletas curadas
+  con nombres abstractos de color: Escarlata, Cobalto, Menta, Fucsia,
+  Esmeralda, Ámbar y Amatista. Escarlata mantiene los colores por defecto,
+  así que el arranque y el reset no cambian. Se actualizaron las pruebas
+  de presets, constructor, comparador y e2e, las traducciones EN y el README.
 
 2026-12-18 — Los selects de paleta aleatoria usan el control común.
   Los filtros de armonía y contraste mínimo quedaron fuera del selector

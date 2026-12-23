@@ -7,10 +7,27 @@ import {
 } from './presetsPaleta'
 
 describe('PRESETS_PALETA', () => {
-  it('incluye el clásico con los valores por defecto', () => {
-    const clasico = PRESETS_PALETA.find(({ id }) => id === 'clasico')
+  it('incluye Escarlata como preset por defecto', () => {
+    const escarlata = PRESETS_PALETA.find(({ id }) => id === 'escarlata')
 
-    expect(clasico?.paleta).toEqual(PALETA_POR_DEFECTO)
+    expect(escarlata?.paleta).toEqual(PALETA_POR_DEFECTO)
+  })
+
+  it('define siete presets con ids únicos y nombres propios', () => {
+    const ids = PRESETS_PALETA.map(({ id }) => id)
+    const nombres = PRESETS_PALETA.map(({ nombre }) => nombre)
+
+    expect(PRESETS_PALETA).toHaveLength(7)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(nombres).toEqual([
+      'Escarlata',
+      'Cobalto',
+      'Menta',
+      'Fucsia',
+      'Esmeralda',
+      'Ámbar',
+      'Amatista',
+    ])
   })
 })
 
@@ -121,10 +138,10 @@ describe('esMismaPaleta', () => {
 
 describe('presetPaletaActivo', () => {
   it('devuelve el preset que coincide con la paleta', () => {
-    expect(presetPaletaActivo({ ...PALETA_POR_DEFECTO })).toBe('clasico')
-    expect(presetPaletaActivo({ color: '#0A6CFF', armonia: 'triadico' })).toBe(
-      'oceano',
-    )
+    expect(presetPaletaActivo({ ...PALETA_POR_DEFECTO })).toBe('escarlata')
+    expect(
+      presetPaletaActivo({ color: '#1877F2', armonia: 'complementario' }),
+    ).toBe('cobalto')
   })
 
   it('devuelve null cuando la paleta es personalizada', () => {

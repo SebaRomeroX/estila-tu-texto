@@ -5,34 +5,45 @@ import type { PaletaActual, PresetPaleta } from '../types'
 
 /**
  * Paletas predefinidas: combinaciones curadas de color base y armonía.
- * "Clásico" replica los valores por defecto de la app; las demás exploran
- * armonías distintas y sirven de punto de partida sin tocar el disco.
+ * "Escarlata" replica los valores por defecto de la app; las demás exploran
+ * armonías distintas y sirven de punto de partida sin tocar el disco. Los
+ * nombres son abstractos y aluden al color principal de cada paleta.
  */
 export const PRESETS_PALETA: ReadonlyArray<PresetPaleta> = Object.freeze([
   {
-    id: 'clasico',
-    nombre: 'Clásico',
+    id: 'escarlata',
+    nombre: 'Escarlata',
     paleta: { ...PALETA_POR_DEFECTO },
   },
   {
-    id: 'oceano',
-    nombre: 'Océano',
-    paleta: { color: '#0a6cff', armonia: 'triadico' },
+    id: 'cobalto',
+    nombre: 'Cobalto',
+    paleta: { color: '#1877f2', armonia: 'complementario' },
   },
   {
-    id: 'bosque',
-    nombre: 'Bosque',
-    paleta: { color: '#2e7d32', armonia: 'analogico' },
+    id: 'menta',
+    nombre: 'Menta',
+    paleta: { color: '#25d366', armonia: 'complementario' },
   },
   {
-    id: 'atardecer',
-    nombre: 'Atardecer',
-    paleta: { color: '#ff6b35', armonia: 'complementario' },
+    id: 'fucsia',
+    nombre: 'Fucsia',
+    paleta: { color: '#e1306c', armonia: 'analogico' },
   },
   {
-    id: 'monocromo',
-    nombre: 'Monocromo',
-    paleta: { color: '#4a4a4a', armonia: 'analogico' },
+    id: 'esmeralda',
+    nombre: 'Esmeralda',
+    paleta: { color: '#1db954', armonia: 'triadico' },
+  },
+  {
+    id: 'ambar',
+    nombre: 'Ámbar',
+    paleta: { color: '#ff9900', armonia: 'complementario' },
+  },
+  {
+    id: 'amatista',
+    nombre: 'Amatista',
+    paleta: { color: '#9146ff', armonia: 'triadico' },
   },
 ])
 

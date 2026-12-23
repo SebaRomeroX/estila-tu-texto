@@ -253,17 +253,17 @@ describe('ConstructorPaletas', () => {
   it('aplica presets curados y restablece la paleta por defecto', () => {
     renderConstructor()
     const selector = screen.getByLabelText('Paleta:')
-    expect(selector).toHaveValue('clasico')
+    expect(selector).toHaveValue('escarlata')
 
-    fireEvent.change(selector, { target: { value: 'oceano' } })
+    fireEvent.change(selector, { target: { value: 'esmeralda' } })
 
-    expect(selector).toHaveValue('oceano')
-    expect(colorDe('Seleccionado')).toBe('#0A6CFF')
+    expect(selector).toHaveValue('esmeralda')
+    expect(colorDe('Seleccionado')).toBe('#1DB954')
     expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
 
     fireEvent.click(screen.getByRole('button', { name: 'Restablecer paleta' }))
 
-    expect(selector).toHaveValue('clasico')
+    expect(selector).toHaveValue('escarlata')
     expect(colorDe('Seleccionado')).toBe('#FF0000')
     expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
   })

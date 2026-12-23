@@ -343,8 +343,8 @@ test('los presets, el hex y el historial actualizan la paleta', async ({
   const guardar = page.getByRole('button', { name: 'Guardar paleta' })
   await expect(guardar).toBeDisabled()
 
-  await page.getByLabel('Paleta:').selectOption('oceano')
-  await expect(salida.locator('pre')).toContainText('--color-base: #0A6CFF;')
+  await page.getByLabel('Paleta:').selectOption('esmeralda')
+  await expect(salida.locator('pre')).toContainText('--color-base: #1DB954;')
   await expect(guardar).toBeEnabled()
 
   await page.getByRole('button', { name: 'Deshacer' }).click()
