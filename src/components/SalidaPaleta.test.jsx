@@ -28,6 +28,10 @@ describe('SalidaPaleta', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('CSS')).toBeInTheDocument()
     expect(document.querySelector('pre')?.textContent).toBe(CODIGO)
+    expect(document.querySelector('pre')).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: 'Código de la paleta' }),
+    ).not.toBeInTheDocument()
   })
 
   it('copia exactamente el código que muestra', async () => {

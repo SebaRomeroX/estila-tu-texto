@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
@@ -146,7 +146,7 @@ const Muestra = ({
             {formato.toUpperCase()}
           </button>
         ))}
-        <span className='sr-only' role='status' aria-live='polite'>
+        <span className='color-tarjeta-copia' role='status' aria-live='polite'>
           {copia.estado === 'ok'
             ? t('Color copiado')
             : copia.estado === 'error'
@@ -210,6 +210,8 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
   // cambiando con la paleta actual. Al escribir, su valor manda.
   const [nombreNuevo, setNombreNuevo] = useState<string | null>(null)
   const [mensaje, setMensaje] = useState('')
+  const [paletasAbiertas, setPaletasAbiertas] = useState(false)
+  const botonMisPaletas = useRef<HTMLButtonElement>(null)
 
   const { color, armonia } = paleta
   const paso = paleta.paso ?? PASO_ARMONIA_POR_DEFECTO
@@ -234,6 +236,31 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
   const reemplaza = paletas.some(
     ({ nombre }) => nombre.toLowerCase() === nombreLimpio.toLowerCase(),
   )
+
+  // el diálogo se cierra con Escape y devuelve el foco al botón que lo abrió
+  useEffect(() => {
+    if (!paletasAbiertas) return
+
+    function alPresionar(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return
+
+      setPaletasAbiertas(false)
+      botonMisPaletas.current?.focus()
+    }
+
+    window.addEventListener('keydown', alPresionar)
+    return () => window.removeEventListener('keydown', alPresionar)
+  }, [paletasAbiertas])
+
+  // si se borran todas las paletas guardadas, el diálogo deja de tener sentido
+  useEffect(() => {
+    if (paletas.length === 0) setPaletasAbiertas(false)
+  }, [paletas.length])
+
+  function cerrarPaletas() {
+    setPaletasAbiertas(false)
+    botonMisPaletas.current?.focus()
+  }
 
   function guardarPaleta(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -284,6 +311,17 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
             ))}
           </select>
         </label>
+        {paletas.length > 0 && (
+          <button
+            ref={botonMisPaletas}
+            type='button'
+            aria-haspopup='dialog'
+            onClick={() => setPaletasAbiertas(true)}
+          >
+            {t('Mis paletas')}{' '}
+            <span className='mis-temas-cuenta'>({paletas.length})</span>
+          </button>
+        )}
         <button
           type='button'
           className='temas-reset'
@@ -299,89 +337,7 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
         <button type='button' onClick={rehacer} disabled={!puedeRehacer}>
           <span aria-hidden='true'>↷</span> {t('Rehacer')}
         </button>
-      </div>
-      <div className='constructor-paletas'>
-        <RuedaColor color={color} onCambiarColor={cambiarColor} />
-        <div className='colores-paleta'>
-          <label className='armonia-selector'>
-            <span>{t('Armonía')}</span>
-            <select
-              value={armonia}
-              onChange={(e) => cambiarArmonia(e.target.value as Armonia)}
-            >
-              {ARMONIAS.map((opcion) => (
-                <option key={opcion} value={opcion}>
-                  {t(NOMBRES_ARMONIA[opcion])}
-                </option>
-              ))}
-            </select>
-          </label>
-          {pasoConfigurable && (
-            <label className='armonia-paso'>
-              <span>{t('Paso de armonía')}</span>
-              <input
-                type='range'
-                min={PASO_ARMONIA_MINIMO}
-                max={PASO_ARMONIA_MAXIMO}
-                step={5}
-                value={paso}
-                aria-label={t('Paso de armonía')}
-                aria-valuetext={t('{valor} grados', { valor: paso })}
-                onChange={(e) => cambiarPaso(Number(e.target.value))}
-              />
-              <output>{t('{valor}°', { valor: paso })}</output>
-            </label>
-          )}
-          <Muestra
-            etiqueta={t('Seleccionado')}
-            color={color}
-            fijado={esFijado(0)}
-            alAlternarFijado={() => alternarFijado(0)}
-          />
-          {generados.map((generado, indice) => (
-            <Muestra
-              // clave estable: si incluyera el color, cada cambio de brillo
-              // remontaría el input y se cortaría el arrastre
-              key={`${armonia}-${indice}`}
-              etiqueta={
-                generados.length > 1
-                  ? `${nombreArmonia} ${indice + 1}`
-                  : nombreArmonia
-              }
-              color={generado}
-              colorPuro={generadosPuros[indice]}
-              fijado={esFijado(indice + 1)}
-              alAlternarFijado={() => alternarFijado(indice + 1)}
-              alCambiarBrillo={(brillo) =>
-                cambiarBrilloGenerado(indice, brillo)
-              }
-              alCambiarSaturacion={(saturacion) =>
-                cambiarSaturacionGenerado(indice, saturacion)
-              }
-            />
-          ))}
-        </div>
-      </div>
 
-      <PaletaAleatoria />
-
-      <PaletaDesdeImagen />
-
-      <IntercambioPaleta />
-
-      <ContrastePaleta />
-
-      <RolesPaleta alAplicar={alAplicarRoles} />
-
-      <EscalasTonales />
-
-      <div className='paletas-guardadas'>
-        <h3>
-          {t('Mis paletas')}
-          {paletas.length > 0 && (
-            <span className='mis-temas-cuenta'> ({paletas.length})</span>
-          )}
-        </h3>
         <form className='guardar-tema guardar-paleta' onSubmit={guardarPaleta}>
           <label>
             <span>{t('Guardar paleta actual')}</span>
@@ -397,60 +353,187 @@ export const ConstructorPaletas = ({ alAplicarRoles }: Props) => {
           </label>
           <button
             type='submit'
-            className='guardar-paleta-boton'
+            className='guardar-tema-boton guardar-paleta-boton'
+            aria-label={t('Guardar paleta')}
+            title={t('Guardar paleta')}
             disabled={!puedeGuardar}
           >
-            {t('Guardar')}
+            <svg
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='1.8'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              aria-hidden='true'
+              focusable='false'
+            >
+              <path d='M5 3h11l3 3v15H5z' />
+              <path d='M8 3v6h8V3' />
+              <path d='M8 15h8v6H8z' />
+            </svg>
           </button>
           <span className='sr-only' role='status' aria-live='polite'>
             {mensaje}
           </span>
         </form>
-        {reemplaza && hayCambios && (
-          <p className='aviso-reemplazo' role='status'>
-            <span aria-hidden='true'>⚠ </span>
-            {t('Ya existe una paleta «{nombre}»; guardar la reemplaza.', {
-              nombre: nombreLimpio,
-            })}
-          </p>
-        )}
-        {paletas.length > 0 && (
-          <ul className='lista-paletas'>
-            {paletas.map((guardada) => (
-              <li key={guardada.nombre} className='paleta-guardada'>
-                <button
-                  type='button'
-                  className='paleta-aplicar'
-                  aria-pressed={
-                    coloresDePaleta(guardada).join('|') === firmaPaleta
-                  }
-                  onClick={() => aplicarPaleta(guardada)}
-                >
-                  <span className='paleta-muestras' aria-hidden='true'>
-                    {coloresDePaleta(guardada).map((muestra, indice) => (
-                      <span
-                        key={`${muestra}-${indice}`}
-                        style={{ backgroundColor: muestra }}
-                      />
-                    ))}
-                  </span>
-                  <span>{guardada.nombre}</span>
-                </button>
-                <button
-                  type='button'
-                  className='paleta-borrar'
-                  aria-label={t('Eliminar paleta {nombre}', {
-                    nombre: guardada.nombre,
-                  })}
-                  onClick={() => eliminarPaleta(guardada.nombre)}
-                >
-                  ✕
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
+      {reemplaza && hayCambios && (
+        <p className='aviso-reemplazo' role='status'>
+          <span aria-hidden='true'>⚠ </span>
+          {t('Ya existe una paleta «{nombre}»; guardar la reemplaza.', {
+            nombre: nombreLimpio,
+          })}
+        </p>
+      )}
+      <div className='constructor-paletas'>
+        <RuedaColor
+          color={color}
+          coloresGenerados={generados}
+          onCambiarColor={cambiarColor}
+        />
+        <div className='paleta-columna'>
+          <div className='paleta-controles'>
+            <label className='armonia-selector'>
+              <span>{t('Armonía')}</span>
+              <select
+                value={armonia}
+                onChange={(e) => cambiarArmonia(e.target.value as Armonia)}
+              >
+                {ARMONIAS.map((opcion) => (
+                  <option key={opcion} value={opcion}>
+                    {t(NOMBRES_ARMONIA[opcion])}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {pasoConfigurable && (
+              <label className='armonia-paso'>
+                <span>{t('Paso de armonía')}</span>
+                <input
+                  type='range'
+                  min={PASO_ARMONIA_MINIMO}
+                  max={PASO_ARMONIA_MAXIMO}
+                  step={5}
+                  value={paso}
+                  aria-label={t('Paso de armonía')}
+                  aria-valuetext={t('{valor} grados', { valor: paso })}
+                  onChange={(e) => cambiarPaso(Number(e.target.value))}
+                />
+                <output>{t('{valor}°', { valor: paso })}</output>
+              </label>
+            )}
+          </div>
+          <div className='colores-paleta'>
+            <Muestra
+              etiqueta={t('Seleccionado')}
+              color={color}
+              fijado={esFijado(0)}
+              alAlternarFijado={() => alternarFijado(0)}
+            />
+            {generados.map((generado, indice) => (
+              <Muestra
+                // clave estable: si incluyera el color, cada cambio de brillo
+                // remontaría el input y se cortaría el arrastre
+                key={`${armonia}-${indice}`}
+                etiqueta={
+                  generados.length > 1
+                    ? `${nombreArmonia} ${indice + 1}`
+                    : nombreArmonia
+                }
+                color={generado}
+                colorPuro={generadosPuros[indice]}
+                fijado={esFijado(indice + 1)}
+                alAlternarFijado={() => alternarFijado(indice + 1)}
+                alCambiarBrillo={(brillo) =>
+                  cambiarBrilloGenerado(indice, brillo)
+                }
+                alCambiarSaturacion={(saturacion) =>
+                  cambiarSaturacionGenerado(indice, saturacion)
+                }
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <PaletaAleatoria />
+
+      <PaletaDesdeImagen />
+
+      <IntercambioPaleta />
+
+      <ContrastePaleta />
+
+      <RolesPaleta alAplicar={alAplicarRoles} />
+
+      <EscalasTonales />
+
+      {paletasAbiertas && paletas.length > 0 && (
+        <div
+          className='dialogo-fondo'
+          role='presentation'
+          onClick={cerrarPaletas}
+        >
+          <div
+            className='dialogo'
+            role='dialog'
+            aria-modal='true'
+            aria-labelledby='titulo-mis-paletas'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className='dialogo-header'>
+              <h3 id='titulo-mis-paletas'>{t('Mis paletas')}</h3>
+              <button
+                type='button'
+                className='dialogo-cerrar'
+                aria-label={t('Cerrar')}
+                onClick={cerrarPaletas}
+                autoFocus
+              >
+                ×
+              </button>
+            </div>
+            <div className='dialogo-temas'>
+              {paletas.map((guardada) => (
+                <span key={guardada.nombre} className='paleta-guardada'>
+                  <button
+                    type='button'
+                    className='paleta-aplicar'
+                    aria-pressed={
+                      coloresDePaleta(guardada).join('|') === firmaPaleta
+                    }
+                    onClick={() => {
+                      aplicarPaleta(guardada)
+                      cerrarPaletas()
+                    }}
+                  >
+                    <span className='paleta-muestras' aria-hidden='true'>
+                      {coloresDePaleta(guardada).map((muestra, indice) => (
+                        <span
+                          key={`${muestra}-${indice}`}
+                          style={{ backgroundColor: muestra }}
+                        />
+                      ))}
+                    </span>
+                    <span>{guardada.nombre}</span>
+                  </button>
+                  <button
+                    type='button'
+                    className='paleta-borrar'
+                    aria-label={t('Eliminar paleta {nombre}', {
+                      nombre: guardada.nombre,
+                    })}
+                    onClick={() => eliminarPaleta(guardada.nombre)}
+                  >
+                    ✕
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

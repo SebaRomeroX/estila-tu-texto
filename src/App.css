@@ -539,6 +539,7 @@ textarea:focus-visible {
 .inputs-configuracion input:not([type='checkbox']):not([type='color']),
 .inputs-configuracion select,
 .guardar-tema input,
+.paleta-aleatoria-controles select,
 .temas-selector select,
 .selector-fuente select {
   color: var(--color-texto);
@@ -1099,9 +1100,41 @@ textarea:focus-visible {
 .constructor-paletas {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 2em;
   margin-top: 1.5em;
+}
+
+/* la armónica con paso suma el slider y dos filas de tarjetas: reservar su
+   altura evita que las secciones siguientes salten al cambiarla */
+@media (min-width: 1100px) {
+  .constructor-paletas {
+    min-height: 29rem;
+  }
+}
+
+/* con dos columnas de tarjetas la armónica puede ocupar una fila más */
+@media (min-width: 1100px) and (max-width: 1351px) {
+  .constructor-paletas {
+    min-height: 39rem;
+  }
+}
+
+/* columna derecha: controles de armonía arriba y grid de colores debajo,
+   siempre al lado del disco */
+.paleta-columna {
+  display: flex;
+  flex: 1 1 28em;
+  flex-direction: column;
+  gap: 1em;
+  min-width: 0;
+}
+
+.paleta-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  max-width: 24em;
 }
 
 /* disco + brillo en una columna: el disco conserva el tamaño y el control de
@@ -1158,6 +1191,21 @@ textarea:focus-visible {
     0 1px 4px rgba(0, 0, 0, 0.6);
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+
+/* guía discreta de cada color generado: punto más chico, semitransparente y
+   con menos contraste que el marcador principal */
+.rueda-color-guia {
+  position: absolute;
+  box-sizing: border-box;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.75;
 }
 
 /* brillo: negro a la izquierda, color puro actual a la derecha */
@@ -1265,10 +1313,13 @@ textarea:focus-visible {
   text-transform: uppercase;
 }
 
+/* grid de tarjetas: las armonías con más colores agregan columnas antes que
+   filas, así la pantalla cambia mucho menos de alto al alternarlas */
 .colores-paleta {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
   gap: 1em;
+  align-items: stretch;
 }
 
 .armonia-selector {
@@ -1304,7 +1355,7 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0.55em;
-  min-width: 14em;
+  min-width: min(15em, 100%);
   padding: 0.7em 0.9em;
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-control);
@@ -1387,21 +1438,6 @@ textarea:focus-visible {
 }
 
 /* paleta aleatoria: filtros de armonía y contraste con regeneración */
-.paleta-aleatoria {
-  margin-top: 2em;
-  padding-top: 1.2em;
-  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
-}
-
-.paleta-aleatoria h3 {
-  margin-bottom: 0.5em;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
 .paleta-aleatoria-ayuda {
   margin-bottom: 0.8em;
   font-size: 0.9em;
@@ -1437,21 +1473,6 @@ textarea:focus-visible {
 }
 
 /* paleta desde una imagen con canvas nativo */
-.paleta-imagen {
-  margin-top: 2em;
-  padding-top: 1.2em;
-  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
-}
-
-.paleta-imagen h3 {
-  margin-bottom: 0.5em;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
 .paleta-imagen-ayuda {
   margin-bottom: 0.8em;
   font-size: 0.9em;
@@ -1479,21 +1500,6 @@ textarea:focus-visible {
 }
 
 /* importar/exportar paletas en otros formatos */
-.intercambio-paleta {
-  margin-top: 2em;
-  padding-top: 1.2em;
-  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
-}
-
-.intercambio-paleta h3 {
-  margin-bottom: 0.5em;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
 .intercambio-paleta-ayuda {
   margin-bottom: 0.8em;
   font-size: 0.9em;
@@ -1571,22 +1577,18 @@ textarea:focus-visible {
   background-color: var(--color-superficie-hover);
 }
 
-/* roles semánticos: asignación de colores de la paleta a nombres de design system */
-.roles-paleta {
-  margin-top: 2em;
-  padding-top: 1.2em;
-  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
-}
-
-.roles-paleta h3 {
-  margin-bottom: 0.5em;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+/* confirmación visible del copiado: no depende solo del lector de pantalla */
+.color-tarjeta-copia {
+  align-self: center;
+  font-size: 0.72em;
   opacity: 0.8;
 }
 
+.color-tarjeta-copia:empty {
+  display: none;
+}
+
+/* roles semánticos: asignación de colores de la paleta a nombres de design system */
 .roles-paleta-ayuda {
   margin-bottom: 0.8em;
   font-size: 0.9em;
@@ -1642,21 +1644,6 @@ textarea:focus-visible {
 }
 
 /* escalas tonales: tira de tonos 50–900 por cada color de la paleta */
-.escalas-tonales {
-  margin-top: 2em;
-  padding-top: 1.2em;
-  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
-}
-
-.escalas-tonales h3 {
-  margin-bottom: 0.5em;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
 .escalas-tonales-ayuda {
   margin-bottom: 0.8em;
   font-size: 0.9em;
@@ -1705,21 +1692,6 @@ textarea:focus-visible {
 }
 
 /* contraste de la paleta: matriz de pares con aviso de los que no pasan AA */
-.contraste-paleta {
-  margin-top: 2em;
-  padding-top: 1.2em;
-  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
-}
-
-.contraste-paleta h3 {
-  margin-bottom: 0.5em;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
 .contraste-paleta-ayuda {
   margin-bottom: 0.8em;
   font-size: 0.9em;
@@ -1793,22 +1765,6 @@ textarea:focus-visible {
   opacity: 0.85;
 }
 
-/* paletas guardadas: lista compacta debajo del editor */
-.paletas-guardadas {
-  margin-top: 2em;
-  padding-top: 1.2em;
-  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
-}
-
-.paletas-guardadas h3 {
-  margin-bottom: 0.8em;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
 /* aviso al guardar con un nombre existente: advierte sin bloquear */
 .aviso-reemplazo {
   margin: 0.7em 0 0;
@@ -1816,17 +1772,17 @@ textarea:focus-visible {
   color: #e0b45c;
 }
 
-.lista-paletas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5em;
-  margin-top: 1em;
-  list-style: none;
-}
-
 .paleta-guardada {
   display: inline-flex;
   max-width: 100%;
+}
+
+.dialogo-temas .paleta-guardada {
+  max-width: 100%;
+}
+
+.dialogo-temas .paleta-aplicar {
+  overflow-wrap: anywhere;
 }
 
 .paleta-aplicar {
@@ -2073,21 +2029,6 @@ textarea:focus-visible {
 }
 
 /* comparador A/B de paletas */
-.comparador-paletas {
-  margin-top: 2em;
-  padding-top: 1.2em;
-  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
-}
-
-.comparador-paletas h3 {
-  margin-bottom: 0.5em;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
 .comparador-paletas-ayuda {
   margin-bottom: 0.8em;
   font-size: 0.9em;
@@ -2137,6 +2078,86 @@ textarea:focus-visible {
   font-family: var(--fuente-mono);
   font-size: 0.75em;
   font-weight: 700;
+}
+
+/* secciones plegables de la pantalla de paletas: mismo lenguaje y densidad que
+   los grupos del editor de texto. El heading queda visible y el contenido se
+   oculta con `hidden` para conservar foco y estado. */
+.seccion-plegable {
+  border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
+}
+
+/* las plegables de nivel pantalla ya traen el padding horizontal de .seccion;
+   el vertical lo aportan el botón y el contenido, no el contenedor */
+.seccion.seccion-plegable {
+  padding-block: 0;
+}
+
+.seccion-plegable-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+
+.seccion-plegable-titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.9em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.seccion-plegable-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  width: 100%;
+  padding: 0.65em 0 0.35em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+.seccion-plegable-toggle:hover {
+  opacity: 1;
+}
+
+.seccion-plegable-toggle:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.seccion-plegable-flecha {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.seccion-plegable-toggle[aria-expanded='true'] .seccion-plegable-flecha {
+  transform: rotate(180deg);
+}
+
+.seccion-plegable-contenido {
+  padding: 0.35em 0 0.85em;
+}
+
+.seccion-plegable-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5em;
 }
 
 /* ------------------------- RESPONSIVE ------------------------- */

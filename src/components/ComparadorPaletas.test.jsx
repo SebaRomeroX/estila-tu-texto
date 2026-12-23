@@ -10,13 +10,17 @@ beforeEach(() => {
 })
 
 function renderComparador() {
-  return render(
+  const resultado = render(
     <IdiomaProvider>
       <PaletasProvider>
         <ComparadorPaletas />
       </PaletasProvider>
     </IdiomaProvider>,
   )
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Comparador A/B de paletas' }),
+  )
+  return resultado
 }
 
 describe('ComparadorPaletas', () => {
@@ -27,7 +31,7 @@ describe('ComparadorPaletas', () => {
       screen.getByRole('heading', { name: 'Comparador A/B de paletas' }),
     ).toBeInTheDocument()
     expect(screen.getByLabelText('Paleta A')).toHaveValue('actual')
-    expect(screen.getByLabelText('Paleta B')).toHaveValue('preset:oceano')
+    expect(screen.getByLabelText('Paleta B')).toHaveValue('preset:cobalto')
     expect(
       screen.getAllByRole('button', { name: 'Botón primario' }),
     ).toHaveLength(2)
@@ -39,13 +43,13 @@ describe('ComparadorPaletas', () => {
     renderComparador()
 
     fireEvent.change(screen.getByLabelText('Paleta A'), {
-      target: { value: 'preset:bosque' },
+      target: { value: 'preset:esmeralda' },
     })
     fireEvent.change(screen.getByLabelText('Paleta B'), {
       target: { value: 'guardada:Mía' },
     })
 
-    expect(screen.getByLabelText('Paleta A')).toHaveValue('preset:bosque')
+    expect(screen.getByLabelText('Paleta A')).toHaveValue('preset:esmeralda')
     expect(screen.getByLabelText('Paleta B')).toHaveValue('guardada:Mía')
     expect(screen.getAllByText('Guardada: Mía').length).toBeGreaterThan(0)
   })

@@ -19,7 +19,7 @@ function EspiaEstilos() {
 }
 
 function renderRoles(alAplicar) {
-  return render(
+  const resultado = render(
     <IdiomaProvider>
       <PaletasProvider>
         <EstilosProvider>
@@ -29,6 +29,8 @@ function renderRoles(alAplicar) {
       </PaletasProvider>
     </IdiomaProvider>,
   )
+  fireEvent.click(screen.getByRole('button', { name: 'Roles semánticos' }))
+  return resultado
 }
 
 beforeEach(() => {

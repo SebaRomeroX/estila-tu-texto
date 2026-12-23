@@ -34,7 +34,11 @@ describe('VistaPaleta', () => {
     })
     // el fondo de la muestra es el color base de la paleta
     expect(lienzo).toHaveStyle({ backgroundColor: '#ff0000' })
+    expect(lienzo).toBeVisible()
     expect(screen.getByText('Tu paleta en contexto')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Vista previa de la paleta' }),
+    ).not.toBeInTheDocument()
   })
 
   it('descarga la muestra como PNG con el nombre de la paleta', async () => {

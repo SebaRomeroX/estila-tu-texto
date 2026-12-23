@@ -27,6 +27,25 @@ async function abrirSeccion(page, nombre) {
 }
 
 /**
+ * Abre una sección plegable de la pantalla de paletas solo si está cerrada.
+ * Se limita a `main` porque la barra lateral tiene el botón "Constructor de
+ * paletas" y así no se confunde con las secciones de la pantalla.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string | RegExp} nombre
+ */
+async function abrirSeccionPaleta(page, nombre) {
+  const opciones =
+    typeof nombre === 'string'
+      ? { name: nombre, exact: true }
+      : { name: nombre }
+  const boton = page.getByRole('main').getByRole('button', opciones)
+  if ((await boton.getAttribute('aria-expanded')) === 'false') {
+    await boton.click()
+  }
+}
+
+/**
  * Cambia un input de color con los eventos nativos que React escucha. El
  * setter del prototipo evita que el value tracker de React descarte el cambio.
  *
@@ -321,11 +340,11 @@ test('los presets, el hex y el historial actualizan la paleta', async ({
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
 
   const salida = page.locator('article.salida-codigo')
-  const guardar = page.getByRole('button', { name: 'Guardar' })
+  const guardar = page.getByRole('button', { name: 'Guardar paleta' })
   await expect(guardar).toBeDisabled()
 
-  await page.getByLabel('Paleta:').selectOption('oceano')
-  await expect(salida.locator('pre')).toContainText('--color-base: #0A6CFF;')
+  await page.getByLabel('Paleta:').selectOption('esmeralda')
+  await expect(salida.locator('pre')).toContainText('--color-base: #1DB954;')
   await expect(guardar).toBeEnabled()
 
   await page.getByRole('button', { name: 'Deshacer' }).click()
@@ -336,9 +355,107 @@ test('los presets, el hex y el historial actualizan la paleta', async ({
   await expect(salida.locator('pre')).toContainText('--color-base: #00FF00;')
 })
 
+test('copia los formatos de color de las tarjetas', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const casos = [
+    ['HEX', '#FF0000'],
+    ['RGB', 'rgb(255, 0, 0)'],
+    ['HSL', 'hsl(0, 100%, 50%)'],
+  ]
+
+  for (const [formato, valor] of casos) {
+    await page
+      .getByRole('button', { name: `Copiar ${formato} de Seleccionado` })
+      .click()
+
+    await expect(page.getByText('Color copiado')).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      valor,
+    )
+  }
+})
+
+test('los filtros de paleta aleatoria comparten el estilo de controles', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Paleta aleatoria')
+
+  const controles = [
+    page.getByLabel('Filtro de paleta'),
+    page.getByLabel('Contraste mínimo'),
+  ]
+
+  for (const control of controles) {
+    await expect(control).toHaveCSS('font-size', '16px')
+    await expect(control).toHaveCSS('height', '32px')
+    await expect(control).toHaveCSS('border-radius', '8px')
+    await expect(control).toHaveCSS('border-style', 'solid')
+    await expect(control).toHaveCSS('background-color', 'rgb(29, 29, 29)')
+  }
+})
+
+test('los controles de paletas se agrupan como los del editor', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+
+  const mismaFila = async (...locators) => {
+    const cajas = await Promise.all(locators.map((l) => l.boundingBox()))
+    for (const caja of cajas) expect(caja).not.toBeNull()
+    const centros = cajas.map((caja) => (caja ? caja.y + caja.height / 2 : 0))
+    for (const centro of centros) {
+      expect(Math.abs(centro - centros[0])).toBeLessThan(8)
+    }
+  }
+
+  await mismaFila(
+    page.getByLabel('Paleta:'),
+    page.getByRole('button', { name: 'Restablecer paleta' }),
+  )
+
+  await page.getByLabel('Armonía').selectOption('triadico')
+  await page.getByLabel('Guardar paleta actual').fill('Prueba')
+  await page.getByRole('button', { name: 'Guardar paleta' }).click()
+
+  const misPaletas = page.getByRole('button', { name: /^Mis paletas/ })
+  await expect(misPaletas).toBeVisible()
+  await mismaFila(
+    page.getByLabel('Paleta:'),
+    misPaletas,
+    page.getByRole('button', { name: 'Restablecer paleta' }),
+  )
+  await mismaFila(
+    page.getByRole('button', { name: 'Deshacer' }),
+    page.getByRole('button', { name: 'Rehacer' }),
+    page.getByLabel('Guardar paleta actual'),
+    page.getByRole('button', { name: 'Guardar paleta' }),
+  )
+
+  await misPaletas.click()
+  const dialogo = page.getByRole('dialog', { name: 'Mis paletas' })
+  await expect(dialogo).toBeVisible()
+  await expect(
+    dialogo.getByRole('button', { name: 'Prueba', exact: true }),
+  ).toBeVisible()
+
+  await page.keyboard.press('Escape')
+  await expect(dialogo).toBeHidden()
+  await expect(misPaletas).toBeFocused()
+})
+
 test('la matriz avisa los pares que no alcanzan AA', async ({ page }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Contraste de la paleta')
 
   await expect(
     page.getByRole('table', { name: 'Matriz de contraste de la paleta' }),
@@ -369,6 +486,7 @@ test('los roles semánticos se exportan y se aplican al editor', async ({
 }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Roles semánticos')
 
   await page.getByLabel('Color para Fondo').selectOption('1')
   await page.getByLabel('Color para Texto').selectOption('0')
@@ -387,6 +505,7 @@ test('los roles semánticos se exportan y se aplican al editor', async ({
 test('las escalas tonales se ven y se exportan en el CSS', async ({ page }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Escalas tonales')
 
   await expect(
     page.getByRole('heading', { name: 'Escalas tonales' }),
@@ -416,6 +535,7 @@ test('fijar colores y regenerar con filtros conserva lo fijado', async ({
 }) => {
   await abrirApp(page)
   await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Paleta aleatoria')
 
   const salida = page.locator('article.salida-codigo')
   const pin = page.getByRole('button', { name: 'Fijar Complementario' })

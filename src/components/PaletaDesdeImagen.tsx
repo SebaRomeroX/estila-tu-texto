@@ -7,6 +7,7 @@ import {
   extraerColoresImagen,
 } from '../lib/extraerPaletaImagen'
 import { paletaDesdeColores } from '../lib/intercambio'
+import { SeccionPlegable } from './SeccionPlegable'
 
 /** Carga un archivo local como imagen, liberando la URL temporal al terminar. */
 function cargarImagen(archivo: File): Promise<HTMLImageElement> {
@@ -79,8 +80,11 @@ export const PaletaDesdeImagen = () => {
   }
 
   return (
-    <section className='paleta-imagen'>
-      <h3>{t('Paleta desde una imagen')}</h3>
+    <SeccionPlegable
+      id='paleta-imagen'
+      titulo={t('Paleta desde una imagen')}
+      className='paleta-imagen'
+    >
       <p className='paleta-imagen-ayuda'>
         {t(
           'Subí una imagen y extraé hasta cinco colores dominantes como nueva paleta.',
@@ -98,6 +102,6 @@ export const PaletaDesdeImagen = () => {
       <p className='paleta-imagen-estado' role='status'>
         {procesando ? t('Analizando imagen…') : mensaje}
       </p>
-    </section>
+    </SeccionPlegable>
   )
 }

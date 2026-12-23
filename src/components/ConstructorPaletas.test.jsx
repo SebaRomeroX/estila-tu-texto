@@ -9,15 +9,27 @@ import {
   EVENTO_DATOS_BORRADOS,
 } from '../lib/persistencia'
 
+function abrirSeccion(nombre) {
+  const boton = screen.getByRole('button', { name: nombre })
+  if (boton.getAttribute('aria-expanded') === 'false') fireEvent.click(boton)
+}
+
+function abrirMisPaletas() {
+  fireEvent.click(screen.getByRole('button', { name: /^Mis paletas/ }))
+}
+
 // la pantalla lee y escribe el estado compartido de paletas
 function renderConstructor() {
-  return render(
+  const resultado = render(
     <IdiomaProvider>
       <PaletasProvider>
         <ConstructorPaletas />
       </PaletasProvider>
     </IdiomaProvider>,
   )
+  abrirSeccion('Paleta aleatoria')
+  abrirSeccion('Contraste de la paleta')
+  return resultado
 }
 
 function colorDe(etiqueta) {
@@ -38,7 +50,7 @@ function guardarConNombre(nombre) {
   fireEvent.change(screen.getByLabelText('Guardar paleta actual'), {
     target: { value: nombre },
   })
-  fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar paleta' }))
 }
 
 beforeEach(() => {
@@ -49,8 +61,24 @@ describe('ConstructorPaletas', () => {
   it('muestra el color seleccionado y su complementario', () => {
     renderConstructor()
 
+    expect(
+      screen.getByRole('heading', { name: 'Constructor de paletas' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Constructor de paletas' }),
+    ).not.toBeInTheDocument()
     expect(colorDe('Seleccionado')).toBe('#FF0000')
     expect(colorDe('Complementario')).toBe('#00FFFF')
+  })
+
+  it('marca en el disco la posición de los colores generados', () => {
+    const { container } = renderConstructor()
+
+    expect(container.querySelectorAll('.rueda-color-guia')).toHaveLength(1)
+
+    elegirArmonia('triadico')
+
+    expect(container.querySelectorAll('.rueda-color-guia')).toHaveLength(2)
   })
 
   it('actualiza ambos colores al elegir otro matiz', () => {
@@ -214,6 +242,7 @@ describe('ConstructorPaletas', () => {
     expect(screen.getByLabelText('Saturación de Triádico 2').value).toBe('50')
 
     elegirArmonia('analogico')
+    abrirMisPaletas()
     fireEvent.click(screen.getByRole('button', { name: 'Fuego' }))
 
     expect(colorDe('Triádico 2')).toBe('#202040')
@@ -224,24 +253,24 @@ describe('ConstructorPaletas', () => {
   it('aplica presets curados y restablece la paleta por defecto', () => {
     renderConstructor()
     const selector = screen.getByLabelText('Paleta:')
-    expect(selector).toHaveValue('clasico')
+    expect(selector).toHaveValue('escarlata')
 
-    fireEvent.change(selector, { target: { value: 'oceano' } })
+    fireEvent.change(selector, { target: { value: 'esmeralda' } })
 
-    expect(selector).toHaveValue('oceano')
-    expect(colorDe('Seleccionado')).toBe('#0A6CFF')
+    expect(selector).toHaveValue('esmeralda')
+    expect(colorDe('Seleccionado')).toBe('#1DB954')
     expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
 
     fireEvent.click(screen.getByRole('button', { name: 'Restablecer paleta' }))
 
-    expect(selector).toHaveValue('clasico')
+    expect(selector).toHaveValue('escarlata')
     expect(colorDe('Seleccionado')).toBe('#FF0000')
     expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
   })
 
   it('deshabilita guardar mientras no haya cambios', () => {
     renderConstructor()
-    const boton = screen.getByRole('button', { name: 'Guardar' })
+    const boton = screen.getByRole('button', { name: 'Guardar paleta' })
 
     expect(boton).toBeDisabled()
 
@@ -269,7 +298,7 @@ describe('ConstructorPaletas', () => {
       screen.getByText('Ya existe una paleta «fuego»; guardar la reemplaza.'),
     ).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar paleta' }))
 
     const guardadas = JSON.parse(localStorage.getItem(CLAVE_PALETAS))
     expect(guardadas).toHaveLength(1)
@@ -333,7 +362,9 @@ describe('ConstructorPaletas', () => {
     elegirArmonia('triadico')
 
     guardarConNombre('Fuego')
+    abrirMisPaletas()
 
+    const dialogo = screen.getByRole('dialog', { name: 'Mis paletas' })
     const guardada = screen.getByRole('button', { name: 'Fuego' })
     expect(guardada).toHaveAttribute('aria-pressed', 'true')
     expect(JSON.parse(localStorage.getItem(CLAVE_PALETAS))).toHaveLength(1)
@@ -343,15 +374,21 @@ describe('ConstructorPaletas', () => {
 
     fireEvent.click(guardada)
 
+    expect(dialogo).not.toBeInTheDocument()
     expect(screen.getByLabelText('Armonía')).toHaveValue('triadico')
     expect(colorDe('Triádico 1')).toBe('#00FF00')
 
+    abrirMisPaletas()
     fireEvent.click(
       screen.getByRole('button', { name: 'Eliminar paleta Fuego' }),
     )
 
     expect(
       screen.queryByRole('button', { name: 'Fuego' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /^Mis paletas/ }),
     ).not.toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem(CLAVE_PALETAS))).toEqual([])
   })
@@ -365,6 +402,7 @@ describe('ConstructorPaletas', () => {
     renderConstructor()
 
     expect(screen.getByLabelText('Armonía')).toHaveValue('analogico')
+    abrirMisPaletas()
     expect(screen.getByRole('button', { name: 'Cielo' })).toBeInTheDocument()
   })
 
@@ -396,6 +434,61 @@ describe('ConstructorPaletas', () => {
     expect(escribir).toHaveBeenCalledWith('#FF0000')
     expect(escribir).toHaveBeenCalledWith('rgb(255, 0, 0)')
     expect(escribir).toHaveBeenCalledWith('hsl(0, 100%, 50%)')
+  })
+
+  it('usa el fallback de copiado si no hay Clipboard API', async () => {
+    const portapapelesOriginal = navigator.clipboard
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    })
+    document.execCommand.mockReturnValue(true)
+
+    try {
+      renderConstructor()
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Copiar HEX de Seleccionado',
+        }),
+      )
+
+      await screen.findByText('Color copiado')
+      expect(document.execCommand).toHaveBeenCalledWith('copy')
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: portapapelesOriginal,
+        configurable: true,
+      })
+      document.execCommand.mockReset()
+    }
+  })
+
+  it('muestra el error de copiado en la tarjeta', async () => {
+    const portapapelesOriginal = navigator.clipboard
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    })
+    document.execCommand.mockReturnValue(false)
+
+    try {
+      renderConstructor()
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Copiar HEX de Seleccionado',
+        }),
+      )
+
+      await screen.findByText('Error al copiar el color')
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: portapapelesOriginal,
+        configurable: true,
+      })
+      document.execCommand.mockReset()
+    }
   })
 
   it('fija un color generado y lo conserva al regenerar', () => {
@@ -494,16 +587,76 @@ describe('ConstructorPaletas', () => {
     renderConstructor()
     elegirArmonia('triadico')
     guardarConNombre('Fuego')
+    abrirMisPaletas()
 
     act(() => {
       localStorage.clear()
       window.dispatchEvent(new Event(EVENTO_DATOS_BORRADOS))
     })
 
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: 'Fuego' }),
+      screen.queryByRole('button', { name: /^Mis paletas/ }),
     ).not.toBeInTheDocument()
     expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
     expect(colorDe('Seleccionado')).toBe('#FF0000')
+  })
+
+  it('agrupa los controles como el editor de texto', () => {
+    renderConstructor()
+
+    const filaPaletas = screen.getByLabelText('Paleta:').closest('.temas')
+    const filaHistorial = screen
+      .getByRole('button', { name: 'Deshacer' })
+      .closest('.deshacer-rehacer')
+
+    expect(filaPaletas).toContainElement(
+      screen.getByRole('button', { name: 'Restablecer paleta' }),
+    )
+    expect(filaHistorial).toContainElement(
+      screen.getByRole('button', { name: 'Rehacer' }),
+    )
+    expect(filaHistorial).toContainElement(
+      screen.getByLabelText('Guardar paleta actual'),
+    )
+    expect(filaHistorial).toContainElement(
+      screen.getByRole('button', { name: 'Guardar paleta' }),
+    )
+
+    elegirArmonia('triadico')
+    guardarConNombre('Fuego')
+
+    expect(filaPaletas).toContainElement(
+      screen.getByRole('button', { name: /^Mis paletas/ }),
+    )
+  })
+
+  it('abre Mis paletas como diálogo y lo cierra con Escape o el fondo', () => {
+    renderConstructor()
+    elegirArmonia('triadico')
+    guardarConNombre('Fuego')
+
+    const boton = screen.getByRole('button', { name: /^Mis paletas/ })
+    expect(boton).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    fireEvent.click(boton)
+    expect(
+      screen.getByRole('dialog', { name: 'Mis paletas' }),
+    ).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(boton).toHaveFocus()
+
+    fireEvent.click(boton)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(boton).toHaveFocus()
+
+    fireEvent.click(boton)
+    fireEvent.click(screen.getByRole('presentation'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(boton).toHaveFocus()
   })
 })

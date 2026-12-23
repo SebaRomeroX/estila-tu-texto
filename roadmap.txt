@@ -11,7 +11,7 @@ Este archivo es la memoria viva del proyecto. Acá viven:
 Regla de oro: si una decisión no está acá, todavía no es una decisión.
 Si algo cambia, se edita el archivo en el mismo commit que el cambio.
 
-Última actualización: 2026-12-16
+Última actualización: 2026-12-22
 Rama de trabajo: dev
 Versión pública: 0.1.0 (main)
 
@@ -129,7 +129,7 @@ Arquitectura:
 
 Calidad al día de hoy:
   - TypeScript estricto en producción.
-  - 503 tests de Vitest + 25 e2e de Playwright.
+  - 575 tests de Vitest + 28 e2e de Playwright.
   - 100% de cobertura en `src/lib/**`.
   - CI con formato, lint, typecheck, cobertura, build y e2e.
 
@@ -296,6 +296,59 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-22 — Presets de paleta con nombres abstractos de color.
+  Motivo: las paletas curadas se inspiran en combinaciones de color
+  reconocibles de marcas populares, pero la interfaz muestra nombres propios
+  abstractos basados en su color principal (Escarlata, Cobalto, Menta,
+  Fucsia, Esmeralda, Ámbar y Amatista) para evitar referencias de marca.
+  Escarlata conserva los valores por defecto de la app; el resto mantiene
+  color base y armonía como hasta ahora.
+
+2026-12-18 — Selects de filtros de paleta aleatoria con el estilo común.
+  Motivo: los selects de filtro de armonía y contraste mínimo no estaban en
+  la regla compartida de controles de `App.css`, así que conservaban la
+  apariencia nativa. Ahora comparten tipografía, alto, borde, radio y fondo
+  con el resto, sin estilos ad hoc.
+
+2026-12-18 — Copiado de colores con confirmación y fallback.
+  Motivo: los botones HEX/RGB/HSL copiaban sin feedback visible (el estado era
+  solo para lectores de pantalla) y dependían de Clipboard API; en contextos
+  sin ella el clic no hacía nada. La tarjeta muestra "Color copiado" o el
+  error, y `useCopiar` cae a un textarea temporal con `execCommand` cuando la
+  API no está disponible o falla.
+
+2026-12-18 — Controles de paletas agrupados como los del editor de texto.
+  Motivo: la primera fila reúne presets, "Mis paletas" y reset, y la segunda
+  deshacer, rehacer y guardar; así el guardado deja de estar escondido en una
+  plegable y "Mis paletas" se administra en un diálogo, igual que "Mis temas".
+
+2026-12-18 — Estilo único para las plegables de paletas.
+  Motivo: replicar el patrón visual y la densidad vertical de los grupos del
+  editor de texto (`grupo-inputs`/`grupo-toggle`) y evitar que cada sección
+  repita márgenes, padding y estilos de heading propios. Al colapsarse solo
+  queda el encabezado compacto; el contenido oculto no reserva alto y las
+  secciones de nivel pantalla mantienen el ancho alineado con `.seccion`.
+
+2026-12-17 — Guías discretas de colores generados en el disco.
+  Motivo: ubicar de un vistazo los matices y saturaciones de la armonía sin
+  competir con el marcador del color base. Son puntos más chicos,
+  semitransparentes y sin sombra fuerte, solo decorativos.
+
+2026-12-17 — Colores de la paleta en grid debajo del selector de armonía.
+  Motivo: con la columna apilada, cada armonía con más colores estiraba la
+  pantalla y desplazaba el disco y las secciones siguientes. La grid en la
+  columna derecha aprovecha el ancho disponible y el constructor reserva la
+  altura máxima de la armonía analógica para que las secciones siguientes no
+  salten al cambiarla.
+
+2026-12-17 — Las secciones de paletas se pliegan sin desmontar el contenido.
+  Motivo: mantener el foco y el estado de los controles (sliders, formularios,
+  selectores) al cerrar y volver a abrir; es el mismo patrón que ya usaba el
+  editor de texto. Los encabezados siguen siendo headings y el control es un
+  botón con `aria-expanded`/`aria-controls`. Arrancan cerradas para reducir
+  altura; el constructor principal, la vista previa y el código quedan fuera
+  porque son el punto de partida y la salida principal de la pantalla.
+
 2026-12-16 — Extracción de paleta desde imagen sin dependencias.
   Motivo: el canvas nativo alcanza para leer píxeles locales y extraer
   dominantes; sumar una librería de color no compensaba el peso. El costo en
@@ -344,6 +397,70 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-22 — Siete presets de paleta inspirados en marcas reconocibles.
+  Se reemplazaron los cinco presets anteriores por siete paletas curadas
+  con nombres abstractos de color: Escarlata, Cobalto, Menta, Fucsia,
+  Esmeralda, Ámbar y Amatista. Escarlata mantiene los colores por defecto,
+  así que el arranque y el reset no cambian. Se actualizaron las pruebas
+  de presets, constructor, comparador y e2e, las traducciones EN y el README.
+
+2026-12-18 — Los selects de paleta aleatoria usan el control común.
+  Los filtros de armonía y contraste mínimo quedaron fuera del selector
+  compartido de inputs y selects; se sumaron a esa regla para mantener el
+  mismo aspecto que el resto de la app. Test e2e de estilos computados.
+
+2026-12-18 — Copiado visible y tolerante al portapapeles en las tarjetas.
+  Los botones HEX/RGB/HSL mantienen su valor y ahora muestran una confirmación
+  visible ("Color copiado") o el error. Si `navigator.clipboard` no existe o
+  rechaza la escritura, se usa un textarea temporal con `execCommand`; así el
+  clic funciona también fuera de contextos seguros. Tests de componente para
+  éxito, fallback y error, y e2e que lee el portapapeles real en Chromium.
+
+2026-12-18 — Controles de paletas agrupados como en el editor.
+  La fila superior reúne el selector de presets, el botón Mis paletas con
+  contador (cuando hay guardadas) y Restablecer paleta. La fila siguiente
+  reúne Deshacer, Rehacer y el formulario Guardar paleta actual con botón de
+  icono. Mis paletas dejó de ser una sección plegable: abre un diálogo con la
+  lista para aplicar o eliminar, se cierra con Escape, con el fondo o con
+  Cerrar y devuelve el foco al botón. Tests de componente y e2e en verde.
+
+2026-12-18 — Plegables de paletas con el estilo del editor de texto.
+  Las secciones plegables de paletas comparten ahora el lenguaje de los grupos
+  del editor: encabezado en mayúsculas de 0.9em, botón con la misma opacidad y
+  padding compacto, y un solo borde superior entre secciones en lugar de
+  margen y padding grandes repetidos. Se quitaron los estilos de heading
+  duplicados de cada sección y el contenido oculto ya no deja espacio extra;
+  las plegables de nivel pantalla (componentes de muestra y comparador A/B)
+  usan el padding horizontal de `.seccion` pero sin padding vertical, y el
+  comparador se alinea al mismo ancho que el resto de la pantalla. Tests de
+  componente, lib y e2e en verde.
+
+2026-12-17 — Guías de los colores generados en el disco.
+  El disco muestra puntos pequeños y semitransparentes en la posición HSV de
+  cada color generado por la armonía, distintos del marcador principal (más
+  grande, opaco y con borde y sombra marcados). Se actualizan al cambiar de
+  armonía, de paso o los ajustes de saturación. Las guías son decorativas
+  (`aria-hidden`) y no interfieren con el puntero. Tests de componente en
+  verde.
+
+2026-12-17 — Tarjetas de color en grid adaptable.
+  Las tarjetas se ubican debajo del selector de armonía, al lado del disco,
+  agrupadas en una grid adaptable que aprovecha todo el ancho de la columna
+  derecha. Las armonías con más colores agregan columnas antes que filas y se
+  reserva la altura de la armónica analógica (paso + dos filas de tarjetas),
+  así la pantalla no salta al alternar armonías. Cada tarjeta mantiene un
+  mínimo de 15em. Tests en verde.
+
+2026-12-17 — Secciones plegables en la pantalla de paletas.
+  Cada sección secundaria (paleta aleatoria, imagen, importar/exportar,
+  contraste, roles, escalas, guardadas, componentes de muestra y comparador
+  A/B) usa un encabezado con `aria-expanded` y `aria-controls` y arranca
+  cerrada. El contenido se monta una sola vez y se oculta con `hidden`, igual
+  que las secciones del editor de texto, para conservar foco y estado.
+  `SeccionPlegable` y `BotonPlegable` centralizan el patrón. El constructor
+  principal, la vista previa y el código de la paleta no son plegables:
+  quedan siempre visibles. Tests de componente y e2e en verde.
 
 2026-12-16 — Extraer una paleta desde una imagen.
   La pantalla de paletas suma "Paleta desde una imagen": se elige un archivo

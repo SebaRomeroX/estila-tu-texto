@@ -20,13 +20,15 @@ vi.mock('../lib/descargar', () => ({
 const PALETA = { color: '#ff0000', armonia: 'complementario' }
 
 function renderIntercambio() {
-  return render(
+  const resultado = render(
     <IdiomaProvider>
       <PaletasProvider>
         <IntercambioPaleta />
       </PaletasProvider>
     </IdiomaProvider>,
   )
+  fireEvent.click(screen.getByRole('button', { name: 'Importar y exportar' }))
+  return resultado
 }
 
 beforeEach(() => {

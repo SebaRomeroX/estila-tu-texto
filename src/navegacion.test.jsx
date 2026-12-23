@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import { EstilosProvider } from './context/EstilosProvider'
@@ -53,16 +59,17 @@ describe('barra lateral', () => {
   it('cambia a la pantalla de paletas y vuelve al texto', async () => {
     const user = userEvent.setup()
     await renderApp()
+    const nav = screen.getByRole('navigation', { name: 'Pantallas' })
 
     await user.click(
-      screen.getByRole('button', { name: 'Constructor de paletas' }),
+      within(nav).getByRole('button', { name: 'Constructor de paletas' }),
     )
 
     expect(
       screen.getByRole('heading', { name: 'Constructor de paletas' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Constructor de paletas' }),
+      within(nav).getByRole('button', { name: 'Constructor de paletas' }),
     ).toHaveAttribute('aria-current', 'page')
     expect(
       screen.queryByRole('heading', { name: 'Configuracion' }),

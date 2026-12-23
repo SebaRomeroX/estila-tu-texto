@@ -104,19 +104,20 @@ Fácil de extender: ¿nuevo estilo? solo crea su input y añádelo al estado
 
 ### 🎨 **Constructor de Paletas**
 
-- ✅ **Disco de color HSV** con selección por puntero y teclado, y hex editable a mano
+- ✅ **Disco de color HSV** con selección por puntero y teclado, hex editable a mano y guías sutiles con la posición de los colores generados
 - ✅ **Armonías** complementaria, triádica, analógica, split-complementaria, tétrada y monocromática, con paso configurable y brillo y saturación por color
-- ✅ **Presets** (Clásico, Océano, Bosque, Atardecer, Monocromo) y reset
-- ✅ **Paletas propias** guardadas en este navegador, con aviso antes de reemplazar
+- ✅ **Presets** (Escarlata, Cobalto, Menta, Fucsia, Esmeralda, Ámbar, Amatista), **Mis paletas** en un diálogo y reset, agrupados como los controles del editor de texto
+- ✅ **Paletas propias** guardadas en este navegador, con guardado junto a deshacer/rehacer, aviso antes de reemplazar y administración desde **Mis paletas**
 - ✅ **Deshacer y rehacer** con `Ctrl/Cmd+Z` y `Ctrl/Cmd+Shift+Z`, con coalescencia al arrastrar
 - ✅ **Compartir por URL** y **salida CSS** lista para copiar o descargar
 - ✅ **Contraste WCAG** entre los colores de la paleta, con matriz de pares y avisos
 - ✅ **Roles semánticos** (fondo, superficie, texto, acento y borde) exportados como variables CSS estables y aplicables al editor de texto en un clic
 - ✅ **Escalas tonales 50–900** por color, con texto recomendado por contraste y variables CSS por paso
 - ✅ **Fijar colores** y regenerar el resto, con paleta aleatoria filtrable por armonía y contraste mínimo
-- ✅ **Importar y exportar** listas de hex o variables CSS, tokens JSON, SCSS, variante oscura de roles y copia de cada color en HEX/RGB/HSL
+- ✅ **Importar y exportar** listas de hex o variables CSS, tokens JSON, SCSS, variante oscura de roles y copia de cada color en HEX/RGB/HSL con confirmación visible
 - ✅ **Vista previa aplicada** con descarga PNG, **componentes de muestra** (botón, tarjeta, alerta y código) y **comparador A/B** de paletas
 - ✅ **Paleta desde una imagen** local con canvas nativo, sin dependencias ni subida de archivos
+- ✅ **Secciones plegables** en la pantalla de paletas (paleta aleatoria, imagen, importar/exportar, contraste, roles, escalas, componentes y comparador), todas cerradas por defecto; el constructor principal, la vista previa y el código quedan siempre visibles
 
 ### 🚀 Instalación Local
 
@@ -133,9 +134,9 @@ Los tests de navegador usan Playwright con Chromium: la primera vez ejecutá `np
 
 ### 🧪 Calidad
 
-- **567 tests** unitarios y de integración con Vitest y Testing Library.
+- **576 tests** unitarios y de integración con Vitest y Testing Library.
 - **100% de cobertura** en la lógica pura (`src/lib/**`): estilos, contraste, snippet, formato por tramos, persistencia, compartir por URL, presets, paletas, roles semánticos, escalas tonales, generador aleatorio, intercambio de paletas, formatos de color, componentes de muestra y extracción desde imagen.
-- **25 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables, controles, historial de paleta, roles semánticos, escalas tonales, fijar y regenerar, matriz de contraste y descarga de la vista previa.
+- **28 tests de navegador** con Playwright: variables CSS computadas, contraste real, dos columnas, tarjeta glass, animación con movimiento reducido, idioma, formato por tramos, cita en bloque, regresión visual, exportación PNG, secciones plegables, controles, agrupación de paletas, copiado de formatos de color, estilo de filtros de paleta aleatoria, historial de paleta, roles semánticos, escalas tonales, fijar y regenerar, matriz de contraste y descarga de la vista previa.
 - **TypeScript estricto** (`strict:true`) en el código de producción, con `noUnusedLocals` y `noUnusedParameters`; el typecheck valida solo `.ts/.tsx`.
 - **Build con code splitting:** React en un chunk cacheable y el snippet/resaltado en un chunk diferido.
 - **CI** con formato, lint, typecheck, cobertura, build y e2e en cada push.

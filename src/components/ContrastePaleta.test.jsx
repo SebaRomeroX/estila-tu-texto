@@ -1,18 +1,22 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { ContrastePaleta } from './ContrastePaleta'
 import { IdiomaProvider } from '../context/IdiomaProvider'
 import { PaletasProvider } from '../context/PaletasProvider'
 import { CLAVE_PALETA_ACTUAL } from '../lib/persistencia'
 
 function renderContraste() {
-  return render(
+  const resultado = render(
     <IdiomaProvider>
       <PaletasProvider>
         <ContrastePaleta />
       </PaletasProvider>
     </IdiomaProvider>,
   )
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Contraste de la paleta' }),
+  )
+  return resultado
 }
 
 beforeEach(() => {
