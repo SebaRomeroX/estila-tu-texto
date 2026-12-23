@@ -151,6 +151,19 @@ describe('coloresArmonia', () => {
     ])
   })
 
+  it('genera el complementario monocromático con dos tintas hacia adentro', () => {
+    expect(coloresArmonia('#ff0000', 'complementario-monocromatico')).toEqual([
+      '#00ffff',
+      '#ff8080',
+      '#80ffff',
+    ])
+    expect(coloresArmonia('#800000', 'complementario-monocromatico')).toEqual([
+      '#008080',
+      '#804040',
+      '#408080',
+    ])
+  })
+
   it('resuelve la monocromática en extremos sin colapsar en negro', () => {
     expect(coloresArmonia('#ffffff', 'monocromatica')).toEqual([
       '#e6e6e6',

@@ -184,7 +184,7 @@ const DESPLAZAMIENTOS_FIJOS: Readonly<
  * - split: dos vecinos alrededor del complementario, a un paso de distancia.
  */
 function desplazamientos(
-  armonia: Exclude<Armonia, 'monocromatica'>,
+  armonia: Exclude<Armonia, 'monocromatica' | 'complementario-monocromatico'>,
   paso: number,
 ): readonly number[] {
   if (armonia === 'analogico') return [-2 * paso, -paso, paso, 2 * paso]
@@ -212,6 +212,21 @@ function coloresMonocromaticos(hsv: Hsv): string[] {
 }
 
 /**
+ * Colores del complementario monocromático: el opuesto puro y, desde cada
+ * extremo del disco, una versión a mitad de camino hacia el centro (misma
+ * saturación a la mitad, mismo brillo). El color base se agrega aparte.
+ */
+function coloresComplementarioMonocromatico(hsv: Hsv): string[] {
+  const saturacionInterior = hsv.s * 0.5
+
+  return [
+    hsvAHex({ ...hsv, h: hsv.h + 180 }),
+    hsvAHex({ ...hsv, s: saturacionInterior }),
+    hsvAHex({ ...hsv, h: hsv.h + 180, s: saturacionInterior }),
+  ]
+}
+
+/**
  * Colores de una armonía a partir del color base. `paso` solo afecta a las
  * armonías configurables (analógica y split). Devuelve un arreglo vacío si el
  * color no es hexadecimal (la UI siempre le pasa uno válido).
@@ -225,6 +240,9 @@ export function coloresArmonia(
   if (!hsv) return []
 
   if (armonia === 'monocromatica') return coloresMonocromaticos(hsv)
+  if (armonia === 'complementario-monocromatico') {
+    return coloresComplementarioMonocromatico(hsv)
+  }
 
   return desplazamientos(armonia, normalizarPaso(paso, armonia)).map((grados) =>
     hsvAHex({ ...hsv, h: hsv.h + grados }),

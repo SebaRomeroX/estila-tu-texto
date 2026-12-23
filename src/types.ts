@@ -187,6 +187,7 @@ export type Armonia =
   | 'split'
   | 'tetrada'
   | 'monocromatica'
+  | 'complementario-monocromatico'
 
 /** Pasos de una escala tonal, de la tinta más clara a la sombra más oscura. */
 export type PasoEscala =

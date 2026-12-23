@@ -296,6 +296,13 @@ Formato: fecha — decisión — motivo. Se agrega una entrada nueva; no se
 reescribe la historia. Si una decisión se revierte, se agrega otra entrada
 que la reemplaza.
 
+2026-12-23 — Armonía complementario monocromático.
+  Motivo: sumar una variante que mezcla el opuesto con tintas del mismo eje:
+  color base, complementario y, desde cada extremo del disco (base y
+  opuesto), una versión a mitad de camino hacia el centro con la saturación
+  a la mitad y el mismo brillo. Son cuatro colores en total y sus variables
+  CSS son `--color-complementario-monocromatico-1` a `-3`.
+
 2026-12-23 — Rangos de paso por armonía.
   Motivo: la analógica necesita un paso más amplio para separar sus cuatro
   vecinos y conserva 10°–60°, mientras split-complementaria usa 5°–50° para
@@ -410,6 +417,13 @@ que la reemplaza.
 --------------------------------------------------------------------------------
 
 Formato: fecha — qué — por qué / estado. Lo más reciente arriba.
+
+2026-12-23 — Nueva armonía complementario monocromático.
+  Genera el opuesto puro y dos colores hacia el centro del disco (uno desde
+  el base y otro desde el opuesto, con la saturación a la mitad y el mismo
+  brillo): cuatro colores contando el base. Se sumó a los tipos, al selector
+  de armonía, al filtro aleatorio, a las variables CSS y a i18n EN, con tests
+  de lógica, generación de paleta, componente e i18n.
 
 2026-12-23 — Paso configurable con rango según la armonía.
   La analógica conserva 10°–60° y split-complementaria queda en 5°–50°.

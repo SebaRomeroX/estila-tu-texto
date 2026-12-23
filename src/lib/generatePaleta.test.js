@@ -119,6 +119,23 @@ describe('generatePaleta', () => {
     expect(mono).toContain('  --color-monocromo-1: #E6ACAC;')
     expect(mono).toContain('  --color-monocromo-4: #730000;')
     expect(mono).toContain('  --color-monocromo-4-900: ')
+
+    const complementarioMono = generatePaleta({
+      color: '#ff0000',
+      armonia: 'complementario-monocromatico',
+    })
+    expect(complementarioMono).toContain(
+      '  --color-complementario-monocromatico-1: #00FFFF;',
+    )
+    expect(complementarioMono).toContain(
+      '  --color-complementario-monocromatico-2: #FF8080;',
+    )
+    expect(complementarioMono).toContain(
+      '  --color-complementario-monocromatico-3: #80FFFF;',
+    )
+    expect(complementarioMono).toContain(
+      '  --color-complementario-monocromatico-3-900: ',
+    )
   })
 
   it('usa el hex fijado de un generado en las variables y su escala', () => {

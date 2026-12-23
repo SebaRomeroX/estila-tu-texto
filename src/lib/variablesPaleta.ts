@@ -27,6 +27,11 @@ export const VARIABLES_ARMONIA: Readonly<Record<Armonia, readonly string[]>> = {
     '--color-monocromo-3',
     '--color-monocromo-4',
   ],
+  'complementario-monocromatico': [
+    '--color-complementario-monocromatico-1',
+    '--color-complementario-monocromatico-2',
+    '--color-complementario-monocromatico-3',
+  ],
 }
 
 export interface VariablePaleta {

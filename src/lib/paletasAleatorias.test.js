@@ -45,13 +45,16 @@ describe('generarPaletaAleatoria', () => {
       'split',
       'tetrada',
       'monocromatica',
+      'complementario-monocromatico',
     ]).toContain(paleta.armonia)
     expect(coloresDePaleta(paleta)).toHaveLength(
       paleta.armonia === 'complementario'
         ? 2
         : paleta.armonia === 'triadico'
           ? 3
-          : 5,
+          : paleta.armonia === 'complementario-monocromatico'
+            ? 4
+            : 5,
     )
   })
 

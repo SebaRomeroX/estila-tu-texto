@@ -25,6 +25,7 @@ export const ARMONIAS: ReadonlyArray<Armonia> = [
   'analogico',
   'tetrada',
   'monocromatica',
+  'complementario-monocromatico',
 ]
 
 export const PALETA_POR_DEFECTO: Readonly<PaletaActual> = {
@@ -39,6 +40,7 @@ export const NOMBRES_ARMONIA: Readonly<Record<Armonia, string>> = {
   split: 'Split complementaria',
   tetrada: 'Tétrada',
   monocromatica: 'Monocromática',
+  'complementario-monocromatico': 'Complementario monocromático',
 }
 
 function esArmonia(valor: unknown): valor is Armonia {

@@ -46,6 +46,7 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   'Split complementaria': 'Split-complementary',
   Tétrada: 'Tetrad',
   Monocromática: 'Monochromatic',
+  'Complementario monocromático': 'Monochromatic complement',
   'Paso de armonía': 'Harmony step',
   '{valor} grados': '{valor} degrees',
   '{valor}°': '{valor}°',

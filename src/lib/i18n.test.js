@@ -29,6 +29,9 @@ describe('traducir', () => {
   it('en inglés traduce las claves conocidas', () => {
     expect(traducir('en', 'Vista previa')).toBe('Preview')
     expect(traducir('en', 'Deshacer')).toBe('Undo')
+    expect(traducir('en', 'Complementario monocromático')).toBe(
+      'Monochromatic complement',
+    )
   })
 
   it('si falta una clave en inglés conserva el español', () => {

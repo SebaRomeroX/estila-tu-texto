@@ -107,7 +107,7 @@ describe('ConstructorPaletas', () => {
     expect(colorDe('Analógico 4')).toBe('#FFFF00')
   })
 
-  it('genera split-complementaria, tétrada y monocromática', () => {
+  it('genera split-complementaria, tétrada, monocromática y complementario monocromático', () => {
     renderConstructor()
 
     elegirArmonia('split')
@@ -122,6 +122,11 @@ describe('ConstructorPaletas', () => {
     elegirArmonia('monocromatica')
     expect(colorDe('Monocromática 1')).toBe('#E6ACAC')
     expect(colorDe('Monocromática 4')).toBe('#730000')
+
+    elegirArmonia('complementario-monocromatico')
+    expect(colorDe('Complementario monocromático 1')).toBe('#00FFFF')
+    expect(colorDe('Complementario monocromático 2')).toBe('#FF8080')
+    expect(colorDe('Complementario monocromático 3')).toBe('#80FFFF')
   })
 
   it('permite configurar el paso y conserva el pin del base', () => {
