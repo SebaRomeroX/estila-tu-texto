@@ -565,6 +565,33 @@ test('fijar colores y regenerar con filtros conserva lo fijado', async ({
   )
 })
 
+test('los fijados que sobran de la armonía se conservan como extras', async ({
+  page,
+}) => {
+  await abrirApp(page)
+  await page.getByRole('button', { name: 'Constructor de paletas' }).click()
+  await abrirSeccionPaleta(page, 'Paleta aleatoria')
+
+  await page.getByLabel('Armonía').selectOption('analogico')
+  await page.getByRole('button', { name: 'Fijar Seleccionado' }).click()
+  await page.getByRole('button', { name: 'Fijar Analógico 1' }).click()
+  await page.getByRole('button', { name: 'Fijar Analógico 2' }).click()
+
+  await page.getByLabel('Filtro de paleta').selectOption('complementario')
+  await page.getByRole('button', { name: 'Generar paleta aleatoria' }).click()
+
+  const salida = page.locator('article.salida-codigo')
+  const extra = page.getByRole('button', { name: 'Fijar Color fijado 1' })
+  await expect(extra).toHaveAttribute('aria-pressed', 'true')
+  await expect(salida.locator('pre')).toContainText('--color-base: #FF0000;')
+  await expect(salida.locator('pre')).toContainText(
+    '--color-complementario: #FF00FF;',
+  )
+  await expect(salida.locator('pre')).toContainText(
+    '--color-fijado-1: #FF0080;',
+  )
+})
+
 test('dos columnas se reparten en el navegador', async ({ page }, testInfo) => {
   await abrirApp(page)
 

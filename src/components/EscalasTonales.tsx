@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { IdiomaContext } from '../context/idiomaContext'
 import { PaletasContext } from '../context/paletasContext'
-import { coloresDePaleta } from '../lib/coloresPaleta'
+import { coloresDePaleta, totalColoresArmonia } from '../lib/coloresPaleta'
 import { escalaTonal } from '../lib/escalasTonales'
 import { NOMBRES_ARMONIA } from '../lib/paletasGuardadas'
 import { SeccionPlegable } from './SeccionPlegable'
@@ -16,15 +16,17 @@ export const EscalasTonales = () => {
   const { t } = useContext(IdiomaContext)
   const colores = coloresDePaleta(paletaActual)
   const nombreArmonia = t(NOMBRES_ARMONIA[paletaActual.armonia])
-  const generados = colores.length - 1
-  const etiquetas = [
-    t('Base'),
-    ...colores
-      .slice(1)
-      .map((_, indice) =>
-        generados > 1 ? `${nombreArmonia} ${indice + 1}` : nombreArmonia,
-      ),
-  ]
+  const totalArmonia = totalColoresArmonia(paletaActual)
+  const generadosArmonia = totalArmonia - 1
+  const etiquetas = colores.map((_, indice) => {
+    if (indice === 0) return t('Base')
+    if (indice >= totalArmonia) {
+      return t('Color fijado {numero}', {
+        numero: indice - totalArmonia + 1,
+      })
+    }
+    return generadosArmonia > 1 ? `${nombreArmonia} ${indice}` : nombreArmonia
+  })
 
   return (
     <SeccionPlegable

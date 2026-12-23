@@ -151,6 +151,7 @@ const TEXTOS_EN: Readonly<Record<string, string>> = Object.freeze({
   Fijar: 'Pin',
   Fijado: 'Pinned',
   'Fijar {nombre}': 'Pin {nombre}',
+  'Color fijado {numero}': 'Pinned color {numero}',
   'Ratio entre cada color como texto y como fondo. AA exige 4.5:1.':
     'Ratio of each color as text on each color as background. AA requires 4.5:1.',
   'Matriz de contraste de la paleta': 'Palette contrast matrix',

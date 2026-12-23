@@ -199,8 +199,25 @@ describe('regenerarPaleta', () => {
       azarCiclico([0.5, 0.5, 0.5, 0.5, 0.5, 0.5]),
     )
 
-    expect(nueva.fijados).toEqual(['#ff0000', null])
-    expect(coloresDePaleta(nueva)).toHaveLength(2)
+    expect(nueva.fijados).toEqual(['#ff0000', null, '#00ff00'])
+    expect(coloresDePaleta(nueva)).toHaveLength(3)
+    expect(coloresDePaleta(nueva)).toContain('#00ff00')
+  })
+
+  it('conserva todos los colores fijados al regenerar a una armonía más corta', () => {
+    const nueva = regenerarPaleta(
+      {
+        color: '#ff0000',
+        armonia: 'analogico',
+        fijados: ['#ff0000', '#00ff00', '#0000ff'],
+      },
+      { armonia: 'complementario', contrasteMinimo: 1 },
+      azarCiclico([0.5, 0.5, 0.5, 0.5, 0.5, 0.5]),
+    )
+
+    expect(nueva.armonia).toBe('complementario')
+    expect(nueva.fijados).toEqual(['#ff0000', '#00ff00', '#0000ff'])
+    expect(coloresDePaleta(nueva)).toEqual(['#ff0000', '#00ff00', '#0000ff'])
   })
 
   it('descarta fijados vacíos y acepta paletas sin fijados', () => {

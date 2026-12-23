@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { EscalasTonales } from './EscalasTonales'
 import { IdiomaProvider } from '../context/IdiomaProvider'
 import { PaletasProvider } from '../context/PaletasProvider'
+import { CLAVE_PALETA_ACTUAL } from '../lib/persistencia'
 
 function renderEscalas() {
   const resultado = render(
@@ -49,5 +50,26 @@ describe('EscalasTonales', () => {
     expect(claro.style.color).toBe('rgb(0, 0, 0)')
     expect(oscuro.style.backgroundColor).toBe('rgb(36, 0, 0)')
     expect(oscuro).toHaveAttribute('title', expect.stringContaining(':'))
+  })
+
+  it('muestra las escalas de los colores fijados extra', () => {
+    localStorage.setItem(
+      CLAVE_PALETA_ACTUAL,
+      JSON.stringify({
+        color: '#ff0000',
+        armonia: 'complementario',
+        fijados: ['#ff0000', null, '#00ff00'],
+      }),
+    )
+    renderEscalas()
+
+    expect(
+      screen.getByRole('heading', { name: 'Color fijado 1' }),
+    ).toBeInTheDocument()
+    expect(
+      screen
+        .getAllByRole('listitem')
+        .filter((item) => item.getAttribute('aria-label')?.startsWith('Tono ')),
+    ).toHaveLength(30)
   })
 })

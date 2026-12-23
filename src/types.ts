@@ -244,7 +244,9 @@ export interface PaletaActual {
   saturaciones?: Array<number | null>
   /**
    * Colores bloqueados por posición: 0 es el base (solo marca el bloqueo) y
-   * 1.. son los generados, cuyo hex exacto se conserva al regenerar.
+   * 1.. son los generados, cuyo hex exacto se conserva al regenerar. Las
+   * posiciones que exceden la armonía actual se muestran como colores
+   * fijados extra para no perder ninguno.
    */
   fijados?: Array<string | null>
   /** Asignaciones manuales de roles semánticos; las faltantes usan defaults. */

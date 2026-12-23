@@ -62,13 +62,21 @@ export function variablesPaleta(
   const generados = colores.slice(1)
   const armonia = traducir(idioma, NOMBRES_ARMONIA[paleta.armonia])
   const roles = resolverRoles(paleta)
-  const nombres = ['--color-base', ...VARIABLES_ARMONIA[paleta.armonia]]
+  const nombresBase = ['--color-base', ...VARIABLES_ARMONIA[paleta.armonia]]
+  const extras = Math.max(0, colores.length - nombresBase.length)
+  const nombres = [
+    ...nombresBase,
+    ...Array.from(
+      { length: extras },
+      (_, indice) => `--color-fijado-${indice + 1}`,
+    ),
+  ]
 
   return {
     comentario: traducir(idioma, 'Armonía: {armonia}', { armonia }),
     base: { nombre: nombres[0], valor: colores[0].toUpperCase() },
     generados: generados.map((color, indice) => ({
-      nombre: VARIABLES_ARMONIA[paleta.armonia][indice],
+      nombre: nombres[indice + 1],
       valor: color.toUpperCase(),
     })),
     roles: ROLES_SEMANTICOS.map((rol) => ({

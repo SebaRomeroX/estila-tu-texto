@@ -4,7 +4,7 @@
 // sortea de nuevo.
 
 import { PASO_ARMONIA_POR_DEFECTO, coloresArmonia, hsvAHex } from './color'
-import { coloresDePaleta } from './coloresPaleta'
+import { MAX_COLORES_PALETA, coloresDePaleta } from './coloresPaleta'
 import { ratioContraste } from './contraste'
 import { ARMONIAS } from './paletasGuardadas'
 import type {
@@ -97,13 +97,19 @@ function copiarFijados(
 ): Array<string | null> | undefined {
   if (!fijados) return undefined
 
+  // las posiciones de la nueva armonía conservan su pin; los pines que no
+  // caben en ella se anexan como extras para no hacer desaparecer ninguno
   const copia = Array.from({ length: cantidadColores }, (_, indice) => {
     const entrada = fijados[indice]
     if (indice === 0) return entrada ?? null
     return typeof entrada === 'string' ? entrada : null
   })
+  const extras = fijados
+    .slice(cantidadColores)
+    .flatMap((entrada) => (typeof entrada === 'string' ? [entrada] : []))
+  const resultado = [...copia, ...extras].slice(0, MAX_COLORES_PALETA)
 
-  return copia.some((color) => color !== null) ? copia : undefined
+  return resultado.some((color) => color !== null) ? resultado : undefined
 }
 
 function cumpleContraste(paleta: PaletaActual, minimo: number): boolean {

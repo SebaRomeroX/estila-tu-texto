@@ -565,6 +565,47 @@ describe('ConstructorPaletas', () => {
     azar.mockRestore()
   })
 
+  it('conserva todos los fijados como extras al regenerar a una armonía más corta', () => {
+    const azar = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    renderConstructor()
+    elegirArmonia('analogico')
+    fireEvent.click(screen.getByRole('button', { name: 'Fijar Seleccionado' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fijar Analógico 1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fijar Analógico 2' }))
+    fireEvent.change(screen.getByLabelText('Filtro de paleta'), {
+      target: { value: 'complementario' },
+    })
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Generar paleta aleatoria' }),
+    )
+
+    expect(screen.getByLabelText('Armonía')).toHaveValue('complementario')
+    expect(colorDe('Seleccionado')).toBe('#FF0000')
+    expect(colorDe('Complementario')).toBe('#FF00FF')
+    expect(colorDe('Color fijado 1')).toBe('#FF0080')
+    expect(
+      screen.getByRole('button', { name: 'Fijar Color fijado 1' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL)).fijados,
+    ).toEqual(['#ff0000', '#ff00ff', '#ff0080'])
+
+    fireEvent.change(screen.getByLabelText('Brillo de Color fijado 1'), {
+      target: { value: '50' },
+    })
+    expect(colorDe('Color fijado 1')).toBe('#800040')
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Fijar Color fijado 1' }),
+    )
+    expect(screen.queryByText('Color fijado 1')).not.toBeInTheDocument()
+    expect(
+      JSON.parse(localStorage.getItem(CLAVE_PALETA_ACTUAL)).fijados,
+    ).toEqual(['#ff0000', '#ff00ff'])
+    azar.mockRestore()
+  })
+
   it('libera los generados fijados al cambiar de armonía y conserva el base', () => {
     renderConstructor()
     fireEvent.click(screen.getByRole('button', { name: 'Fijar Seleccionado' }))
